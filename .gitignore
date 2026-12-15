@@ -1,0 +1,11 @@
+# Visual Studio
+.vs/
+*.vsidx
+*.suo
+*.user
+
+# Build directories
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
