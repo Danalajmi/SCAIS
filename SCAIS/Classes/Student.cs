@@ -13,7 +13,8 @@ using System.IO;
 
 
 
-public class Student : User {
+public class Student : User
+{
 
 	private int specializationId;
 	private int studentId;
@@ -23,11 +24,20 @@ public class Student : User {
 	public CoursePlan m_CoursePlan;
 	public Adviser m_Adviser;
 
-	public Student(){
+	public int StudentId
+	{
+		get { return studentId; }
+		set { studentId = value; }
+	}
+
+	public Student()
+	{
 
 	}
 
-	~Student(){
+
+	~Student()
+	{
 
 	}
 
