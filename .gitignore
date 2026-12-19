@@ -9,3 +9,8 @@
 [Oo]bj/
 [Dd]ebug/
 [Rr]elease/
+
+# Local database files
+*.mdf
+*.ldf
+*.ndf
