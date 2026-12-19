@@ -13,17 +13,31 @@ using System.IO;
 
 
 
-public class CourseOffering {
+public class CourseOffering
+{
 
 	private bool isAvailable;
 	private int offeringId;
 	public Enrollment m_Enrollment;
 
-	public CourseOffering(){
+	public int OfferingId
+	{
+		get { return offeringId; }
+		set { offeringId = value; }
+	}
+
+	public bool IsAvailable
+	{
+		get { return isAvailable; }
+		set { isAvailable = value; }
+	}
+	public CourseOffering()
+	{
 
 	}
 
-	~CourseOffering(){
+	~CourseOffering()
+	{
 
 	}
 

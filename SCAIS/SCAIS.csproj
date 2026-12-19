@@ -68,6 +68,18 @@
     <Compile Include="AdviserDashboardForm.Designer.cs">
       <DependentUpon>AdviserDashboardForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="AssignedAdviseesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AssignedAdviseesForm.Designer.cs">
+      <DependentUpon>AssignedAdviseesForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CoursePlanApprovedForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CoursePlanApprovedForm.Designer.cs">
+      <DependentUpon>CoursePlanApprovedForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Classes\Administrator.cs" />
     <Compile Include="Classes\AdminstrationService.cs" />
     <Compile Include="Classes\AdminstratorFactory.cs" />
@@ -117,7 +129,25 @@
       <DependentUpon>LoginForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Classes\Program.cs" />
+    <Compile Include="ModifySubmittedPlanForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ModifySubmittedPlanForm.Designer.cs">
+      <DependentUpon>ModifySubmittedPlanForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="RecommendCoursesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="RecommendCoursesForm.Designer.cs">
+      <DependentUpon>RecommendCoursesForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ReviewCoursePlanForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ReviewCoursePlanForm.Designer.cs">
+      <DependentUpon>ReviewCoursePlanForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="SCAISDataSet1.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -132,8 +162,17 @@
     <EmbeddedResource Include="AdviserDashboardForm.resx">
       <DependentUpon>AdviserDashboardForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="AssignedAdviseesForm.resx">
+      <DependentUpon>AssignedAdviseesForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CoursePlanApprovedForm.resx">
+      <DependentUpon>CoursePlanApprovedForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="LoginForm.resx">
       <DependentUpon>LoginForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ModifySubmittedPlanForm.resx">
+      <DependentUpon>ModifySubmittedPlanForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -144,6 +183,12 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <EmbeddedResource Include="RecommendCoursesForm.resx">
+      <DependentUpon>RecommendCoursesForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ReviewCoursePlanForm.resx">
+      <DependentUpon>ReviewCoursePlanForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="StudentDashboard.resx">
       <DependentUpon>StudentDashboard.cs</DependentUpon>
     </EmbeddedResource>
@@ -184,11 +229,11 @@
     </BootstrapperPackage>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="SCAISDB.mdf">
+    <Content Include="SCAIS.mdf">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="SCAISDB_log.ldf">
-      <DependentUpon>SCAISDB.mdf</DependentUpon>
+    <Content Include="SCAIS_log.ldf">
+      <DependentUpon>SCAIS.mdf</DependentUpon>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

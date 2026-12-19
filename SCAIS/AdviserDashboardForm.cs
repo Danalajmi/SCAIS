@@ -14,8 +14,128 @@ namespace SCAIS
 {
     public partial class AdviserDashboardForm : Form
     {
+        // Temporary until login is integrated
+        private int adviserId = 1;
+        private int semesterId = 1;
+
+        private void LoadAssignedAdviseesCount()
+        {
+
+            using (SqlConnection connection = new SqlConnection(
+                Properties.Settings.Default.SCAISConnectionString))
+            {
+                connection.Open();
+
+                string sql = @"SELECT COUNT(*)
+                            FROM Student
+                            WHERE AdviserID = @AdviserID";
+
+                SqlCommand cmd = new SqlCommand(sql, connection);
+
+                cmd.Parameters.AddWithValue("@AdviserID", adviserId);
+
+                int count = (int)cmd.ExecuteScalar();
+
+                lblAssignedAdviseesCount.Text = count.ToString();
+            }
+        }
+
+        private void LoadApprovedPlansCount()
+        {
+            using (SqlConnection connection = new SqlConnection(
+                Properties.Settings.Default.SCAISConnectionString))
+            {
+                connection.Open();
+
+                string sql = @"SELECT COUNT(DISTINCT StudentID)
+                                FROM CoursePlan
+                                WHERE AdviserID = @AdviserID
+                                AND SemesterID = @SemesterID
+                                AND Status = 'Approved'";
+
+                SqlCommand cmd = new SqlCommand(sql, connection);
+
+                cmd.Parameters.AddWithValue("@AdviserID", adviserId);
+                cmd.Parameters.AddWithValue("@SemesterID", semesterId);
+
+                int count = (int)cmd.ExecuteScalar();
+
+                lblApprovedPlansCount.Text = count.ToString();
+            }
+        }
+
+        private void LoadNotSubmittedCount()
+        {
+            using (SqlConnection connection = new SqlConnection(
+                Properties.Settings.Default.SCAISConnectionString))
+            {
+                connection.Open();
+
+                string sql = @"SELECT COUNT(*)
+                       FROM Student s
+                       WHERE s.AdviserID = @AdviserID
+                       AND NOT EXISTS (
+                           SELECT 1
+                           FROM CoursePlan cp
+                           WHERE cp.StudentID = s.StudentID
+                           AND cp.SemesterID = @SemesterID
+                           AND cp.SubmittedDate IS NOT NULL
+                       )";
+
+                SqlCommand cmd = new SqlCommand(sql, connection);
+
+                cmd.Parameters.AddWithValue("@AdviserID", adviserId);
+                cmd.Parameters.AddWithValue("@SemesterID", semesterId);
+
+                int count = (int)cmd.ExecuteScalar();
+
+                lblNotSubmittedCount.Text = count.ToString();
+            }
+        }
 
 
+        private void LoadPendingPlans()
+        {
+            using (SqlConnection connection = new SqlConnection(
+                Properties.Settings.Default.SCAISConnectionString))
+            {
+                connection.Open();
+
+                string sql = @"
+            SELECT cp.CoursePlanID,
+                   u.FullName AS StudentName,
+                   'Awaiting review' AS PlanStatus
+            FROM CoursePlan cp
+            INNER JOIN Student s
+                ON cp.StudentID = s.StudentID
+            INNER JOIN [User] u
+                ON s.StudentID = u.UserID
+            WHERE cp.AdviserID = @AdviserID
+            AND s.AdviserID = @AdviserID
+            AND cp.SemesterID = @SemesterID
+            AND cp.Status IN ('Submitted', 'Awaiting review')";
+
+                SqlCommand cmd = new SqlCommand(sql, connection);
+
+                cmd.Parameters.AddWithValue("@AdviserID", adviserId);
+                cmd.Parameters.AddWithValue("@SemesterID", semesterId);
+
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                DataTable dt = new DataTable();
+                dt.Load(reader);
+
+                dgvPendingPlans.AutoGenerateColumns = false;
+
+                colStudent.DataPropertyName = "StudentName";
+                colStatus.DataPropertyName = "PlanStatus";
+                colCoursePlanID.DataPropertyName = "CoursePlanID";
+
+                dgvPendingPlans.DataSource = dt;
+
+                reader.Close();
+            }
+        }
 
         public AdviserDashboardForm()
         {
@@ -34,7 +154,68 @@ namespace SCAIS
 
         private void AdviserDashboardForm_Load(object sender, EventArgs e)
         {
+            LoadAssignedAdviseesCount();
+            LoadApprovedPlansCount();
+            LoadNotSubmittedCount();
+            LoadPendingPlans();
 
+
+        }
+
+        private void lblAssignedAdviseesCount_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void dgvPendingPlans_CellContentClick(
+            object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0)
+                return;
+
+            if (e.ColumnIndex == colAction.Index)
+            {
+                int planId = Convert.ToInt32(
+                    dgvPendingPlans.Rows[e.RowIndex]
+                    .Cells["colCoursePlanID"].Value);
+
+                ReviewCoursePlanForm form =
+                    new ReviewCoursePlanForm(planId);
+
+                this.Hide();
+                form.ShowDialog();
+                this.Show();
+
+                LoadPendingPlans();
+            }
+        }
+
+        private void label2_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label3_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnViewAdvisees_Click(object sender, EventArgs e)
+        {
+            AssignedAdviseesForm form = new AssignedAdviseesForm();
+            this.Hide();   
+            form.ShowDialog();
+            this.Show();
+        }
+
+        private void btnAdviseeReview_Click(object sender, EventArgs e)
+        {
+            btnViewAdvisees.PerformClick();
+        }
+
+        private void btnNavDashboard_Click(object sender, EventArgs e)
+        {
+            this.Close();
         }
     }
 }
