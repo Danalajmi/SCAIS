@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.pnlSidebar = new System.Windows.Forms.Panel();
             this.lblBrand = new System.Windows.Forms.Label();
             this.lblInstitute = new System.Windows.Forms.Label();
@@ -52,10 +53,16 @@
             this.lblAssignedAdviseesCount = new System.Windows.Forms.Label();
             this.pnlApprovedPlans = new System.Windows.Forms.Panel();
             this.lblApprovedTitle = new System.Windows.Forms.Label();
-            this.lblApprovedCount = new System.Windows.Forms.Label();
+            this.lblApprovedPlansCount = new System.Windows.Forms.Label();
             this.pnlNotSubmitted = new System.Windows.Forms.Panel();
             this.lblNotSubmittedTitle = new System.Windows.Forms.Label();
             this.lblNotSubmittedCount = new System.Windows.Forms.Label();
+            this.sCAISDataSet = new SCAIS.SCAISDataSet();
+            this.sCAISDataSetBindingSource = new System.Windows.Forms.BindingSource(this.components);
+            this.colStudent = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colAction = new System.Windows.Forms.DataGridViewButtonColumn();
+            this.colCoursePlanID = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.pnlSidebar.SuspendLayout();
             this.pnlTopBar.SuspendLayout();
             this.pnlContent.SuspendLayout();
@@ -64,6 +71,8 @@
             this.pnlAssignedAdvisees.SuspendLayout();
             this.pnlApprovedPlans.SuspendLayout();
             this.pnlNotSubmitted.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.sCAISDataSet)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.sCAISDataSetBindingSource)).BeginInit();
             this.SuspendLayout();
             // 
             // pnlSidebar
@@ -260,13 +269,27 @@
             // 
             // dgvPendingPlans
             // 
+            this.dgvPendingPlans.AllowUserToAddRows = false;
+            this.dgvPendingPlans.AllowUserToDeleteRows = false;
+            this.dgvPendingPlans.AllowUserToResizeRows = false;
+            this.dgvPendingPlans.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvPendingPlans.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvPendingPlans.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colStudent,
+            this.colStatus,
+            this.colAction,
+            this.colCoursePlanID});
             this.dgvPendingPlans.Location = new System.Drawing.Point(25, 100);
+            this.dgvPendingPlans.MultiSelect = false;
             this.dgvPendingPlans.Name = "dgvPendingPlans";
+            this.dgvPendingPlans.ReadOnly = true;
+            this.dgvPendingPlans.RowHeadersVisible = false;
             this.dgvPendingPlans.RowHeadersWidth = 51;
             this.dgvPendingPlans.RowTemplate.Height = 24;
+            this.dgvPendingPlans.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvPendingPlans.Size = new System.Drawing.Size(552, 181);
             this.dgvPendingPlans.TabIndex = 7;
+            this.dgvPendingPlans.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvPendingPlans_CellContentClick);
             // 
             // lblReviewDescription
             // 
@@ -356,7 +379,7 @@
             this.pnlApprovedPlans.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.pnlApprovedPlans.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlApprovedPlans.Controls.Add(this.lblApprovedTitle);
-            this.pnlApprovedPlans.Controls.Add(this.lblApprovedCount);
+            this.pnlApprovedPlans.Controls.Add(this.lblApprovedPlansCount);
             this.pnlApprovedPlans.Location = new System.Drawing.Point(402, 152);
             this.pnlApprovedPlans.Name = "pnlApprovedPlans";
             this.pnlApprovedPlans.Size = new System.Drawing.Size(347, 90);
@@ -374,17 +397,17 @@
             this.lblApprovedTitle.TabIndex = 3;
             this.lblApprovedTitle.Text = "Approved plans";
             // 
-            // lblApprovedCount
+            // lblApprovedPlansCount
             // 
-            this.lblApprovedCount.AutoSize = true;
-            this.lblApprovedCount.BackColor = System.Drawing.Color.Transparent;
-            this.lblApprovedCount.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblApprovedCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(7)))), ((int)(((byte)(103)))), ((int)(((byte)(94)))));
-            this.lblApprovedCount.Location = new System.Drawing.Point(18, 35);
-            this.lblApprovedCount.Name = "lblApprovedCount";
-            this.lblApprovedCount.Size = new System.Drawing.Size(44, 51);
-            this.lblApprovedCount.TabIndex = 0;
-            this.lblApprovedCount.Text = "0";
+            this.lblApprovedPlansCount.AutoSize = true;
+            this.lblApprovedPlansCount.BackColor = System.Drawing.Color.Transparent;
+            this.lblApprovedPlansCount.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblApprovedPlansCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(7)))), ((int)(((byte)(103)))), ((int)(((byte)(94)))));
+            this.lblApprovedPlansCount.Location = new System.Drawing.Point(18, 35);
+            this.lblApprovedPlansCount.Name = "lblApprovedPlansCount";
+            this.lblApprovedPlansCount.Size = new System.Drawing.Size(44, 51);
+            this.lblApprovedPlansCount.TabIndex = 0;
+            this.lblApprovedPlansCount.Text = "0";
             // 
             // pnlNotSubmitted
             // 
@@ -421,6 +444,47 @@
             this.lblNotSubmittedCount.TabIndex = 0;
             this.lblNotSubmittedCount.Text = "0";
             // 
+            // sCAISDataSet
+            // 
+            this.sCAISDataSet.DataSetName = "SCAISDataSet";
+            this.sCAISDataSet.SchemaSerializationMode = System.Data.SchemaSerializationMode.IncludeSchema;
+            // 
+            // sCAISDataSetBindingSource
+            // 
+            this.sCAISDataSetBindingSource.DataSource = this.sCAISDataSet;
+            this.sCAISDataSetBindingSource.Position = 0;
+            // 
+            // colStudent
+            // 
+            this.colStudent.HeaderText = "Student";
+            this.colStudent.MinimumWidth = 6;
+            this.colStudent.Name = "colStudent";
+            this.colStudent.ReadOnly = true;
+            // 
+            // colStatus
+            // 
+            this.colStatus.HeaderText = "Status";
+            this.colStatus.MinimumWidth = 6;
+            this.colStatus.Name = "colStatus";
+            this.colStatus.ReadOnly = true;
+            // 
+            // colAction
+            // 
+            this.colAction.HeaderText = "Action";
+            this.colAction.MinimumWidth = 6;
+            this.colAction.Name = "colAction";
+            this.colAction.ReadOnly = true;
+            this.colAction.Text = "Review Plan";
+            this.colAction.UseColumnTextForButtonValue = true;
+            // 
+            // colCoursePlanID
+            // 
+            this.colCoursePlanID.HeaderText = "CoursePlanID";
+            this.colCoursePlanID.MinimumWidth = 6;
+            this.colCoursePlanID.Name = "colCoursePlanID";
+            this.colCoursePlanID.ReadOnly = true;
+            this.colCoursePlanID.Visible = false;
+            // 
             // AdviserDashboardForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
@@ -447,6 +511,8 @@
             this.pnlApprovedPlans.PerformLayout();
             this.pnlNotSubmitted.ResumeLayout(false);
             this.pnlNotSubmitted.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.sCAISDataSet)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.sCAISDataSetBindingSource)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -471,7 +537,7 @@
         private System.Windows.Forms.Label lblAssignedTitle;
         private System.Windows.Forms.Label lblAssignedAdviseesCount;
         private System.Windows.Forms.Panel pnlApprovedPlans;
-        private System.Windows.Forms.Label lblApprovedCount;
+        private System.Windows.Forms.Label lblApprovedPlansCount;
         private System.Windows.Forms.Panel pnlNotSubmitted;
         private System.Windows.Forms.Label lblNotSubmittedCount;
         private System.Windows.Forms.Label lblApprovedTitle;
@@ -481,5 +547,11 @@
         private System.Windows.Forms.Label lblReviewDescription;
         private System.Windows.Forms.DataGridView dgvPendingPlans;
         private System.Windows.Forms.Button button1;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colStudent;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colStatus;
+        private System.Windows.Forms.DataGridViewButtonColumn colAction;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCoursePlanID;
+        private SCAISDataSet sCAISDataSet;
+        private System.Windows.Forms.BindingSource sCAISDataSetBindingSource;
     }
 }
