@@ -129,6 +129,7 @@
             this.btnNavDashboard.Text = "Dashboard";
             this.btnNavDashboard.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavDashboard.UseVisualStyleBackColor = false;
+            this.btnNavDashboard.Click += new System.EventHandler(this.btnNavDashboard_Click);
             // 
             // btnAdviseeReview
             // 

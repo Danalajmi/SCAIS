@@ -381,6 +381,7 @@
             // 
             // txtAdviserRemarks
             // 
+            this.txtAdviserRemarks.BackColor = System.Drawing.Color.WhiteSmoke;
             this.txtAdviserRemarks.Location = new System.Drawing.Point(12, 41);
             this.txtAdviserRemarks.MaxLength = 1500;
             this.txtAdviserRemarks.Multiline = true;
@@ -398,6 +399,7 @@
             this.btnRecommendCourses.TabIndex = 12;
             this.btnRecommendCourses.Text = "Recommend courses";
             this.btnRecommendCourses.UseVisualStyleBackColor = true;
+            this.btnRecommendCourses.Click += new System.EventHandler(this.btnRecommendCourses_Click);
             // 
             // btnBackToAdvisees
             // 
@@ -414,12 +416,14 @@
             // btnApprovePlan
             // 
             this.btnApprovePlan.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(27)))), ((int)(((byte)(75)))), ((int)(((byte)(61)))));
+            this.btnApprovePlan.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;
+            this.btnApprovePlan.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnApprovePlan.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnApprovePlan.ForeColor = System.Drawing.Color.White;
-            this.btnApprovePlan.Location = new System.Drawing.Point(704, 578);
+            this.btnApprovePlan.Location = new System.Drawing.Point(680, 578);
             this.btnApprovePlan.Margin = new System.Windows.Forms.Padding(2);
             this.btnApprovePlan.Name = "btnApprovePlan";
-            this.btnApprovePlan.Size = new System.Drawing.Size(154, 41);
+            this.btnApprovePlan.Size = new System.Drawing.Size(178, 41);
             this.btnApprovePlan.TabIndex = 14;
             this.btnApprovePlan.Text = "Approve plan";
             this.btnApprovePlan.UseVisualStyleBackColor = false;
@@ -434,6 +438,7 @@
             this.btnModifyPlan.TabIndex = 15;
             this.btnModifyPlan.Text = "Modify plan";
             this.btnModifyPlan.UseVisualStyleBackColor = true;
+            this.btnModifyPlan.Click += new System.EventHandler(this.btnModifyPlan_Click);
             // 
             // colCourse
             // 

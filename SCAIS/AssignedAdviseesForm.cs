@@ -132,5 +132,10 @@ namespace SCAIS
                 }
             }
         }
+
+        private void btnNavDashboard_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
     }
 }

@@ -1,13 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 using System.Data.SqlClient;
+using System.Windows.Forms;
 
 namespace SCAIS
 {
@@ -18,15 +12,16 @@ namespace SCAIS
         public ReviewCoursePlanForm()
         {
             InitializeComponent();
+
+            btnApprovePlan.Enabled = false;
         }
 
-        // Receives the selected course plan ID
         public ReviewCoursePlanForm(int coursePlanId) : this()
         {
             this.coursePlanId = coursePlanId;
         }
 
-        // Loads student information and adviser remarks
+        // Load student information and adviser remarks
         private void LoadStudentDetails()
         {
             SqlConnection conn = new SqlConnection(
@@ -50,7 +45,8 @@ namespace SCAIS
                                 SELECT 1
                                 FROM Enrollment e
                                 INNER JOIN CourseOffering co
-                                    ON e.CourseOfferingID = co.CourseOfferingID
+                                    ON e.CourseOfferingID =
+                                       co.CourseOfferingID
                                 WHERE e.StudentID = s.StudentID
                                 AND co.CourseID = c.CourseID
                                 AND e.Status = 'Passed'
@@ -58,10 +54,13 @@ namespace SCAIS
                         ), 0) AS CompletedCredits
 
                     FROM CoursePlan cp
+
                     INNER JOIN Student s
                         ON cp.StudentID = s.StudentID
+
                     INNER JOIN [User] u
                         ON s.StudentID = u.UserID
+
                     INNER JOIN Specialization sp
                         ON s.SpecializationID = sp.SpecializationID
 
@@ -114,7 +113,7 @@ namespace SCAIS
             }
         }
 
-        // Loads submitted courses and validates requirements
+        // Load courses included in the submitted plan
         private void LoadSubmittedCourses()
         {
             SqlConnection conn = new SqlConnection(
@@ -126,53 +125,13 @@ namespace SCAIS
 
                 string query = @"
                     SELECT
+                        co.CourseOfferingID,
                         c.CourseCode + ' - ' + c.Title AS CourseName,
                         c.CreditHours AS Credits,
-
-                        CASE
-                            WHEN EXISTS (
-                                SELECT 1
-                                FROM CourseRequirement cr
-                                WHERE cr.CourseID = c.CourseID
-                                AND cr.RequirementType = 'Prerequisite'
-                                AND NOT EXISTS (
-                                    SELECT 1
-                                    FROM Enrollment e
-                                    INNER JOIN CourseOffering eco
-                                        ON e.CourseOfferingID =
-                                           eco.CourseOfferingID
-                                    WHERE e.StudentID = cp.StudentID
-                                    AND eco.CourseID = cr.RelatedCourseID
-                                    AND e.Status = 'Passed'
-                                )
-                            ) THEN 'Prerequisite not met'
-
-                            WHEN EXISTS (
-                                SELECT 1
-                                FROM CourseRequirement cr
-                                WHERE cr.CourseID = c.CourseID
-                                AND cr.RequirementType = 'Corequisite'
-                                AND NOT EXISTS (
-                                    SELECT 1
-                                    FROM CoursePlanCourseOffering pco
-                                    INNER JOIN CourseOffering cco
-                                        ON pco.CourseOfferingID =
-                                           cco.CourseOfferingID
-                                    WHERE pco.CoursePlanID = cp.CoursePlanID
-                                    AND cco.CourseID = cr.RelatedCourseID
-                                    AND cco.SemesterID = cp.SemesterID
-                                )
-                            ) THEN 'Corequisite not met'
-
-                            ELSE 'Passed'
-                        END AS Validation,
-
+                        CAST('Not checked' AS varchar(50)) AS Validation,
                         CAST('Pending' AS varchar(50)) AS Decision
 
                     FROM CoursePlanCourseOffering pc
-
-                    INNER JOIN CoursePlan cp
-                        ON pc.CoursePlanID = cp.CoursePlanID
 
                     INNER JOIN CourseOffering co
                         ON pc.CourseOfferingID = co.CourseOfferingID
@@ -192,22 +151,6 @@ namespace SCAIS
                 DataTable dt = new DataTable();
                 dt.Load(reader);
 
-                // Set the suggested adviser decision
-                dt.Columns["Decision"].ReadOnly = false;
-
-                foreach (DataRow row in dt.Rows)
-                {
-                    if (row["Validation"].ToString() == "Passed")
-                    {
-                        row["Decision"] = "Keep in plan";
-                    }
-                    else
-                    {
-                        row["Decision"] = "Requires modification";
-                    }
-                }
-
-                // Connect database results to DataGridView columns
                 dgvSubmittedCourses.AutoGenerateColumns = false;
 
                 colCourse.DataPropertyName = "CourseName";
@@ -229,13 +172,7 @@ namespace SCAIS
             }
         }
 
-        private void dvgSubmittedCourses_CellContentClick(
-            object sender, DataGridViewCellEventArgs e)
-        {
-
-        }
-
-        // Load form data
+        // Load form information
         private void ReviewCoursePlanForm_Load(
             object sender, EventArgs e)
         {
@@ -243,11 +180,51 @@ namespace SCAIS
             LoadSubmittedCourses();
         }
 
+        // Open the Modify Submitted Plan form
+        private void btnModifyPlan_Click(
+            object sender, EventArgs e)
+        {
+            DataTable courses =
+                dgvSubmittedCourses.DataSource as DataTable;
+
+            if (courses == null || courses.Rows.Count == 0)
+            {
+                MessageBox.Show("No courses to modify.");
+                return;
+            }
+
+            ModifySubmittedPlanForm form =
+                new ModifySubmittedPlanForm(
+                    coursePlanId,
+                    lblStudentName.Text + " · " +
+                    lblStudentDetails.Text,
+                    txtAdviserRemarks.Text,
+                    courses);
+
+            this.Hide();
+            form.ShowDialog();
+            this.Show();
+        }
+
         // Return to the previous form
         private void btnBackToAdvisees_Click(
             object sender, EventArgs e)
         {
             this.Close();
+        }
+
+        private void dvgSubmittedCourses_CellContentClick(
+            object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
+
+        private void btnRecommendCourses_Click(object sender, EventArgs e)
+        {
+            RecommendCoursesForm form = new RecommendCoursesForm(coursePlanId, lblStudentName.Text + " · " + lblStudentDetails.Text);
+            this.Hide();
+            form.ShowDialog();
+            this.Show();
         }
     }
 }
