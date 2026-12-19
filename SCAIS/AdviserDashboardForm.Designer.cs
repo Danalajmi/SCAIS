@@ -49,7 +49,7 @@
             this.lblSubtitle = new System.Windows.Forms.Label();
             this.pnlAssignedAdvisees = new System.Windows.Forms.Panel();
             this.lblAssignedTitle = new System.Windows.Forms.Label();
-            this.lblAssignedCount = new System.Windows.Forms.Label();
+            this.lblAssignedAdviseesCount = new System.Windows.Forms.Label();
             this.pnlApprovedPlans = new System.Windows.Forms.Panel();
             this.lblApprovedTitle = new System.Windows.Forms.Label();
             this.lblApprovedCount = new System.Windows.Forms.Label();
@@ -320,7 +320,7 @@
             this.pnlAssignedAdvisees.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.pnlAssignedAdvisees.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlAssignedAdvisees.Controls.Add(this.lblAssignedTitle);
-            this.pnlAssignedAdvisees.Controls.Add(this.lblAssignedCount);
+            this.pnlAssignedAdvisees.Controls.Add(this.lblAssignedAdviseesCount);
             this.pnlAssignedAdvisees.Location = new System.Drawing.Point(40, 152);
             this.pnlAssignedAdvisees.Name = "pnlAssignedAdvisees";
             this.pnlAssignedAdvisees.Size = new System.Drawing.Size(347, 90);
@@ -338,17 +338,17 @@
             this.lblAssignedTitle.TabIndex = 2;
             this.lblAssignedTitle.Text = "Assigned advisees";
             // 
-            // lblAssignedCount
+            // lblAssignedAdviseesCount
             // 
-            this.lblAssignedCount.AutoSize = true;
-            this.lblAssignedCount.BackColor = System.Drawing.Color.Transparent;
-            this.lblAssignedCount.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblAssignedCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(7)))), ((int)(((byte)(103)))), ((int)(((byte)(94)))));
-            this.lblAssignedCount.Location = new System.Drawing.Point(18, 35);
-            this.lblAssignedCount.Name = "lblAssignedCount";
-            this.lblAssignedCount.Size = new System.Drawing.Size(52, 41);
-            this.lblAssignedCount.TabIndex = 0;
-            this.lblAssignedCount.Text = "00";
+            this.lblAssignedAdviseesCount.AutoSize = true;
+            this.lblAssignedAdviseesCount.BackColor = System.Drawing.Color.Transparent;
+            this.lblAssignedAdviseesCount.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblAssignedAdviseesCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(7)))), ((int)(((byte)(103)))), ((int)(((byte)(94)))));
+            this.lblAssignedAdviseesCount.Location = new System.Drawing.Point(18, 35);
+            this.lblAssignedAdviseesCount.Name = "lblAssignedAdviseesCount";
+            this.lblAssignedAdviseesCount.Size = new System.Drawing.Size(52, 41);
+            this.lblAssignedAdviseesCount.TabIndex = 0;
+            this.lblAssignedAdviseesCount.Text = "00";
             // 
             // pnlApprovedPlans
             // 
@@ -468,7 +468,7 @@
         private System.Windows.Forms.Label lblSubtitle;
         private System.Windows.Forms.Panel pnlAssignedAdvisees;
         private System.Windows.Forms.Label lblAssignedTitle;
-        private System.Windows.Forms.Label lblAssignedCount;
+        private System.Windows.Forms.Label lblAssignedAdviseesCount;
         private System.Windows.Forms.Panel pnlApprovedPlans;
         private System.Windows.Forms.Label lblApprovedCount;
         private System.Windows.Forms.Panel pnlNotSubmitted;
