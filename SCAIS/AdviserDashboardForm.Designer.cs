@@ -1,6 +1,6 @@
 ﻿namespace SCAIS
 {
-    partial class AdviserDashboard
+    partial class AdviserDashboardForm
     {
         /// <summary>
         /// Required designer variable.
@@ -40,27 +40,30 @@
             this.lblSemester = new System.Windows.Forms.Label();
             this.btnSignOut = new System.Windows.Forms.Button();
             this.pnlContent = new System.Windows.Forms.Panel();
+            this.pnlPanelsToReview = new System.Windows.Forms.Panel();
+            this.button1 = new System.Windows.Forms.Button();
+            this.dgvPendingPlans = new System.Windows.Forms.DataGridView();
+            this.lblReviewDescription = new System.Windows.Forms.Label();
+            this.lblReviewTitle = new System.Windows.Forms.Label();
             this.lblTitle = new System.Windows.Forms.Label();
             this.lblSubtitle = new System.Windows.Forms.Label();
             this.pnlAssignedAdvisees = new System.Windows.Forms.Panel();
+            this.lblAssignedTitle = new System.Windows.Forms.Label();
             this.lblAssignedCount = new System.Windows.Forms.Label();
             this.pnlApprovedPlans = new System.Windows.Forms.Panel();
+            this.lblApprovedTitle = new System.Windows.Forms.Label();
             this.lblApprovedCount = new System.Windows.Forms.Label();
             this.pnlNotSubmitted = new System.Windows.Forms.Panel();
-            this.lblNotSubmittedCount = new System.Windows.Forms.Label();
-            this.lblAssignedTitle = new System.Windows.Forms.Label();
-            this.lblApprovedTitle = new System.Windows.Forms.Label();
             this.lblNotSubmittedTitle = new System.Windows.Forms.Label();
-            this.pnlPanelsToReview = new System.Windows.Forms.Panel();
-            this.lblReviewTitle = new System.Windows.Forms.Label();
-            this.lblReviewDescription = new System.Windows.Forms.Label();
+            this.lblNotSubmittedCount = new System.Windows.Forms.Label();
             this.pnlSidebar.SuspendLayout();
             this.pnlTopBar.SuspendLayout();
             this.pnlContent.SuspendLayout();
+            this.pnlPanelsToReview.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvPendingPlans)).BeginInit();
             this.pnlAssignedAdvisees.SuspendLayout();
             this.pnlApprovedPlans.SuspendLayout();
             this.pnlNotSubmitted.SuspendLayout();
-            this.pnlPanelsToReview.SuspendLayout();
             this.SuspendLayout();
             // 
             // pnlSidebar
@@ -233,6 +236,61 @@
             this.pnlContent.Size = new System.Drawing.Size(1182, 769);
             this.pnlContent.TabIndex = 5;
             // 
+            // pnlPanelsToReview
+            // 
+            this.pnlPanelsToReview.BackColor = System.Drawing.Color.White;
+            this.pnlPanelsToReview.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlPanelsToReview.Controls.Add(this.button1);
+            this.pnlPanelsToReview.Controls.Add(this.dgvPendingPlans);
+            this.pnlPanelsToReview.Controls.Add(this.lblReviewDescription);
+            this.pnlPanelsToReview.Controls.Add(this.lblReviewTitle);
+            this.pnlPanelsToReview.Location = new System.Drawing.Point(40, 259);
+            this.pnlPanelsToReview.Name = "pnlPanelsToReview";
+            this.pnlPanelsToReview.Size = new System.Drawing.Size(617, 383);
+            this.pnlPanelsToReview.TabIndex = 5;
+            // 
+            // button1
+            // 
+            this.button1.Location = new System.Drawing.Point(25, 303);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(75, 23);
+            this.button1.TabIndex = 8;
+            this.button1.Text = "button1";
+            this.button1.UseVisualStyleBackColor = true;
+            // 
+            // dgvPendingPlans
+            // 
+            this.dgvPendingPlans.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvPendingPlans.Location = new System.Drawing.Point(25, 100);
+            this.dgvPendingPlans.Name = "dgvPendingPlans";
+            this.dgvPendingPlans.RowHeadersWidth = 51;
+            this.dgvPendingPlans.RowTemplate.Height = 24;
+            this.dgvPendingPlans.Size = new System.Drawing.Size(552, 181);
+            this.dgvPendingPlans.TabIndex = 7;
+            // 
+            // lblReviewDescription
+            // 
+            this.lblReviewDescription.AutoSize = true;
+            this.lblReviewDescription.BackColor = System.Drawing.Color.Transparent;
+            this.lblReviewDescription.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblReviewDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
+            this.lblReviewDescription.Location = new System.Drawing.Point(24, 54);
+            this.lblReviewDescription.Name = "lblReviewDescription";
+            this.lblReviewDescription.Size = new System.Drawing.Size(433, 20);
+            this.lblReviewDescription.TabIndex = 6;
+            this.lblReviewDescription.Text = "Open an advisee\'s plan to check eligibility and record a decision";
+            // 
+            // lblReviewTitle
+            // 
+            this.lblReviewTitle.AutoSize = true;
+            this.lblReviewTitle.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblReviewTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(61)))));
+            this.lblReviewTitle.Location = new System.Drawing.Point(22, 19);
+            this.lblReviewTitle.Name = "lblReviewTitle";
+            this.lblReviewTitle.Size = new System.Drawing.Size(199, 35);
+            this.lblReviewTitle.TabIndex = 0;
+            this.lblReviewTitle.Text = "Plans to Review";
+            // 
             // lblTitle
             // 
             this.lblTitle.AutoSize = true;
@@ -268,6 +326,18 @@
             this.pnlAssignedAdvisees.Size = new System.Drawing.Size(347, 90);
             this.pnlAssignedAdvisees.TabIndex = 2;
             // 
+            // lblAssignedTitle
+            // 
+            this.lblAssignedTitle.AutoSize = true;
+            this.lblAssignedTitle.BackColor = System.Drawing.Color.Transparent;
+            this.lblAssignedTitle.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblAssignedTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
+            this.lblAssignedTitle.Location = new System.Drawing.Point(18, 12);
+            this.lblAssignedTitle.Name = "lblAssignedTitle";
+            this.lblAssignedTitle.Size = new System.Drawing.Size(153, 23);
+            this.lblAssignedTitle.TabIndex = 2;
+            this.lblAssignedTitle.Text = "Assigned advisees";
+            // 
             // lblAssignedCount
             // 
             this.lblAssignedCount.AutoSize = true;
@@ -290,6 +360,18 @@
             this.pnlApprovedPlans.Name = "pnlApprovedPlans";
             this.pnlApprovedPlans.Size = new System.Drawing.Size(347, 90);
             this.pnlApprovedPlans.TabIndex = 3;
+            // 
+            // lblApprovedTitle
+            // 
+            this.lblApprovedTitle.AutoSize = true;
+            this.lblApprovedTitle.BackColor = System.Drawing.Color.Transparent;
+            this.lblApprovedTitle.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblApprovedTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
+            this.lblApprovedTitle.Location = new System.Drawing.Point(18, 12);
+            this.lblApprovedTitle.Name = "lblApprovedTitle";
+            this.lblApprovedTitle.Size = new System.Drawing.Size(137, 23);
+            this.lblApprovedTitle.TabIndex = 3;
+            this.lblApprovedTitle.Text = "Approved plans";
             // 
             // lblApprovedCount
             // 
@@ -314,42 +396,6 @@
             this.pnlNotSubmitted.Size = new System.Drawing.Size(347, 90);
             this.pnlNotSubmitted.TabIndex = 4;
             // 
-            // lblNotSubmittedCount
-            // 
-            this.lblNotSubmittedCount.AutoSize = true;
-            this.lblNotSubmittedCount.BackColor = System.Drawing.Color.Transparent;
-            this.lblNotSubmittedCount.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblNotSubmittedCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(7)))), ((int)(((byte)(103)))), ((int)(((byte)(94)))));
-            this.lblNotSubmittedCount.Location = new System.Drawing.Point(18, 35);
-            this.lblNotSubmittedCount.Name = "lblNotSubmittedCount";
-            this.lblNotSubmittedCount.Size = new System.Drawing.Size(52, 41);
-            this.lblNotSubmittedCount.TabIndex = 0;
-            this.lblNotSubmittedCount.Text = "00";
-            // 
-            // lblAssignedTitle
-            // 
-            this.lblAssignedTitle.AutoSize = true;
-            this.lblAssignedTitle.BackColor = System.Drawing.Color.Transparent;
-            this.lblAssignedTitle.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblAssignedTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
-            this.lblAssignedTitle.Location = new System.Drawing.Point(18, 12);
-            this.lblAssignedTitle.Name = "lblAssignedTitle";
-            this.lblAssignedTitle.Size = new System.Drawing.Size(153, 23);
-            this.lblAssignedTitle.TabIndex = 2;
-            this.lblAssignedTitle.Text = "Assigned advisees";
-            // 
-            // lblApprovedTitle
-            // 
-            this.lblApprovedTitle.AutoSize = true;
-            this.lblApprovedTitle.BackColor = System.Drawing.Color.Transparent;
-            this.lblApprovedTitle.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblApprovedTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
-            this.lblApprovedTitle.Location = new System.Drawing.Point(18, 12);
-            this.lblApprovedTitle.Name = "lblApprovedTitle";
-            this.lblApprovedTitle.Size = new System.Drawing.Size(137, 23);
-            this.lblApprovedTitle.TabIndex = 3;
-            this.lblApprovedTitle.Text = "Approved plans";
-            // 
             // lblNotSubmittedTitle
             // 
             this.lblNotSubmittedTitle.AutoSize = true;
@@ -362,41 +408,19 @@
             this.lblNotSubmittedTitle.TabIndex = 4;
             this.lblNotSubmittedTitle.Text = "Not submitted";
             // 
-            // pnlPanelsToReview
+            // lblNotSubmittedCount
             // 
-            this.pnlPanelsToReview.BackColor = System.Drawing.Color.White;
-            this.pnlPanelsToReview.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlPanelsToReview.Controls.Add(this.lblReviewDescription);
-            this.pnlPanelsToReview.Controls.Add(this.lblReviewTitle);
-            this.pnlPanelsToReview.Location = new System.Drawing.Point(40, 259);
-            this.pnlPanelsToReview.Name = "pnlPanelsToReview";
-            this.pnlPanelsToReview.Size = new System.Drawing.Size(613, 307);
-            this.pnlPanelsToReview.TabIndex = 5;
+            this.lblNotSubmittedCount.AutoSize = true;
+            this.lblNotSubmittedCount.BackColor = System.Drawing.Color.Transparent;
+            this.lblNotSubmittedCount.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblNotSubmittedCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(7)))), ((int)(((byte)(103)))), ((int)(((byte)(94)))));
+            this.lblNotSubmittedCount.Location = new System.Drawing.Point(18, 35);
+            this.lblNotSubmittedCount.Name = "lblNotSubmittedCount";
+            this.lblNotSubmittedCount.Size = new System.Drawing.Size(52, 41);
+            this.lblNotSubmittedCount.TabIndex = 0;
+            this.lblNotSubmittedCount.Text = "00";
             // 
-            // lblReviewTitle
-            // 
-            this.lblReviewTitle.AutoSize = true;
-            this.lblReviewTitle.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblReviewTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(61)))));
-            this.lblReviewTitle.Location = new System.Drawing.Point(22, 19);
-            this.lblReviewTitle.Name = "lblReviewTitle";
-            this.lblReviewTitle.Size = new System.Drawing.Size(199, 35);
-            this.lblReviewTitle.TabIndex = 0;
-            this.lblReviewTitle.Text = "Plans to Review";
-            // 
-            // lblReviewDescription
-            // 
-            this.lblReviewDescription.AutoSize = true;
-            this.lblReviewDescription.BackColor = System.Drawing.Color.Transparent;
-            this.lblReviewDescription.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblReviewDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
-            this.lblReviewDescription.Location = new System.Drawing.Point(24, 54);
-            this.lblReviewDescription.Name = "lblReviewDescription";
-            this.lblReviewDescription.Size = new System.Drawing.Size(433, 20);
-            this.lblReviewDescription.TabIndex = 6;
-            this.lblReviewDescription.Text = "Open an advisee\'s plan to check eligibility and record a decision";
-            // 
-            // AdviserDashboard
+            // AdviserDashboardForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -404,22 +428,24 @@
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlSidebar);
-            this.Name = "AdviserDashboard";
+            this.Name = "AdviserDashboardForm";
             this.Text = "AdviserDashboard";
+            this.Load += new System.EventHandler(this.AdviserDashboardForm_Load);
             this.pnlSidebar.ResumeLayout(false);
             this.pnlSidebar.PerformLayout();
             this.pnlTopBar.ResumeLayout(false);
             this.pnlTopBar.PerformLayout();
             this.pnlContent.ResumeLayout(false);
             this.pnlContent.PerformLayout();
+            this.pnlPanelsToReview.ResumeLayout(false);
+            this.pnlPanelsToReview.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvPendingPlans)).EndInit();
             this.pnlAssignedAdvisees.ResumeLayout(false);
             this.pnlAssignedAdvisees.PerformLayout();
             this.pnlApprovedPlans.ResumeLayout(false);
             this.pnlApprovedPlans.PerformLayout();
             this.pnlNotSubmitted.ResumeLayout(false);
             this.pnlNotSubmitted.PerformLayout();
-            this.pnlPanelsToReview.ResumeLayout(false);
-            this.pnlPanelsToReview.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -452,5 +478,7 @@
         private System.Windows.Forms.Panel pnlPanelsToReview;
         private System.Windows.Forms.Label lblReviewTitle;
         private System.Windows.Forms.Label lblReviewDescription;
+        private System.Windows.Forms.DataGridView dgvPendingPlans;
+        private System.Windows.Forms.Button button1;
     }
 }
