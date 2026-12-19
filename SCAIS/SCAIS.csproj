@@ -68,6 +68,12 @@
     <Compile Include="AdviserDashboardForm.Designer.cs">
       <DependentUpon>AdviserDashboardForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="AssignedAdviseesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AssignedAdviseesForm.Designer.cs">
+      <DependentUpon>AssignedAdviseesForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -95,6 +101,9 @@
     </Compile>
     <EmbeddedResource Include="AdviserDashboardForm.resx">
       <DependentUpon>AdviserDashboardForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="AssignedAdviseesForm.resx">
+      <DependentUpon>AssignedAdviseesForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="LoginForm.resx">
       <DependentUpon>LoginForm.cs</DependentUpon>
