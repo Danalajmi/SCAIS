@@ -1,11 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace SCAIS
@@ -15,36 +10,59 @@ namespace SCAIS
         public ProgressReportForm()
         {
             InitializeComponent();
+            Round(btnNavDashboard, 6);
+            Round(btnNavPlan, 6);
+            Round(btnNavReport, 6);
+            Round(lblSemester, 6);
+            Round(btnSignOut, 7);
+            Round(pnlProgress, 9);
+            Round(lblStatus1, 6);
+            Round(lblStatus2, 6);
+            Round(lblStatus3, 6);
+            Round(lblStatus4, 6);
+            Round(lblStatus5, 6);
+            this.StartPosition = FormStartPosition.CenterScreen;
         }
 
-        private void pnlSidebar_Paint(object sender, PaintEventArgs e)
+        private static GraphicsPath Outline(int width, int height, int radius)
         {
-
+            int d = Math.Min(2 * radius, Math.Min(width, height));
+            var path = new GraphicsPath();
+            path.AddArc(0, 0, d, d, 180, 90);
+            path.AddArc(width - d, 0, d, d, 270, 90);
+            path.AddArc(width - d, height - d, d, d, 0, 90);
+            path.AddArc(0, height - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
         }
 
-        private void lblBreadcrumb_Click(object sender, EventArgs e)
+        private void Round(Control control, int radius)
         {
+            EventHandler resize = delegate
+            {
+                if (control.Width < 2 || control.Height < 2) return;
+                using (var path = Outline(control.Width, control.Height, radius))
+                    control.Region = new Region(path);
+            };
+            control.SizeChanged += resize;
+            resize(control, EventArgs.Empty);
+            if (!(control is Panel) && control != btnSignOut) return;
 
+            control.Paint += delegate(object sender, PaintEventArgs e)
+            {
+                if (control.Width < 2 || control.Height < 2) return;
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var path = Outline(control.Width - 1, control.Height - 1, radius))
+                using (var pen = new Pen(Color.FromArgb(220, 228, 235)))
+                    e.Graphics.DrawPath(pen, path);
+            };
         }
 
-        private void btnNavDashboard_Click(object sender, EventArgs e)
+        private void btnNavReport_Click(object sender, EventArgs e)
         {
-
-        }
-
-        private void enrollmentBindingNavigatorSaveItem_Click(object sender, EventArgs e)
-        {
-            this.Validate();
-            this.enrollmentBindingSource.EndEdit();
-            this.tableAdapterManager.UpdateAll(this.sCAISDBDataSet);
-
-        }
-
-        private void PreogressForm_Load(object sender, EventArgs e)
-        {
-            // TODO: This line of code loads data into the 'sCAISDBDataSet.Enrollment' table. You can move, or remove it, as needed.
-            this.enrollmentTableAdapter.Fill(this.sCAISDBDataSet.Enrollment);
-
+            ReportsForm reports = new ReportsForm();
+            reports.Show();
+            this.Hide();
         }
     }
 }
