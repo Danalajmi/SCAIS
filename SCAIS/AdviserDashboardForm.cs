@@ -16,6 +16,28 @@ namespace SCAIS
     public partial class AdviserDashboardForm : Form
     {
 
+        private void LoadAssignedAdviseesCount()
+        {
+            int adviserId = 1; // Temporary until login is integrated
+
+            using (SqlConnection connection = new SqlConnection(
+                Properties.Settings.Default.SCAISConnectionString))
+            {
+                connection.Open();
+
+                string sql = @"SELECT COUNT(*)
+                            FROM Student
+                            WHERE AdviserID = @AdviserID";
+
+                SqlCommand cmd = new SqlCommand(sql, connection);
+
+                cmd.Parameters.AddWithValue("@AdviserID", adviserId);
+
+                int count = (int)cmd.ExecuteScalar();
+
+                lblAssignedAdviseesCount.Text = count.ToString();
+            }
+        }
 
 
         public AdviserDashboardForm()
@@ -35,6 +57,7 @@ namespace SCAIS
 
         private void AdviserDashboardForm_Load(object sender, EventArgs e)
         {
+            LoadAssignedAdviseesCount();
 
         }
     }
