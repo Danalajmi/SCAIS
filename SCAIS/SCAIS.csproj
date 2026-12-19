@@ -61,6 +61,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AdviserDashboardForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AdviserDashboardForm.Designer.cs">
+      <DependentUpon>AdviserDashboardForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Classes\Administrator.cs" />
     <Compile Include="Classes\AdminstrationService.cs" />
     <Compile Include="Classes\AdminstratorFactory.cs" />
@@ -115,6 +121,9 @@
     <Compile Include="StudentDashboard.Designer.cs">
       <DependentUpon>StudentDashboard.cs</DependentUpon>
     </Compile>
+    <EmbeddedResource Include="AdviserDashboardForm.resx">
+      <DependentUpon>AdviserDashboardForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="LoginForm.resx">
       <DependentUpon>LoginForm.cs</DependentUpon>
     </EmbeddedResource>
