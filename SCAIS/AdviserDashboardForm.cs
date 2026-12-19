@@ -95,6 +95,49 @@ namespace SCAIS
         }
 
 
+        private void LoadPendingPlans()
+        {
+            using (SqlConnection connection = new SqlConnection(
+                Properties.Settings.Default.SCAISConnectionString))
+            {
+                connection.Open();
+
+                string sql = @"
+            SELECT cp.CoursePlanID,
+                   u.FullName AS StudentName,
+                   'Awaiting review' AS PlanStatus
+            FROM CoursePlan cp
+            INNER JOIN Student s
+                ON cp.StudentID = s.StudentID
+            INNER JOIN [User] u
+                ON s.StudentID = u.UserID
+            WHERE cp.AdviserID = @AdviserID
+            AND s.AdviserID = @AdviserID
+            AND cp.SemesterID = @SemesterID
+            AND cp.Status IN ('Submitted', 'Awaiting review')";
+
+                SqlCommand cmd = new SqlCommand(sql, connection);
+
+                cmd.Parameters.AddWithValue("@AdviserID", adviserId);
+                cmd.Parameters.AddWithValue("@SemesterID", semesterId);
+
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                DataTable dt = new DataTable();
+                dt.Load(reader);
+
+                dgvPendingPlans.AutoGenerateColumns = false;
+
+                colStudent.DataPropertyName = "StudentName";
+                colStatus.DataPropertyName = "PlanStatus";
+                colCoursePlanID.DataPropertyName = "CoursePlanID";
+
+                dgvPendingPlans.DataSource = dt;
+
+                reader.Close();
+            }
+        }
+
         public AdviserDashboardForm()
         {
             InitializeComponent();
@@ -115,6 +158,8 @@ namespace SCAIS
             LoadAssignedAdviseesCount();
             LoadApprovedPlansCount();
             LoadNotSubmittedCount();
+            LoadPendingPlans();
+
 
         }
 
