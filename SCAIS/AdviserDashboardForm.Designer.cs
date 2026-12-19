@@ -346,9 +346,10 @@
             this.lblAssignedAdviseesCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(7)))), ((int)(((byte)(103)))), ((int)(((byte)(94)))));
             this.lblAssignedAdviseesCount.Location = new System.Drawing.Point(18, 35);
             this.lblAssignedAdviseesCount.Name = "lblAssignedAdviseesCount";
-            this.lblAssignedAdviseesCount.Size = new System.Drawing.Size(52, 41);
+            this.lblAssignedAdviseesCount.Size = new System.Drawing.Size(44, 51);
             this.lblAssignedAdviseesCount.TabIndex = 0;
-            this.lblAssignedAdviseesCount.Text = "00";
+            this.lblAssignedAdviseesCount.Text = "0";
+            this.lblAssignedAdviseesCount.Click += new System.EventHandler(this.lblAssignedAdviseesCount_Click);
             // 
             // pnlApprovedPlans
             // 
@@ -381,9 +382,9 @@
             this.lblApprovedCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(7)))), ((int)(((byte)(103)))), ((int)(((byte)(94)))));
             this.lblApprovedCount.Location = new System.Drawing.Point(18, 35);
             this.lblApprovedCount.Name = "lblApprovedCount";
-            this.lblApprovedCount.Size = new System.Drawing.Size(52, 41);
+            this.lblApprovedCount.Size = new System.Drawing.Size(44, 51);
             this.lblApprovedCount.TabIndex = 0;
-            this.lblApprovedCount.Text = "00";
+            this.lblApprovedCount.Text = "0";
             // 
             // pnlNotSubmitted
             // 
@@ -416,9 +417,9 @@
             this.lblNotSubmittedCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(7)))), ((int)(((byte)(103)))), ((int)(((byte)(94)))));
             this.lblNotSubmittedCount.Location = new System.Drawing.Point(18, 35);
             this.lblNotSubmittedCount.Name = "lblNotSubmittedCount";
-            this.lblNotSubmittedCount.Size = new System.Drawing.Size(52, 41);
+            this.lblNotSubmittedCount.Size = new System.Drawing.Size(44, 51);
             this.lblNotSubmittedCount.TabIndex = 0;
-            this.lblNotSubmittedCount.Text = "00";
+            this.lblNotSubmittedCount.Text = "0";
             // 
             // AdviserDashboardForm
             // 

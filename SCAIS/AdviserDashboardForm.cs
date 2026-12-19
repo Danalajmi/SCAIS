@@ -60,5 +60,10 @@ namespace SCAIS
             LoadAssignedAdviseesCount();
 
         }
+
+        private void lblAssignedAdviseesCount_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }
