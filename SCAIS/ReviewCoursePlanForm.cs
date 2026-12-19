@@ -49,7 +49,8 @@ namespace SCAIS
                                        co.CourseOfferingID
                                 WHERE e.StudentID = s.StudentID
                                 AND co.CourseID = c.CourseID
-                                AND e.Status = 'Passed'
+                                AND e.Status = 'Completed'
+                                AND e.FinalMark >= 60
                             )
                         ), 0) AS CompletedCredits
 

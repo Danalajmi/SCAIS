@@ -99,10 +99,6 @@ namespace SCAIS
             }
         }
 
-        private void AssignedAdviseesForm_Load(object sender, EventArgs e)
-        {
-            LoadAdvisees();
-        }
 
         private void dgvAdvisees_CellContentClick(
             object sender, DataGridViewCellEventArgs e)
@@ -136,6 +132,12 @@ namespace SCAIS
         private void btnNavDashboard_Click(object sender, EventArgs e)
         {
             this.Close();
+        }
+
+        private void AssignedAdviseesForm_Load_1(object sender, EventArgs e)
+        {
+            LoadAdvisees();
+
         }
     }
 }

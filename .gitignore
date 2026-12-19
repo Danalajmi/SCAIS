@@ -14,3 +14,5 @@
 *.mdf
 *.ldf
 *.ndf
+
+.DS_Store
