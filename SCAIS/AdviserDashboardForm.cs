@@ -110,11 +110,12 @@ namespace SCAIS
 
         }
 
-        private void AdviserDashboard_Load(object sender, EventArgs e)
+        private void AdviserDashboardForm_Load(object sender, EventArgs e)
         {
             LoadAssignedAdviseesCount();
             LoadApprovedPlansCount();
             LoadNotSubmittedCount();
+
         }
     }
 }
