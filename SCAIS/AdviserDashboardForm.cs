@@ -167,5 +167,10 @@ namespace SCAIS
         {
 
         }
+
+        private void dgvPendingPlans_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
     }
 }
