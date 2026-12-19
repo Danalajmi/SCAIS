@@ -56,6 +56,7 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Deployment" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
@@ -67,54 +68,21 @@
     <Compile Include="AdviserDashboardForm.Designer.cs">
       <DependentUpon>AdviserDashboardForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="Classes\Administrator.cs" />
-    <Compile Include="Classes\AdminstrationService.cs" />
-    <Compile Include="Classes\AdminstratorFactory.cs" />
-    <Compile Include="Classes\Adviser.cs" />
-    <Compile Include="Classes\AdviserDashboard.cs" />
-    <Compile Include="Classes\AdviserFactory.cs" />
-    <Compile Include="Classes\AdvisingService.cs" />
-    <Compile Include="Classes\Course.cs" />
-    <Compile Include="Classes\CourseAdvisingReport.cs" />
-    <Compile Include="Classes\CourseAdvisingReportBuilder.cs" />
-    <Compile Include="Classes\CourseCategory.cs" />
-    <Compile Include="Classes\CourseOffering.cs" />
-    <Compile Include="Classes\CoursePlan.cs" />
-    <Compile Include="Classes\CoursePlanService.cs" />
-    <Compile Include="Classes\CoursePlanSubject.cs" />
-    <Compile Include="Classes\CourseRequirement.cs" />
-    <Compile Include="Classes\Curriculum.cs" />
     <Compile Include="Classes\Database.cs" />
-    <Compile Include="Classes\EligibilityService.cs" />
-    <Compile Include="Classes\Enrollment.cs" />
-    <Compile Include="Classes\EnrollmentStatus.cs" />
-    <Compile Include="Classes\StudentDashboard.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
-    <Compile Include="Classes\ICoursePlanObserver.cs" />
-    <Compile Include="Classes\IReportBuilder.cs" />
     <Compile Include="LoginForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="LoginForm.Designer.cs">
       <DependentUpon>LoginForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="Classes\PlanStatus.cs" />
     <Compile Include="Classes\Program.cs" />
-    <Compile Include="Classes\ProgressionReport.cs" />
-    <Compile Include="Classes\ProgressReport.cs" />
-    <Compile Include="Classes\ProgressReportBuilder.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Classes\Report.cs" />
-    <Compile Include="Classes\ReportDirector.cs" />
-    <Compile Include="Classes\RequirementType.cs" />
-    <Compile Include="Classes\Semester.cs" />
-    <Compile Include="Classes\Specialization.cs" />
-    <Compile Include="Classes\Student.cs" />
     <Compile Include="StudentDashboard.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -153,12 +121,12 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="SCAISDB.mdf">
+    <Content Include="SCAIS.mdf">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="SCAISDB_log.ldf">
+    <Content Include="SCAIS_log.ldf">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <DependentUpon>SCAISDB.mdf</DependentUpon>
+      <DependentUpon>SCAIS.mdf</DependentUpon>
     </Content>
   </ItemGroup>
   <ItemGroup>
