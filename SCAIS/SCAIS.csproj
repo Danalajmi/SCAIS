@@ -68,7 +68,6 @@
     <Compile Include="AdviserDashboardForm.Designer.cs">
       <DependentUpon>AdviserDashboardForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="Classes\Database.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -83,6 +82,11 @@
     </Compile>
     <Compile Include="Classes\Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SCAISDataSet1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>SCAISDataSet1.xsd</DependentUpon>
+    </Compile>
     <Compile Include="StudentDashboard.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -116,6 +120,17 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <None Include="SCAISDataSet1.xsc">
+      <DependentUpon>SCAISDataSet1.xsd</DependentUpon>
+    </None>
+    <None Include="SCAISDataSet1.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>SCAISDataSet1.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="SCAISDataSet1.xss">
+      <DependentUpon>SCAISDataSet1.xsd</DependentUpon>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />

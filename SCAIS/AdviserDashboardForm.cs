@@ -16,7 +16,6 @@ namespace SCAIS
     {
 
 
-        SqlConnection connection = Database.GetConnection();
 
         public AdviserDashboardForm()
         {
@@ -36,19 +35,6 @@ namespace SCAIS
         private void AdviserDashboardForm_Load(object sender, EventArgs e)
         {
 
-            try
-            {
-                connection.Open();
-                MessageBox.Show("Database connected successfully!");
-            }
-            catch (SqlException ex)
-            {
-                MessageBox.Show("Connection failed: " + ex.Message);
-            }
-            finally
-            {
-                connection.Close();
-            }
         }
     }
 }
