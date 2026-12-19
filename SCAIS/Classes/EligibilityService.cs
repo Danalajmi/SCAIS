@@ -10,16 +10,20 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.IO;
+using System.Data.SqlClient;
 
 
 
-public class EligibilityService {
+public class EligibilityService
+{
 
-	public EligibilityService(){
+	public EligibilityService()
+	{
 
 	}
 
-	~EligibilityService(){
+	~EligibilityService()
+	{
 
 	}
 
@@ -28,7 +32,8 @@ public class EligibilityService {
 	/// <param name="courseOfferings"></param>
 	/// <param name="academicHistory"></param>
 	/// <param name="courseRequirements"></param>
-	private List<CourseOffering> CheckCourseRequirements(Student student, List<CourseOffering> courseOfferings, List<Enrollment> academicHistory, List<CourseRequirement> courseRequirements){
+	private List<CourseOffering> CheckCourseRequirements(Student student, List<CourseOffering> courseOfferings, List<Enrollment> academicHistory, List<CourseRequirement> courseRequirements)
+	{
 
 		return null;
 	}
@@ -36,16 +41,141 @@ public class EligibilityService {
 	/// 
 	/// <param name="student"></param>
 	/// <param name="semester"></param>
-	public List<CourseOffering> GetEligibleOfferings(Student student, Semester semester){
+	public List<CourseOffering> GetEligibleOfferings(Student student, Semester semester)
+	{
 
 		return null;
 	}
 
 	/// 
 	/// <param name="plan"></param>
-	public bool ValidatePlan(CoursePlan plan){
+	public bool ValidatePlan(CoursePlan plan)
+	{
+		if (plan == null)
+			return false;
 
-		return false;
+		Dictionary<int, string> results =
+			GetPlanValidationResults(plan.PlanId);
+
+		if (results.Count == 0)
+			return false;
+
+		foreach (string result in results.Values)
+		{
+			if (result != "Passed")
+				return false;
+		}
+
+		return true;
+	}
+
+	public Dictionary<int, string> GetPlanValidationResults(int planId)
+	{
+		Dictionary<int, string> results =
+			new Dictionary<int, string>();
+
+		SqlConnection conn = new SqlConnection(
+			SCAIS.Properties.Settings.Default.SCAISConnectionString);
+
+		try
+		{
+			conn.Open();
+
+			string query = @"
+            SELECT
+                co.CourseOfferingID,
+
+                CASE
+
+                    WHEN ISNULL(co.IsAvailable, 0) = 0
+                    OR co.SemesterID <> cp.SemesterID
+                    THEN 'Offering unavailable'
+
+                    WHEN EXISTS (
+                        SELECT 1
+                        FROM CourseRequirement cr
+                        WHERE cr.CourseID = co.CourseID
+                        AND cr.RequirementType = 'Prerequisite'
+
+                        AND NOT EXISTS (
+                            SELECT 1
+                            FROM Enrollment e
+
+                            INNER JOIN CourseOffering eco
+                                ON e.CourseOfferingID =
+                                   eco.CourseOfferingID
+
+                            WHERE e.StudentID = cp.StudentID
+                            AND eco.CourseID = cr.RelatedCourseID
+                            AND e.Status = 'Completed'
+                            AND e.FinalMark >= 60
+                        )
+                    ) THEN 'Prerequisite not met'
+
+                    WHEN EXISTS (
+                        SELECT 1
+                        FROM CourseRequirement cr
+                        WHERE cr.CourseID = co.CourseID
+                        AND cr.RequirementType = 'Corequisite'
+
+                        AND NOT EXISTS (
+                            SELECT 1
+                            FROM CoursePlanCourseOffering pco
+
+                            INNER JOIN CourseOffering cco
+                                ON pco.CourseOfferingID =
+                                   cco.CourseOfferingID
+
+                            WHERE pco.CoursePlanID = cp.CoursePlanID
+                            AND cco.CourseID = cr.RelatedCourseID
+                            AND cco.SemesterID = cp.SemesterID
+                            AND cco.IsAvailable = 1
+                        )
+                    ) THEN 'Corequisite not met'
+
+                    WHEN EXISTS (
+                        SELECT 1
+                        FROM CourseRequirement cr
+                        WHERE cr.CourseID = co.CourseID
+                        AND cr.RequirementType NOT IN
+                            ('Prerequisite', 'Corequisite')
+                    ) THEN 'Unknown requirement type'
+
+                    ELSE 'Passed'
+
+                END AS Validation
+
+            FROM CoursePlanCourseOffering pc
+
+            INNER JOIN CourseOffering co
+                ON pc.CourseOfferingID = co.CourseOfferingID
+
+            INNER JOIN CoursePlan cp
+                ON pc.CoursePlanID = cp.CoursePlanID
+
+            WHERE cp.CoursePlanID = @CoursePlanID";
+
+			SqlCommand cmd = new SqlCommand(query, conn);
+
+			cmd.Parameters.AddWithValue("@CoursePlanID", planId);
+
+			SqlDataReader reader = cmd.ExecuteReader();
+
+			while (reader.Read())
+			{
+				results.Add(
+					Convert.ToInt32(reader["CourseOfferingID"]),
+					reader["Validation"].ToString());
+			}
+
+			reader.Close();
+		}
+		finally
+		{
+			conn.Close();
+		}
+
+		return results;
 	}
 
 }//end EligibilityService

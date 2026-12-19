@@ -2,6 +2,7 @@
 using System.Data;
 using System.Data.SqlClient;
 using System.Windows.Forms;
+using System.Collections.Generic;
 
 namespace SCAIS
 {
@@ -151,6 +152,34 @@ namespace SCAIS
 
                 DataTable dt = new DataTable();
                 dt.Load(reader);
+
+                // Go through each course and check if it meets the requirements/validation through EligibilityService
+                EligibilityService eligibilityService = new EligibilityService();
+
+                Dictionary<int, string> results = eligibilityService.GetPlanValidationResults(coursePlanId);
+
+                dt.Columns["Validation"].ReadOnly = false;
+                dt.Columns["Decision"].ReadOnly = false;
+
+                foreach (DataRow row in dt.Rows)
+                {
+                    int offeringId =
+                        Convert.ToInt32(row["CourseOfferingID"]);
+
+                    if (results.ContainsKey(offeringId))
+                    {
+                        row["Validation"] = results[offeringId];
+
+                        if (results[offeringId] == "Passed")
+                        {
+                            row["Decision"] = "Keep in plan";
+                        }
+                        else
+                        {
+                            row["Decision"] = "Requires modification";
+                        }
+                    }
+                }
 
                 dgvSubmittedCourses.AutoGenerateColumns = false;
 
