@@ -10,7 +10,7 @@
 [Dd]ebug/
 [Rr]elease/
 
-# Local database files
+# SQL Server database files
 *.mdf
 *.ldf
 *.ndf

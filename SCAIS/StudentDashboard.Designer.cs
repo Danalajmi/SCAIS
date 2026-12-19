@@ -1,6 +1,6 @@
 ﻿namespace SCAIS
 {
-    partial class StudentDashboard
+    partial class StudentDashboardForm
     {
         /// <summary>
         /// Required designer variable.
@@ -433,7 +433,7 @@
             this.btnNavProgress.UseVisualStyleBackColor = false;
             this.btnNavProgress.Click += new System.EventHandler(this.btnNavProgress_Click);
             // 
-            // StudentDashboard
+            // StudentDashboardForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(120F, 120F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;

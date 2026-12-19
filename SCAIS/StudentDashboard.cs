@@ -10,9 +10,9 @@ using System.Windows.Forms;
 
 namespace SCAIS
 {
-    public partial class StudentDashboard : Form
+    public partial class StudentDashboardForm : Form
     {
-        public StudentDashboard()
+        public StudentDashboardForm()
         {
             InitializeComponent();
         }
