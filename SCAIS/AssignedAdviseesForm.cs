@@ -77,6 +77,14 @@ namespace SCAIS
                 dt.Load(reader);
 
                 dgvAdvisees.AutoGenerateColumns = false;
+
+                colStudent.DataPropertyName = "StudentName";
+                colSpecialization.DataPropertyName = "Specialization";
+                colStatus.DataPropertyName = "PlanStatus";
+                colStudentID.DataPropertyName = "StudentID";
+                colCoursePlanID.DataPropertyName = "CoursePlanID";
+                colAction.DataPropertyName = "ActionText";
+
                 dgvAdvisees.DataSource = dt;
 
                 reader.Close();
