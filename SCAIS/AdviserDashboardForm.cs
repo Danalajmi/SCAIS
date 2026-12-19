@@ -9,7 +9,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Data.SqlClient;
 
 namespace SCAIS
 {
@@ -168,14 +167,55 @@ namespace SCAIS
 
         }
 
-        private void dgvPendingPlans_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvPendingPlans_CellContentClick(
+            object sender, DataGridViewCellEventArgs e)
         {
+            if (e.RowIndex < 0)
+                return;
 
+            if (e.ColumnIndex == colAction.Index)
+            {
+                int planId = Convert.ToInt32(
+                    dgvPendingPlans.Rows[e.RowIndex]
+                    .Cells["colCoursePlanID"].Value);
+
+                ReviewCoursePlanForm form =
+                    new ReviewCoursePlanForm(planId);
+
+                this.Hide();
+                form.ShowDialog();
+                this.Show();
+
+                LoadPendingPlans();
+            }
         }
 
         private void label2_Click(object sender, EventArgs e)
         {
 
+        }
+
+        private void label3_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnViewAdvisees_Click(object sender, EventArgs e)
+        {
+            AssignedAdviseesForm form = new AssignedAdviseesForm();
+            this.Hide();   
+            form.ShowDialog();
+            this.Show();
+        }
+
+        private void btnAdviseeReview_Click(object sender, EventArgs e)
+        {
+            btnViewAdvisees.PerformClick();
+        }
+
+        private void btnNavDashboard_Click(object sender, EventArgs e)
+        {
+            this.Close();
         }
     }
 }

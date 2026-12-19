@@ -103,5 +103,34 @@ namespace SCAIS
         {
             LoadAdvisees();
         }
+
+        private void dgvAdvisees_CellContentClick(
+            object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0)
+                return;
+
+            if (e.ColumnIndex == colAction.Index)
+            {
+                DataGridViewRow row = dgvAdvisees.Rows[e.RowIndex];
+
+                string action = row.Cells["colAction"].Value.ToString();
+
+                if (action == "Review plan" || action == "View plan")
+                {
+                    int planId = Convert.ToInt32(
+                        row.Cells["colCoursePlanID"].Value);
+
+                    ReviewCoursePlanForm form =
+                        new ReviewCoursePlanForm(planId);
+
+                    this.Hide();
+                    form.ShowDialog();
+                    this.Show();
+
+                    LoadAdvisees();
+                }
+            }
+        }
     }
 }

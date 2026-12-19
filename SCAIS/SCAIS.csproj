@@ -88,6 +88,12 @@
     </Compile>
     <Compile Include="Classes\Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ReviewCoursePlanForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ReviewCoursePlanForm.Designer.cs">
+      <DependentUpon>ReviewCoursePlanForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="SCAISDataSet1.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -117,6 +123,9 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <EmbeddedResource Include="ReviewCoursePlanForm.resx">
+      <DependentUpon>ReviewCoursePlanForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="StudentDashboard.resx">
       <DependentUpon>StudentDashboard.cs</DependentUpon>
     </EmbeddedResource>
