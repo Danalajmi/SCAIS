@@ -42,9 +42,6 @@
             this.pnlContent = new System.Windows.Forms.Panel();
             this.lblTitle = new System.Windows.Forms.Label();
             this.lblStudentDetails = new System.Windows.Forms.Label();
-            this.btnModifyPlan = new System.Windows.Forms.Button();
-            this.btnApprovePlan = new System.Windows.Forms.Button();
-            this.btnBackToAdvisees = new System.Windows.Forms.Button();
             this.pnlRecommendationInfo = new System.Windows.Forms.Panel();
             this.lblInfoDescription = new System.Windows.Forms.Label();
             this.lblInfoTitle = new System.Windows.Forms.Label();
@@ -232,9 +229,6 @@
             this.pnlContent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(242)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlContent.Controls.Add(this.lblTitle);
             this.pnlContent.Controls.Add(this.lblStudentDetails);
-            this.pnlContent.Controls.Add(this.btnModifyPlan);
-            this.pnlContent.Controls.Add(this.btnApprovePlan);
-            this.pnlContent.Controls.Add(this.btnBackToAdvisees);
             this.pnlContent.Controls.Add(this.pnlRecommendationInfo);
             this.pnlContent.Controls.Add(this.dgvRecommendedCourses);
             this.pnlContent.Controls.Add(this.btnBackToReview);
@@ -271,43 +265,6 @@
             this.lblStudentDetails.Size = new System.Drawing.Size(425, 19);
             this.lblStudentDetails.TabIndex = 17;
             this.lblStudentDetails.Text = "Maya Hassan  ·BIT-24017 · Programming · Semester 2  · 2026/2027";
-            // 
-            // btnModifyPlan
-            // 
-            this.btnModifyPlan.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnModifyPlan.Location = new System.Drawing.Point(522, 578);
-            this.btnModifyPlan.Margin = new System.Windows.Forms.Padding(2);
-            this.btnModifyPlan.Name = "btnModifyPlan";
-            this.btnModifyPlan.Size = new System.Drawing.Size(154, 41);
-            this.btnModifyPlan.TabIndex = 15;
-            this.btnModifyPlan.Text = "Modify plan";
-            this.btnModifyPlan.UseVisualStyleBackColor = true;
-            // 
-            // btnApprovePlan
-            // 
-            this.btnApprovePlan.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(27)))), ((int)(((byte)(75)))), ((int)(((byte)(61)))));
-            this.btnApprovePlan.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;
-            this.btnApprovePlan.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnApprovePlan.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnApprovePlan.ForeColor = System.Drawing.Color.White;
-            this.btnApprovePlan.Location = new System.Drawing.Point(680, 578);
-            this.btnApprovePlan.Margin = new System.Windows.Forms.Padding(2);
-            this.btnApprovePlan.Name = "btnApprovePlan";
-            this.btnApprovePlan.Size = new System.Drawing.Size(178, 41);
-            this.btnApprovePlan.TabIndex = 14;
-            this.btnApprovePlan.Text = "Approve plan";
-            this.btnApprovePlan.UseVisualStyleBackColor = false;
-            // 
-            // btnBackToAdvisees
-            // 
-            this.btnBackToAdvisees.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnBackToAdvisees.Location = new System.Drawing.Point(47, 578);
-            this.btnBackToAdvisees.Margin = new System.Windows.Forms.Padding(2);
-            this.btnBackToAdvisees.Name = "btnBackToAdvisees";
-            this.btnBackToAdvisees.Size = new System.Drawing.Size(154, 41);
-            this.btnBackToAdvisees.TabIndex = 13;
-            this.btnBackToAdvisees.Text = "Back to advisees";
-            this.btnBackToAdvisees.UseVisualStyleBackColor = true;
             // 
             // pnlRecommendationInfo
             // 
@@ -413,6 +370,7 @@
             this.btnBackToReview.TabIndex = 8;
             this.btnBackToReview.Text = "Back to review";
             this.btnBackToReview.UseVisualStyleBackColor = true;
+            this.btnBackToReview.Click += new System.EventHandler(this.btnBackToReview_Click_1);
             // 
             // panel1
             // 
@@ -461,9 +419,6 @@
         private System.Windows.Forms.Button btnAdviseeReview;
         private System.Windows.Forms.Button btnReports;
         private System.Windows.Forms.Panel pnlContent;
-        private System.Windows.Forms.Button btnModifyPlan;
-        private System.Windows.Forms.Button btnApprovePlan;
-        private System.Windows.Forms.Button btnBackToAdvisees;
         private System.Windows.Forms.Panel pnlRecommendationInfo;
         private System.Windows.Forms.Label lblInfoDescription;
         private System.Windows.Forms.Label lblInfoTitle;

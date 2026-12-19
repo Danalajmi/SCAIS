@@ -114,5 +114,11 @@ namespace SCAIS
         {
             this.Close();
         }
+
+        private void btnBackToReview_Click_1(object sender, EventArgs e)
+        {
+            this.Close();
+
+        }
     }
 }
