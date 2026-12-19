@@ -12,6 +12,7 @@
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
+    <IsWebBootstrapper>false</IsWebBootstrapper>
     <PublishUrl>publish\</PublishUrl>
     <Install>true</Install>
     <InstallFrom>Disk</InstallFrom>
@@ -24,7 +25,6 @@
     <MapFileExtensions>true</MapFileExtensions>
     <ApplicationRevision>0</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
-    <IsWebBootstrapper>false</IsWebBootstrapper>
     <UseApplicationTrust>false</UseApplicationTrust>
     <BootstrapperEnabled>true</BootstrapperEnabled>
   </PropertyGroup>
@@ -68,6 +68,42 @@
     <Compile Include="AdviserDashboardForm.Designer.cs">
       <DependentUpon>AdviserDashboardForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Classes\Administrator.cs" />
+    <Compile Include="Classes\AdminstrationService.cs" />
+    <Compile Include="Classes\AdminstratorFactory.cs" />
+    <Compile Include="Classes\Adviser.cs" />
+    <Compile Include="Classes\AdviserDashboard.cs" />
+    <Compile Include="Classes\AdviserFactory.cs" />
+    <Compile Include="Classes\AdvisingService.cs" />
+    <Compile Include="Classes\Course.cs" />
+    <Compile Include="Classes\CourseAdvisingReport.cs" />
+    <Compile Include="Classes\CourseAdvisingReportBuilder.cs" />
+    <Compile Include="Classes\CourseCategory.cs" />
+    <Compile Include="Classes\CourseOffering.cs" />
+    <Compile Include="Classes\CoursePlan.cs" />
+    <Compile Include="Classes\CoursePlanService.cs" />
+    <Compile Include="Classes\CoursePlanSubject.cs" />
+    <Compile Include="Classes\CourseRequirement.cs" />
+    <Compile Include="Classes\Curriculum.cs" />
+    <Compile Include="Classes\EligibilityService.cs" />
+    <Compile Include="Classes\Enrollment.cs" />
+    <Compile Include="Classes\EnrollmentStatus.cs" />
+    <Compile Include="Classes\ICoursePlanObserver.cs" />
+    <Compile Include="Classes\IReportBuilder.cs" />
+    <Compile Include="Classes\PlanStatus.cs" />
+    <Compile Include="Classes\ProgressionReport.cs" />
+    <Compile Include="Classes\ProgressReport.cs" />
+    <Compile Include="Classes\ProgressReportBuilder.cs" />
+    <Compile Include="Classes\Report.cs" />
+    <Compile Include="Classes\ReportDirector.cs" />
+    <Compile Include="Classes\RequirementType.cs" />
+    <Compile Include="Classes\Semester.cs" />
+    <Compile Include="Classes\Specialization.cs" />
+    <Compile Include="Classes\Student.cs" />
+    <Compile Include="Classes\StudentDashboard.cs" />
+    <Compile Include="Classes\StudentFactory.cs" />
+    <Compile Include="Classes\User.cs" />
+    <Compile Include="Classes\UserFactory.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -136,15 +172,6 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="SCAIS.mdf">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="SCAIS_log.ldf">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <DependentUpon>SCAIS.mdf</DependentUpon>
-    </Content>
-  </ItemGroup>
-  <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">
       <Visible>False</Visible>
       <ProductName>Microsoft .NET Framework 4.7.2 %28x86 and x64%29</ProductName>
@@ -155,6 +182,15 @@
       <ProductName>.NET Framework 3.5 SP1</ProductName>
       <Install>false</Install>
     </BootstrapperPackage>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="SCAISDB.mdf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="SCAISDB_log.ldf">
+      <DependentUpon>SCAISDB.mdf</DependentUpon>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
