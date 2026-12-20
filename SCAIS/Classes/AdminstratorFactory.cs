@@ -15,17 +15,16 @@ using System.IO;
 
 public class AdminstratorFactory : UserFactory {
 
-	public AdminstratorFactory(){
-
-	}
-
-	~AdminstratorFactory(){
+	public AdminstratorFactory(UserCredentials credentials)
+		: base(credentials){
 
 	}
 
 	public override User CreateUser(){
 
-		return null;
+		Administrator administrator = new Administrator();
+		FillCommonFields(administrator);
+		return administrator;
 	}
 
 }//end AdminstratorFactory

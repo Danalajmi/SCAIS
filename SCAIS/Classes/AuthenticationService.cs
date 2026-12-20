@@ -76,7 +76,27 @@ public class AuthenticationService
                 "Please contact the administrator.");
         }
 
-        return LoginResult.Success(user.UserId, user.FullName, user.Role.Value);
+        // Factory Method: the factory chosen for this role builds the domain user.
+        UserFactory factory = CreateFactory(user);
+        User domainUser = factory.CreateUser();
+
+        return LoginResult.Success(domainUser, user.Role.Value);
+    }
+
+    /// <summary>Picks the concrete factory that matches the user's role.</summary>
+    private static UserFactory CreateFactory(UserCredentials user)
+    {
+        switch (user.Role.Value)
+        {
+            case UserRole.Student:
+                return new StudentFactory(user);
+            case UserRole.Adviser:
+                return new AdviserFactory(user);
+            case UserRole.Administrator:
+                return new AdminstratorFactory(user);
+            default:
+                throw new ArgumentOutOfRangeException("user");
+        }
     }
 
 }//end AuthenticationService

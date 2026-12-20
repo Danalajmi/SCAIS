@@ -13,16 +13,35 @@ using System.IO;
 
 
 
+/// <summary>
+/// Creator of the Factory Method pattern. Each concrete factory decides which
+/// kind of User to build (Student, Adviser or Administrator); the caller only
+/// works with the abstract User.
+/// </summary>
 public abstract class UserFactory {
 
-	public UserFactory(){
+	/// <summary>The sign-in data read from the database for this user.</summary>
+	protected UserCredentials Credentials { get; private set; }
 
+	protected UserFactory(UserCredentials credentials){
+
+		if (credentials == null)
+		{
+			throw new ArgumentNullException("credentials");
+		}
+		Credentials = credentials;
 	}
 
-	~UserFactory(){
-
-	}
-
+	/// <summary>Factory method: each subclass returns its own kind of User.</summary>
 	public abstract User CreateUser();
+
+	/// <summary>Copies the fields every kind of user has (shared by all factories).</summary>
+	protected void FillCommonFields(User user){
+
+		user.UserId = Credentials.UserId;
+		user.Email = Credentials.Email;
+		user.FullName = Credentials.FullName;
+		user.IsActive = Credentials.IsActive;
+	}
 
 }//end UserFactory

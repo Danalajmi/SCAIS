@@ -15,17 +15,18 @@ using System.IO;
 
 public class AdviserFactory : UserFactory {
 
-	public AdviserFactory(){
-
-	}
-
-	~AdviserFactory(){
+	public AdviserFactory(UserCredentials credentials)
+		: base(credentials){
 
 	}
 
 	public override User CreateUser(){
 
-		return null;
+		Adviser adviser = new Adviser();
+		FillCommonFields(adviser);
+		// An adviser's ID is the same number as the user's ID (shared key in the ERD).
+		adviser.AdviserId = Credentials.UserId;
+		return adviser;
 	}
 
 }//end AdviserFactory

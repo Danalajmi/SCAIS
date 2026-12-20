@@ -12,6 +12,7 @@ using System.Data.SqlClient;
 public class UserCredentials
 {
     public int UserId { get; set; }
+    public string Email { get; set; }
     public string FullName { get; set; }
     public string PasswordHash { get; set; }
     public bool IsActive { get; set; }
@@ -67,6 +68,7 @@ public class UserRepository
                 UserCredentials user = new UserCredentials
                 {
                     UserId = Convert.ToInt32(reader["UserID"]),
+                    Email = email,
                     FullName = Convert.ToString(reader["FullName"]),
                     PasswordHash = Convert.ToString(reader["PasswordHash"]),
                     IsActive = Convert.ToBoolean(reader["IsActive"])
