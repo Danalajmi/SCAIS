@@ -71,9 +71,9 @@
     <Compile Include="AdvisingReportForm.cs">
       <SubType>Form</SubType>
     </Compile>
-	  <Compile Include="AdvisingReportForm.Designer.cs">
-		  <DependentUpon>AdvisingReportForm.cs</DependentUpon>
-	  </Compile>
+    <Compile Include="AdvisingReportForm.Designer.cs">
+      <DependentUpon>AdvisingReportForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="AssignedAdviseesForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -83,6 +83,8 @@
     <Compile Include="Classes\AuthenticationService.cs" />
     <Compile Include="Classes\LoginResult.cs" />
     <Compile Include="Classes\PasswordHasher.cs" />
+    <Compile Include="Classes\StudentDashboardData.cs" />
+    <Compile Include="Classes\StudentDashboardService.cs" />
     <Compile Include="Classes\UserRepository.cs" />
     <Compile Include="Classes\UserRole.cs" />
     <Compile Include="CoursePlanApprovedForm.cs">
@@ -159,9 +161,9 @@
     <Compile Include="ReportsForm.Designer.cs">
       <DependentUpon>ReportsForm.cs</DependentUpon>
     </Compile>
-	  <Compile Include="SCAISDataSet1.cs">
-		  <DependentUpon>SCAISDataSet1.xsd</DependentUpon>
-	  </Compile>
+    <Compile Include="SCAISDataSet1.cs">
+      <DependentUpon>SCAISDataSet1.xsd</DependentUpon>
+    </Compile>
     <Compile Include="ModifySubmittedPlanForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -195,9 +197,9 @@
     <EmbeddedResource Include="AdviserDashboardForm.resx">
       <DependentUpon>AdviserDashboardForm.cs</DependentUpon>
     </EmbeddedResource>
-	  <EmbeddedResource Include="AdvisingReportForm.resx">
-		  <DependentUpon>AdvisingReportForm.cs</DependentUpon>
-	  </EmbeddedResource>
+    <EmbeddedResource Include="AdvisingReportForm.resx">
+      <DependentUpon>AdvisingReportForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="AssignedAdviseesForm.resx">
       <DependentUpon>AssignedAdviseesForm.cs</DependentUpon>
     </EmbeddedResource>
@@ -210,9 +212,9 @@
     <EmbeddedResource Include="ProgressForm.resx">
       <DependentUpon>ProgressForm.cs</DependentUpon>
     </EmbeddedResource>
-	  <EmbeddedResource Include="ProgressReportForm.resx">
-		  <DependentUpon>ProgressReportForm.cs</DependentUpon>
-	  </EmbeddedResource>
+    <EmbeddedResource Include="ProgressReportForm.resx">
+      <DependentUpon>ProgressReportForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="ModifySubmittedPlanForm.resx">
       <DependentUpon>ModifySubmittedPlanForm.cs</DependentUpon>
     </EmbeddedResource>
@@ -225,9 +227,9 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
-	  <EmbeddedResource Include="ReportsForm.resx">
-		  <DependentUpon>ReportsForm.cs</DependentUpon>
-	  </EmbeddedResource>
+    <EmbeddedResource Include="ReportsForm.resx">
+      <DependentUpon>ReportsForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="RecommendCoursesForm.resx">
       <DependentUpon>RecommendCoursesForm.cs</DependentUpon>
     </EmbeddedResource>
