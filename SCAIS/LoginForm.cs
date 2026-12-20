@@ -68,8 +68,8 @@ namespace SCAIS
                     }
                     else if (result.Role == UserRole.Student)
                     {
-                        // change to student Dashboard
-                        ManageUsersForm form = new ManageUsersForm(result.UserId);
+                        
+                        StudentDashboardForm form = new StudentDashboardForm();
 
                         this.Hide();
                         form.ShowDialog(this);
