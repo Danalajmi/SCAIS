@@ -8,6 +8,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using System.IO;
 
@@ -55,7 +56,19 @@ public abstract class CoursePlanSubject {
 	public void Notify(int planId, PlanStatus newStatus){
 		foreach (ICoursePlanObserver observer in observers.ToArray())
 		{
-			observer.Update(planId, newStatus);
+			try
+			{
+				observer.Update(planId, newStatus);
+			}
+			catch (Exception ex)
+			{
+				Trace.TraceError(
+					"Course plan observer {0} failed for plan {1} status {2}: {3}",
+					observer.GetType().FullName,
+					planId,
+					newStatus,
+					ex);
+			}
 		}
 	}
 

@@ -9,8 +9,8 @@ namespace SCAIS
     public partial class ReviewCoursePlanForm : Form
     {
         private int coursePlanId;
-        private int adviserId;
         private bool submittedCoursesEligible;
+        private CoursePlanService coursePlanService;
 
         public ReviewCoursePlanForm()
         {
@@ -23,14 +23,21 @@ namespace SCAIS
         }
 
         public ReviewCoursePlanForm(int coursePlanId)
-            : this(coursePlanId, 0)
+            : this(coursePlanId, (CoursePlanService)null)
         {
         }
 
-        public ReviewCoursePlanForm(int coursePlanId, int adviserId) : this()
+        public ReviewCoursePlanForm(int coursePlanId, int adviserId)
+            : this(coursePlanId, (CoursePlanService)null)
+        {
+        }
+
+        public ReviewCoursePlanForm(
+            int coursePlanId,
+            CoursePlanService coursePlanService) : this()
         {
             this.coursePlanId = coursePlanId;
-            this.adviserId = adviserId;
+            this.coursePlanService = coursePlanService;
         }
 
         // Load student information and adviser remarks
@@ -237,11 +244,20 @@ namespace SCAIS
 
         private void RefreshActionAvailability()
         {
+            if (coursePlanService == null)
+            {
+                txtAdviserRemarks.ReadOnly = true;
+                dgvSubmittedCourses.ReadOnly = true;
+                btnModifyPlan.Enabled = false;
+                btnRecommendCourses.Enabled = false;
+                btnApprovePlan.Enabled = false;
+                return;
+            }
+
             try
             {
                 bool canModify =
-                    new CoursePlanService(adviserId)
-                        .CanModifyPlan(coursePlanId);
+                    coursePlanService.CanModifyPlan(coursePlanId);
                 txtAdviserRemarks.ReadOnly = !canModify;
                 dgvSubmittedCourses.ReadOnly = !canModify;
                 btnModifyPlan.Enabled = canModify;
@@ -293,7 +309,7 @@ namespace SCAIS
                     lblStudentDetails.Text,
                     txtAdviserRemarks.Text,
                     courses,
-                    adviserId);
+                    coursePlanService);
 
             this.Hide();
             DialogResult result = form.ShowDialog();
@@ -334,7 +350,7 @@ namespace SCAIS
                 lblStudentName.Text + " · " + lblStudentDetails.Text,
                 courses,
                 txtAdviserRemarks.Text,
-                adviserId);
+                coursePlanService);
             this.Hide();
             DialogResult result = form.ShowDialog();
             this.Show();
@@ -355,9 +371,13 @@ namespace SCAIS
 
             try
             {
+                if (coursePlanService == null)
+                {
+                    throw new InvalidOperationException(
+                        "The adviser course-plan service is unavailable.");
+                }
+
                 string error;
-                CoursePlanService coursePlanService =
-                    new CoursePlanService(adviserId);
                 if (!coursePlanService.ApprovePlan(plan, out error))
                 {
                     MessageBox.Show(

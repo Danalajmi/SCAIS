@@ -16,10 +16,17 @@ namespace SCAIS
         // Temporary until login is integrated
         private int adviserId = 1;
         private int semesterId = 1;
-        public AssignedAdviseesForm()
-        {
+        private readonly CoursePlanService coursePlanService;
 
+        public AssignedAdviseesForm()
+            : this(null)
+        {
+        }
+
+        public AssignedAdviseesForm(CoursePlanService coursePlanService)
+        {
             InitializeComponent();
+            this.coursePlanService = coursePlanService;
         }
 
         private void LoadAdvisees()
@@ -47,7 +54,7 @@ namespace SCAIS
                 END AS PlanStatus,
 
                 CASE
-                    WHEN cp.Status IN ('Submitted', 'Awaiting review')
+                    WHEN cp.Status = 'Submitted'
                         THEN 'Review plan'
                     WHEN cp.Status = 'Approved'
                         THEN 'View plan'
@@ -118,7 +125,9 @@ namespace SCAIS
                         row.Cells["colCoursePlanID"].Value);
 
                     ReviewCoursePlanForm form =
-                        new ReviewCoursePlanForm(planId, adviserId);
+                        new ReviewCoursePlanForm(
+                            planId,
+                            coursePlanService);
 
                     this.Hide();
                     form.ShowDialog();

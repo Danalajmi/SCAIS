@@ -17,6 +17,8 @@ namespace SCAIS
         // Temporary until login is integrated
         private int adviserId = 1;
         private int semesterId = 1;
+        private readonly CoursePlanService coursePlanService;
+        private readonly AdviserDashboard adviserDashboardObserver;
 
         private void LoadAssignedAdviseesCount()
         {
@@ -113,7 +115,7 @@ namespace SCAIS
             WHERE cp.AdviserID = @AdviserID
             AND s.AdviserID = @AdviserID
             AND cp.SemesterID = @SemesterID
-            AND cp.Status IN ('Submitted', 'Awaiting review')";
+            AND cp.Status = 'Submitted'";
 
                 SqlCommand cmd = new SqlCommand(sql, connection);
 
@@ -140,6 +142,21 @@ namespace SCAIS
         public AdviserDashboardForm()
         {
             InitializeComponent();
+            coursePlanService = new CoursePlanService(adviserId);
+            adviserDashboardObserver = new AdviserDashboard();
+            adviserDashboardObserver.m_CoursePlanService =
+                coursePlanService;
+            adviserDashboardObserver.RefreshDashboardAction =
+                RefreshDashboard;
+            coursePlanService.Attach(adviserDashboardObserver);
+            Disposed += AdviserDashboardForm_Disposed;
+        }
+
+        private void AdviserDashboardForm_Disposed(
+            object sender,
+            EventArgs e)
+        {
+            coursePlanService.Detach(adviserDashboardObserver);
         }
 
         private void pnlSidebar_Paint(object sender, PaintEventArgs e)
@@ -183,12 +200,17 @@ namespace SCAIS
                     .Cells["colCoursePlanID"].Value);
 
                 ReviewCoursePlanForm form =
-                    new ReviewCoursePlanForm(planId, adviserId);
+                    new ReviewCoursePlanForm(
+                        planId,
+                        coursePlanService);
 
                 this.Hide();
-                form.ShowDialog();
+                DialogResult result = form.ShowDialog();
                 this.Show();
-                RefreshDashboard();
+                if (result != DialogResult.OK)
+                {
+                    RefreshDashboard();
+                }
             }
         }
 
@@ -204,11 +226,11 @@ namespace SCAIS
 
         private void btnViewAdvisees_Click(object sender, EventArgs e)
         {
-            AssignedAdviseesForm form = new AssignedAdviseesForm();
+            AssignedAdviseesForm form =
+                new AssignedAdviseesForm(coursePlanService);
             this.Hide();   
             form.ShowDialog();
             this.Show();
-            RefreshDashboard();
         }
 
         private void btnAdviseeReview_Click(object sender, EventArgs e)

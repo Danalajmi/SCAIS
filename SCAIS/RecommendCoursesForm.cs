@@ -8,8 +8,8 @@ namespace SCAIS
     public partial class RecommendCoursesForm : Form
     {
         private int coursePlanId;
-        private int adviserId;
         private DataTable submittedCourses;
+        private CoursePlanService coursePlanService;
         private string adviserRemarks = string.Empty;
         private readonly List<int> selectedRecommendationIds =
             new List<int>();
@@ -38,7 +38,12 @@ namespace SCAIS
             string studentDetails,
             DataTable submittedCourses,
             string adviserRemarks)
-            : this(coursePlanId, studentDetails, submittedCourses, adviserRemarks, 0)
+            : this(
+                coursePlanId,
+                studentDetails,
+                submittedCourses,
+                adviserRemarks,
+                (CoursePlanService)null)
         {
         }
 
@@ -47,9 +52,25 @@ namespace SCAIS
             string studentDetails,
             DataTable submittedCourses,
             string adviserRemarks,
-            int adviserId) : this(coursePlanId, studentDetails)
+            int adviserId)
+            : this(
+                coursePlanId,
+                studentDetails,
+                submittedCourses,
+                adviserRemarks,
+                (CoursePlanService)null)
         {
-            this.adviserId = adviserId;
+        }
+
+        public RecommendCoursesForm(
+            int coursePlanId,
+            string studentDetails,
+            DataTable submittedCourses,
+            string adviserRemarks,
+            CoursePlanService coursePlanService)
+            : this(coursePlanId, studentDetails)
+        {
+            this.coursePlanService = coursePlanService;
             this.submittedCourses = submittedCourses == null
                 ? null
                 : submittedCourses.Copy();
@@ -61,9 +82,8 @@ namespace SCAIS
         {
             try
             {
-                canModifyPlan = adviserId > 0 &&
-                    new CoursePlanService(adviserId)
-                        .CanModifyPlan(coursePlanId);
+                canModifyPlan = coursePlanService != null &&
+                    coursePlanService.CanModifyPlan(coursePlanId);
                 EligibilityService eligibilityService =
                     new EligibilityService();
                 var results =
@@ -163,9 +183,8 @@ namespace SCAIS
 
             try
             {
-                if (adviserId <= 0 ||
-                    !new CoursePlanService(adviserId)
-                        .CanModifyPlan(coursePlanId))
+                if (coursePlanService == null ||
+                    !coursePlanService.CanModifyPlan(coursePlanId))
                 {
                     canModifyPlan = false;
                     LoadAvailableCourses();
@@ -266,9 +285,8 @@ namespace SCAIS
 
             try
             {
-                if (adviserId <= 0 ||
-                    !new CoursePlanService(adviserId)
-                        .CanModifyPlan(coursePlanId))
+                if (coursePlanService == null ||
+                    !coursePlanService.CanModifyPlan(coursePlanId))
                 {
                     canModifyPlan = false;
                     LoadAvailableCourses();
@@ -358,7 +376,7 @@ namespace SCAIS
                         lblStudentDetails.Text,
                         adviserRemarks,
                         revisedCourses,
-                        adviserId);
+                        coursePlanService);
 
                 this.Hide();
                 DialogResult result = form.ShowDialog();

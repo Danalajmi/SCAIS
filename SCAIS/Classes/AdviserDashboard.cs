@@ -17,6 +17,7 @@ public class AdviserDashboard : ICoursePlanObserver {
 
 	public Adviser m_Adviser;
 	public CoursePlanService m_CoursePlanService;
+	public Action RefreshDashboardAction { get; set; }
 
 	public AdviserDashboard(){
 
@@ -62,7 +63,12 @@ public class AdviserDashboard : ICoursePlanObserver {
 	/// <param name="planId"></param>
 	/// <param name="status"></param>
 	public void Update(int planId, PlanStatus status){
-
+		if (planId > 0 &&
+			status == PlanStatus.Approved &&
+			RefreshDashboardAction != null)
+		{
+			RefreshDashboardAction();
+		}
 	}
 
 	/// 

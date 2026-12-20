@@ -8,7 +8,7 @@ namespace SCAIS
     public partial class ModifySubmittedPlanForm : Form
     {
         private int coursePlanId;
-        private int adviserId;
+        private CoursePlanService coursePlanService;
 
         public ModifySubmittedPlanForm()
         {
@@ -22,7 +22,12 @@ namespace SCAIS
             string studentDetails,
             string remarks,
             DataTable courses)
-            : this(coursePlanId, studentDetails, remarks, courses, 0)
+            : this(
+                coursePlanId,
+                studentDetails,
+                remarks,
+                courses,
+                (CoursePlanService)null)
         {
         }
 
@@ -31,10 +36,25 @@ namespace SCAIS
             string studentDetails,
             string remarks,
             DataTable courses,
-            int adviserId) : this()
+            int adviserId)
+            : this(
+                coursePlanId,
+                studentDetails,
+                remarks,
+                courses,
+                (CoursePlanService)null)
+        {
+        }
+
+        public ModifySubmittedPlanForm(
+            int coursePlanId,
+            string studentDetails,
+            string remarks,
+            DataTable courses,
+            CoursePlanService coursePlanService) : this()
         {
             this.coursePlanId = coursePlanId;
-            this.adviserId = adviserId;
+            this.coursePlanService = coursePlanService;
 
             lblStudentDetails.Text = studentDetails;
             txtAdviserRemarks.Text = remarks;
@@ -67,9 +87,8 @@ namespace SCAIS
         {
             try
             {
-                bool canModify =
-                    new CoursePlanService(adviserId)
-                        .CanModifyPlan(coursePlanId);
+                bool canModify = coursePlanService != null &&
+                    coursePlanService.CanModifyPlan(coursePlanId);
                 btnApproveRevisedPlan.Enabled = canModify;
                 txtAdviserRemarks.ReadOnly = !canModify;
                 dgvModifiedCourses.ReadOnly = !canModify;
@@ -93,6 +112,16 @@ namespace SCAIS
 
         private void btnApproveRevisedPlan_Click(object sender, EventArgs e)
         {
+            if (coursePlanService == null)
+            {
+                MessageBox.Show(
+                    "The adviser course-plan service is unavailable.",
+                    "Plan approval",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
+
             DataTable revisedCourses =
                 dgvModifiedCourses.DataSource as DataTable;
             if (revisedCourses == null)
@@ -125,8 +154,6 @@ namespace SCAIS
             try
             {
                 string error;
-                CoursePlanService coursePlanService =
-                    new CoursePlanService(adviserId);
                 if (!coursePlanService.ApproveRevisedPlan(
                     plan,
                     decisions,

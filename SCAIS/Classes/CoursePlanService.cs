@@ -45,7 +45,7 @@ public class CoursePlanService : CoursePlanSubject
             WHERE cp.CoursePlanID = @CoursePlanID
             AND cp.AdviserID = @AdviserID
             AND s.AdviserID = @AdviserID
-            AND cp.Status IN ('Submitted', 'Awaiting review')";
+            AND cp.Status = 'Submitted'";
 
 		using (SqlConnection connection = new SqlConnection(
 			SCAIS.Properties.Settings.Default.SCAISConnectionString))
@@ -125,7 +125,7 @@ public class CoursePlanService : CoursePlanSubject
 							"Only the assigned adviser can approve this plan.",
 							out error);
 					}
-					if (status != "Submitted" && status != "Awaiting review")
+					if (status != "Submitted")
 					{
 						return RejectApproval(
 							transaction,
@@ -460,7 +460,7 @@ public class CoursePlanService : CoursePlanSubject
             WHERE cp.CoursePlanID = @CoursePlanID
             AND cp.AdviserID = @AdviserID
             AND s.AdviserID = @AdviserID
-            AND cp.Status IN ('Submitted', 'Awaiting review')";
+            AND cp.Status = 'Submitted'";
 
 		using (SqlCommand command = new SqlCommand(query, connection, transaction))
 		{
