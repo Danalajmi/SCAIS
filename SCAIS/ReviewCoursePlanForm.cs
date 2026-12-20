@@ -9,6 +9,8 @@ namespace SCAIS
     public partial class ReviewCoursePlanForm : Form
     {
         private int coursePlanId;
+        private int adviserId;
+        private int semesterId;
         private bool submittedCoursesEligible;
         private CoursePlanService coursePlanService;
 
@@ -34,6 +36,8 @@ namespace SCAIS
         public ReviewCoursePlanForm(int coursePlanId, int adviserId)
             : this(coursePlanId, (CoursePlanService)null)
         {
+            this.adviserId = adviserId;
+            semesterId = 1;
         }
 
         public ReviewCoursePlanForm(
@@ -42,6 +46,11 @@ namespace SCAIS
         {
             this.coursePlanId = coursePlanId;
             this.coursePlanService = coursePlanService;
+            if (coursePlanService != null)
+            {
+                adviserId = coursePlanService.CurrentAdviserId;
+                semesterId = coursePlanService.CurrentSemesterId;
+            }
         }
 
         // Load student information and adviser remarks
@@ -90,12 +99,17 @@ namespace SCAIS
                     INNER JOIN Specialization sp
                         ON s.SpecializationID = sp.SpecializationID
 
-                    WHERE cp.CoursePlanID = @CoursePlanID";
+                    WHERE cp.CoursePlanID = @CoursePlanID
+                    AND cp.AdviserID = @AdviserID
+                    AND s.AdviserID = @AdviserID
+                    AND cp.SemesterID = @SemesterID";
 
                 SqlCommand cmd = new SqlCommand(query, conn);
 
                 cmd.Parameters.AddWithValue(
                     "@CoursePlanID", coursePlanId);
+                cmd.Parameters.AddWithValue("@AdviserID", adviserId);
+                cmd.Parameters.AddWithValue("@SemesterID", semesterId);
 
                 SqlDataReader reader = cmd.ExecuteReader();
 
@@ -168,7 +182,14 @@ namespace SCAIS
                         CAST('Not checked' AS varchar(50)) AS Validation,
                         CAST('Pending' AS varchar(50)) AS Decision
 
-                    FROM CoursePlanCourseOffering pc
+                    FROM CoursePlan cp
+
+                    INNER JOIN Student s
+                        ON s.StudentID = cp.StudentID
+                        AND s.AdviserID = @AdviserID
+
+                    INNER JOIN CoursePlanCourseOffering pc
+                        ON pc.CoursePlanID = cp.CoursePlanID
 
                     INNER JOIN CourseOffering co
                         ON pc.CourseOfferingID = co.CourseOfferingID
@@ -176,12 +197,16 @@ namespace SCAIS
                     INNER JOIN Course c
                         ON co.CourseID = c.CourseID
 
-                    WHERE pc.CoursePlanID = @CoursePlanID";
+                    WHERE cp.CoursePlanID = @CoursePlanID
+                    AND cp.AdviserID = @AdviserID
+                    AND cp.SemesterID = @SemesterID";
 
                 SqlCommand cmd = new SqlCommand(query, conn);
 
                 cmd.Parameters.AddWithValue(
                     "@CoursePlanID", coursePlanId);
+                cmd.Parameters.AddWithValue("@AdviserID", adviserId);
+                cmd.Parameters.AddWithValue("@SemesterID", semesterId);
 
                 SqlDataReader reader = cmd.ExecuteReader();
 
@@ -191,7 +216,11 @@ namespace SCAIS
                 // Go through each course and check if it meets the requirements/validation through EligibilityService
                 EligibilityService eligibilityService = new EligibilityService();
 
-                Dictionary<int, string> results = eligibilityService.GetPlanValidationResults(coursePlanId);
+                Dictionary<int, string> results =
+                    eligibilityService.GetPlanValidationResults(
+                        coursePlanId,
+                        adviserId,
+                        semesterId);
 
                 dt.Columns["Validation"].ReadOnly = false;
                 dt.Columns["Decision"].ReadOnly = false;
@@ -288,6 +317,15 @@ namespace SCAIS
         private void ReviewCoursePlanForm_Load(
             object sender, EventArgs e)
         {
+            if (adviserId <= 0 || semesterId <= 0)
+            {
+                lblStudentName.Text = "Adviser context unavailable";
+                lblStudentDetails.Text =
+                    "This plan cannot be loaded without adviser and semester context.";
+                RefreshActionAvailability();
+                return;
+            }
+
             LoadStudentDetails();
             LoadSubmittedCourses();
             RefreshActionAvailability();

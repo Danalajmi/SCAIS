@@ -8,15 +8,29 @@
 
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
 using System.Text;
 using System.IO;
 
 
 
 public class AdvisingService {
+	private readonly int semesterId;
 
-	public AdvisingService(){
+	public AdvisingService()
+		: this(1)
+	{
+	}
 
+	public AdvisingService(int semesterId)
+	{
+		if (semesterId <= 0)
+		{
+			throw new ArgumentOutOfRangeException("semesterId");
+		}
+
+		this.semesterId = semesterId;
 	}
 
 	~AdvisingService(){
@@ -52,7 +66,116 @@ public class AdvisingService {
 	/// <param name="adviser"></param>
 	public List<Student> ViewAssignedAdvisees(Adviser adviser){
 
-		return null;
+		if (adviser == null)
+		{
+			throw new ArgumentNullException("adviser");
+		}
+		if (adviser.AdviserId <= 0)
+		{
+			throw new ArgumentOutOfRangeException("adviser");
+		}
+
+		const string query = @"
+            SELECT
+                s.StudentID,
+                s.SpecializationID,
+                u.FullName,
+                sp.Name AS SpecializationName,
+                currentPlan.CoursePlanID,
+                currentPlan.Status
+            FROM Student s
+            INNER JOIN [User] u
+                ON u.UserID = s.StudentID
+            INNER JOIN Specialization sp
+                ON sp.SpecializationID = s.SpecializationID
+            OUTER APPLY
+            (
+                SELECT TOP (1)
+                    cp.CoursePlanID,
+                    cp.Status
+                FROM CoursePlan cp
+                WHERE cp.StudentID = s.StudentID
+                AND cp.AdviserID = @AdviserID
+                AND cp.SemesterID = @SemesterID
+                ORDER BY cp.SubmittedDate DESC, cp.CoursePlanID DESC
+            ) currentPlan
+            WHERE s.AdviserID = @AdviserID
+            ORDER BY u.FullName";
+
+		List<Student> advisees = new List<Student>();
+		using (SqlConnection connection = new SqlConnection(
+			SCAIS.Properties.Settings.Default.SCAISConnectionString))
+		using (SqlCommand command = new SqlCommand(query, connection))
+		{
+			command.Parameters.Add("@AdviserID", SqlDbType.Int).Value =
+				adviser.AdviserId;
+			command.Parameters.Add("@SemesterID", SqlDbType.Int).Value =
+				semesterId;
+			connection.Open();
+
+			using (SqlDataReader reader = command.ExecuteReader())
+			{
+				while (reader.Read())
+				{
+					Student student = new Student
+					{
+						StudentId = Convert.ToInt32(reader["StudentID"]),
+						SpecializationId = Convert.ToInt32(
+							reader["SpecializationID"]),
+						FullName = Convert.ToString(reader["FullName"]),
+						m_Specialization = new Specialization
+						{
+							Name = Convert.ToString(
+								reader["SpecializationName"])
+						}
+					};
+
+					if (reader["CoursePlanID"] != DBNull.Value)
+					{
+						student.m_CoursePlan = new CoursePlan
+						{
+							PlanId = Convert.ToInt32(
+								reader["CoursePlanID"]),
+							Status = ParsePlanStatus(
+								Convert.ToString(reader["Status"]))
+						};
+					}
+
+					advisees.Add(student);
+				}
+			}
+		}
+
+		return advisees;
+	}
+
+	private static PlanStatus ParsePlanStatus(string status)
+	{
+		if (string.IsNullOrEmpty(status) || status == "Draft")
+		{
+			return PlanStatus.Draft;
+		}
+		if (status == "Submitted")
+		{
+			return PlanStatus.Submitted;
+		}
+		if (status == "Approved")
+		{
+			return PlanStatus.Approved;
+		}
+		if (status == "NeedsRevision")
+		{
+			return PlanStatus.NeedsRevision;
+		}
+
+		throw new InvalidOperationException(
+			"Unsupported course plan status: " + status);
+	}
+
+	internal static bool IsNotSubmitted(Student student)
+	{
+		return student.m_CoursePlan == null ||
+			student.m_CoursePlan.Status == PlanStatus.Draft;
 	}
 
 }//end AdvisingService

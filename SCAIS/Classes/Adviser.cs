@@ -18,6 +18,12 @@ public class Adviser : User {
 	private int adviserId;
 	public CoursePlan m_CoursePlan;
 
+	public int AdviserId
+	{
+		get { return adviserId; }
+		set { adviserId = value; }
+	}
+
 	public Adviser(){
 
 	}
