@@ -86,6 +86,11 @@
     <Compile Include="AssignedAdviseesForm.Designer.cs">
       <DependentUpon>AssignedAdviseesForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Classes\AuthenticationService.cs" />
+    <Compile Include="Classes\LoginResult.cs" />
+    <Compile Include="Classes\PasswordHasher.cs" />
+    <Compile Include="Classes\UserRepository.cs" />
+    <Compile Include="Classes\UserRole.cs" />
     <Compile Include="CoursePlanApprovedForm.cs">
       <SubType>Form</SubType>
     </Compile>
