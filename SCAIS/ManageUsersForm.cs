@@ -375,7 +375,7 @@ namespace SCAIS
             cmbMajor.DataSource=majors.ToList();
             cmbMajor.SelectedIndex=-1;
             if(!add && user.Major.HasValue) cmbMajor.SelectedValue=user.Major.Value;
-            lblPassword.Text=add?"Password (12 characters minimum)":"New password (leave blank to keep current)";
+            lblPassword.Text=add?"Password (8 characters minimum)":"New password (leave blank to keep current)";
             btnRemove.Visible=!add;
             txtName.Focus();
         }
@@ -409,8 +409,8 @@ namespace SCAIS
             }
             string password=txtPassword.Text;
             if(password!=txtConfirm.Text){Warn("Passwords do not match.");return;}
-            if((editing==null||password.Length>0)&&(password.Length<12||String.IsNullOrWhiteSpace(password)))
-            {Warn("Enter a password of at least 12 characters.");return;}
+            if((editing==null||password.Length>0)&&(password.Length < 8 || String.IsNullOrWhiteSpace(password)))
+            {Warn("Enter a password of at least 8 characters.");return;}
             Enabled=false;
             try
             {

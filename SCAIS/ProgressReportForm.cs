@@ -34,36 +34,12 @@ namespace SCAIS
             lblSubtitle.Text = "Student " + studentID;
             try
             {
-                using (var connection = new System.Data.SqlClient.SqlConnection(Properties.Settings.Default.SCAISConnectionString))
-                using (var command = connection.CreateCommand())
-                using (var adapter = new System.Data.SqlClient.SqlDataAdapter(command))
-                using (var courses = new DataTable())
-                {
-                    command.CommandText = @"SELECT CourseID, CourseCode, Title, Term, Status, Credits, FinalMark
-                      FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student
-                      ORDER BY CASE WHEN SemesterStartDate IS NULL THEN 1 ELSE 0 END, SemesterStartDate, CourseCode";
-                    command.Parameters.Add("@student",SqlDbType.Int).Value = studentID;
-                    adapter.Fill(courses);
-                    DisplayCourses(courses);
-                    if (Generated != null)
-                    {
-                        var saved = new ReportSnapshot(studentID, "Progress");
-                        saved.Set("Subtitle",lblSubtitle.Text);
-                        int total = 0, earned = 0;
-                        foreach (DataRow r in courses.Rows)
-                        {
-                            int credits = r.IsNull("Credits") ? 0 : (int)r["Credits"];
-                            total += credits;
-                            if (string.Equals(r["Status"].ToString(),"Completed",StringComparison.OrdinalIgnoreCase)
-                                && !r.IsNull("FinalMark") && Convert.ToDecimal(r["FinalMark"]) >= 60)
-                                earned += credits;
-                            saved.Add(r["CourseID"].ToString(),r["CourseCode"].ToString(),r["Title"].ToString(),r["Status"].ToString(),
-                                r["Term"].ToString(),r["Credits"].ToString());
-                        }
-                        if (total > 0) saved.Percent = (int)Math.Round(100m * earned / total);
-                        Generated(saved);
-                    }
-                }
+                var director = new ReportDirector();
+                director.SetBuilder(new ProgressReportBuilder());
+                var saved = director.ConstructReport(studentID).Snapshot;
+                lblSubtitle.Text = saved.Get("Subtitle");
+                using (var rows = saved.Courses()) DisplayCourses(rows);
+                if (Generated != null) Generated(saved);
             }
             catch (System.Data.Common.DbException ex)
             {
