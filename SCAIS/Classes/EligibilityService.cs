@@ -246,6 +246,33 @@ public class EligibilityService
 			semesterId);
 	}
 
+	public DataTable GetPlanValidationResults(
+		int planId,
+		IList<int> offeringIds,
+		int adviserId,
+		int semesterId)
+	{
+		if (offeringIds == null)
+		{
+			throw new ArgumentNullException("offeringIds");
+		}
+		ValidateAdviserContext(adviserId, semesterId);
+
+		using (SqlConnection connection = new SqlConnection(
+			SCAIS.Properties.Settings.Default.SCAISConnectionString))
+		{
+			connection.Open();
+			return QueryValidationResults(
+				planId,
+				false,
+				offeringIds,
+				connection,
+				null,
+				adviserId,
+				semesterId);
+		}
+	}
+
 	public DataTable GetRecommendationResults(int planId)
 	{
 		return GetRecommendationResultsForContext(planId, null, null);

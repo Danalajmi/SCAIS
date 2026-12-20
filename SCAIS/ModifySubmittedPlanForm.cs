@@ -9,6 +9,8 @@ namespace SCAIS
     {
         private int coursePlanId;
         private CoursePlanService coursePlanService;
+        private bool canModifyPlan;
+        private bool proposedPlanEligible;
         private readonly Dictionary<int, string> initialDecisions =
             new Dictionary<int, string>();
         private string initialAdviserRemarks = string.Empty;
@@ -24,6 +26,10 @@ namespace SCAIS
             btnNavDashboard.Click += btnNavDashboard_Click;
             btnAdviseeReview.Click += btnAdviseeReview_Click;
             FormClosing += ModifySubmittedPlanForm_FormClosing;
+            dgvModifiedCourses.CurrentCellDirtyStateChanged +=
+                dgvModifiedCourses_CurrentCellDirtyStateChanged;
+            dgvModifiedCourses.CellValueChanged +=
+                dgvModifiedCourses_CellValueChanged;
         }
 
         public ModifySubmittedPlanForm(
@@ -95,20 +101,23 @@ namespace SCAIS
             colDecision.DataPropertyName = "Decision";
 
             dgvModifiedCourses.DataSource = dt;
+            ConfigureDecisionChoices();
         }
 
         private void ModifySubmittedPlanForm_Load(object sender, EventArgs e)
         {
             try
             {
-                bool canModify = coursePlanService != null &&
+                canModifyPlan = coursePlanService != null &&
                     coursePlanService.CanModifyPlan(coursePlanId);
-                btnApproveRevisedPlan.Enabled = canModify;
-                txtAdviserRemarks.ReadOnly = !canModify;
-                dgvModifiedCourses.ReadOnly = !canModify;
+                txtAdviserRemarks.ReadOnly = !canModifyPlan;
+                dgvModifiedCourses.ReadOnly = !canModifyPlan;
+                RevalidateProposedCourseList();
             }
             catch (Exception ex)
             {
+                canModifyPlan = false;
+                proposedPlanEligible = false;
                 btnApproveRevisedPlan.Enabled = false;
                 txtAdviserRemarks.ReadOnly = true;
                 dgvModifiedCourses.ReadOnly = true;
@@ -119,6 +128,206 @@ namespace SCAIS
                     MessageBoxIcon.Error);
             }
         }
+
+        private void ConfigureDecisionChoices()
+        {
+            foreach (DataGridViewRow gridRow in dgvModifiedCourses.Rows)
+            {
+                DataRowView course =
+                    gridRow.DataBoundItem as DataRowView;
+                if (course == null)
+                {
+                    continue;
+                }
+
+                int offeringId =
+                    Convert.ToInt32(course["CourseOfferingID"]);
+                string initialDecision;
+                if (!initialDecisions.TryGetValue(
+                        offeringId,
+                        out initialDecision))
+                {
+                    continue;
+                }
+
+                DataGridViewComboBoxCell decisionCell =
+                    gridRow.Cells[colDecision.Index]
+                        as DataGridViewComboBoxCell;
+                if (decisionCell == null)
+                {
+                    continue;
+                }
+
+                decisionCell.Items.Clear();
+                if (initialDecision == "Add recommendation")
+                {
+                    decisionCell.Items.Add("Add recommendation");
+                }
+                else
+                {
+                    decisionCell.Items.Add("Keep in plan");
+                }
+                decisionCell.Items.Add("Remove from plan");
+            }
+        }
+
+        private void dgvModifiedCourses_CurrentCellDirtyStateChanged(
+            object sender,
+            EventArgs e)
+        {
+            if (dgvModifiedCourses.IsCurrentCellDirty &&
+                dgvModifiedCourses.CurrentCell is DataGridViewComboBoxCell)
+            {
+                dgvModifiedCourses.CommitEdit(
+                    DataGridViewDataErrorContexts.Commit);
+            }
+        }
+
+        private void dgvModifiedCourses_CellValueChanged(
+            object sender,
+            DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 &&
+                e.ColumnIndex == colDecision.Index)
+            {
+                RevalidateProposedCourseList();
+            }
+        }
+
+        private bool RevalidateProposedCourseList()
+        {
+            proposedPlanEligible = false;
+            DataTable currentCourses =
+                dgvModifiedCourses.DataSource as DataTable;
+            if (!canModifyPlan || currentCourses == null)
+            {
+                UpdateApprovalAvailability();
+                return false;
+            }
+
+            try
+            {
+                List<int> proposedOfferingIds = new List<int>();
+                bool decisionsAreValid = true;
+
+                foreach (DataRow course in currentCourses.Rows)
+                {
+                    int offeringId =
+                        Convert.ToInt32(course["CourseOfferingID"]);
+                    string decision =
+                        Convert.ToString(course["Decision"]);
+                    string initialDecision;
+                    bool isRecommendation =
+                        initialDecisions.TryGetValue(
+                            offeringId,
+                            out initialDecision) &&
+                        initialDecision == "Add recommendation";
+
+                    if (decision == "Remove from plan")
+                    {
+                        course["Validation"] =
+                            "Removed from proposed plan";
+                        continue;
+                    }
+
+                    if ((isRecommendation &&
+                            decision == "Add recommendation") ||
+                        (!isRecommendation &&
+                            initialDecisions.ContainsKey(offeringId) &&
+                            decision == "Keep in plan"))
+                    {
+                        proposedOfferingIds.Add(offeringId);
+                        continue;
+                    }
+
+                    course["Validation"] = "Invalid decision";
+                    decisionsAreValid = false;
+                }
+
+                if (proposedOfferingIds.Count == 0)
+                {
+                    UpdateApprovalAvailability();
+                    return false;
+                }
+
+                EligibilityService eligibilityService =
+                    new EligibilityService();
+                DataTable validations =
+                    eligibilityService.GetPlanValidationResults(
+                        coursePlanId,
+                        proposedOfferingIds,
+                        coursePlanService.CurrentAdviserId,
+                        coursePlanService.CurrentSemesterId);
+                Dictionary<int, string> validationByOffering =
+                    new Dictionary<int, string>();
+
+                foreach (DataRow validation in validations.Rows)
+                {
+                    validationByOffering.Add(
+                        Convert.ToInt32(validation["CourseOfferingID"]),
+                        Convert.ToString(validation["Validation"]));
+                }
+
+                bool allOfferingsValidated =
+                    validations.Rows.Count == proposedOfferingIds.Count;
+                foreach (DataRow course in currentCourses.Rows)
+                {
+                    if (Convert.ToString(course["Decision"]) ==
+                        "Remove from plan")
+                    {
+                        continue;
+                    }
+                    if (Convert.ToString(course["Validation"]) ==
+                        "Invalid decision")
+                    {
+                        allOfferingsValidated = false;
+                        continue;
+                    }
+
+                    int offeringId =
+                        Convert.ToInt32(course["CourseOfferingID"]);
+                    string validation;
+                    if (!validationByOffering.TryGetValue(
+                            offeringId,
+                            out validation))
+                    {
+                        course["Validation"] = "Offering unavailable";
+                        allOfferingsValidated = false;
+                        continue;
+                    }
+
+                    course["Validation"] = validation;
+                    if (validation != "Passed")
+                    {
+                        allOfferingsValidated = false;
+                    }
+                }
+
+                proposedPlanEligible =
+                    decisionsAreValid && allOfferingsValidated;
+                UpdateApprovalAvailability();
+                return proposedPlanEligible;
+            }
+            catch (Exception ex)
+            {
+                proposedPlanEligible = false;
+                UpdateApprovalAvailability();
+                MessageBox.Show(
+                    "Unable to validate the revised course list: " +
+                    ex.Message,
+                    "Plan validation",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        private void UpdateApprovalAvailability()
+        {
+            btnApproveRevisedPlan.Enabled =
+                canModifyPlan && proposedPlanEligible;
+        }
+
         private void btnCancel_Click(object sender, EventArgs e)
         {
             this.Close();
@@ -232,6 +441,11 @@ namespace SCAIS
             }
 
             dgvModifiedCourses.EndEdit();
+            if (!RevalidateProposedCourseList())
+            {
+                return;
+            }
+
             List<KeyValuePair<int, string>> decisions =
                 new List<KeyValuePair<int, string>>();
 
@@ -261,12 +475,11 @@ namespace SCAIS
                         "Revised plan approval",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
-                    btnApproveRevisedPlan.Enabled =
-                        coursePlanService.CanModifyPlan(coursePlanId);
-                    txtAdviserRemarks.ReadOnly =
-                        !btnApproveRevisedPlan.Enabled;
-                    dgvModifiedCourses.ReadOnly =
-                        !btnApproveRevisedPlan.Enabled;
+                        canModifyPlan =
+                            coursePlanService.CanModifyPlan(coursePlanId);
+                        txtAdviserRemarks.ReadOnly = !canModifyPlan;
+                        dgvModifiedCourses.ReadOnly = !canModifyPlan;
+                        RevalidateProposedCourseList();
                     return;
                 }
 
@@ -282,6 +495,11 @@ namespace SCAIS
             }
             catch (Exception ex)
             {
+                canModifyPlan = false;
+                proposedPlanEligible = false;
+                UpdateApprovalAvailability();
+                txtAdviserRemarks.ReadOnly = true;
+                dgvModifiedCourses.ReadOnly = true;
                 MessageBox.Show(
                     "Unable to approve the revised plan: " + ex.Message,
                     "Revised plan approval",

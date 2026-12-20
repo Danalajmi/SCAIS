@@ -415,6 +415,11 @@ public class CoursePlanService : CoursePlanSubject
 			}
 			if (decision.Value != "Add recommendation")
 			{
+				if (decision.Value == "Remove from plan")
+				{
+					continue;
+				}
+
 				error = "Only new recommendations can be added to the plan.";
 				return false;
 			}
