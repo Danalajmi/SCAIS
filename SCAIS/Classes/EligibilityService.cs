@@ -205,6 +205,124 @@ public class EligibilityService
 		return results;
 	}
 
+	public DataTable GetRecommendationResults(
+		int planId,
+		IList<int> selectedOfferingIds)
+	{
+		if (selectedOfferingIds == null)
+		{
+			throw new ArgumentNullException("selectedOfferingIds");
+		}
+
+		DataTable candidates = GetRecommendationResults(planId);
+		List<int> planOfferingIds = GetPlanOfferingIds(planId);
+		HashSet<int> selectedIds = new HashSet<int>();
+		HashSet<int> selectedCourseIds = new HashSet<int>();
+
+		foreach (int offeringId in selectedOfferingIds)
+		{
+			if (offeringId <= 0 || !selectedIds.Add(offeringId))
+			{
+				throw new ArgumentException(
+					"Selected recommendations must have unique, valid offering IDs.",
+					"selectedOfferingIds");
+			}
+
+			DataRow selectedCandidate = FindRecommendation(
+				candidates,
+				offeringId);
+			if (selectedCandidate == null)
+			{
+				throw new InvalidOperationException(
+					"A selected recommendation is no longer available.");
+			}
+
+			int courseId = Convert.ToInt32(selectedCandidate["CourseID"]);
+			if (!selectedCourseIds.Add(courseId))
+			{
+				throw new ArgumentException(
+					"The same course cannot be recommended more than once.",
+					"selectedOfferingIds");
+			}
+		}
+
+		using (SqlConnection connection = new SqlConnection(
+			SCAIS.Properties.Settings.Default.SCAISConnectionString))
+		{
+			connection.Open();
+
+			List<int> selectedPlanOfferingIds =
+				new List<int>(planOfferingIds);
+			selectedPlanOfferingIds.AddRange(selectedIds);
+
+			DataTable selectedValidation = selectedIds.Count == 0
+				? null
+				: QueryValidationResults(
+					planId,
+					false,
+					selectedPlanOfferingIds,
+					connection,
+					null);
+			string selectedSetValidation = selectedIds.Count == 0
+				? "Passed"
+				: GetValidationFailure(
+					selectedValidation,
+					selectedPlanOfferingIds.Count);
+
+			foreach (DataRow candidate in candidates.Rows)
+			{
+				int offeringId = Convert.ToInt32(
+					candidate["CourseOfferingID"]);
+				int courseId = Convert.ToInt32(candidate["CourseID"]);
+
+				if (selectedIds.Contains(offeringId))
+				{
+					candidate["Validation"] = selectedSetValidation;
+					candidate["Eligibility"] = selectedSetValidation == "Passed"
+						? "Selected for recommendation"
+						: "Unavailable: " + selectedSetValidation;
+					candidate["ActionText"] = "Remove";
+					continue;
+				}
+
+				if (selectedCourseIds.Contains(courseId))
+				{
+					candidate["Validation"] = "Course already selected";
+					candidate["Eligibility"] =
+						"Unavailable: Course already selected";
+					candidate["ActionText"] = "Unavailable";
+					continue;
+				}
+
+				List<int> proposedOfferingIds =
+					new List<int>(selectedPlanOfferingIds);
+				proposedOfferingIds.Add(offeringId);
+
+				DataTable proposedValidation = QueryValidationResults(
+					planId,
+					false,
+					proposedOfferingIds,
+					connection,
+					null);
+				string failure = GetProposedPlanFailure(
+					proposedValidation,
+					proposedOfferingIds.Count,
+					offeringId);
+
+				candidate["Validation"] = failure;
+				bool eligible = failure == "Passed";
+				candidate["Eligibility"] = eligible
+					? "Eligible"
+					: "Unavailable: " + failure;
+				candidate["ActionText"] = eligible
+					? "Recommend"
+					: "Unavailable";
+			}
+		}
+
+		return candidates;
+	}
+
 	private DataTable GetValidationResults(int planId, bool includeCandidates)
 	{
 		using (SqlConnection connection = new SqlConnection(
@@ -478,6 +596,105 @@ public class EligibilityService
 		}
 
 		return offerings;
+	}
+
+	private List<int> GetPlanOfferingIds(int planId)
+	{
+		const string query = @"
+            SELECT CourseOfferingID
+            FROM CoursePlanCourseOffering
+            WHERE CoursePlanID = @CoursePlanID
+            ORDER BY CourseOfferingID";
+
+		List<int> offeringIds = new List<int>();
+		using (SqlConnection connection = new SqlConnection(
+			SCAIS.Properties.Settings.Default.SCAISConnectionString))
+		using (SqlCommand command = new SqlCommand(query, connection))
+		{
+			command.Parameters.Add("@CoursePlanID", SqlDbType.Int).Value = planId;
+			connection.Open();
+			using (SqlDataReader reader = command.ExecuteReader())
+			{
+				while (reader.Read())
+				{
+					offeringIds.Add(
+						Convert.ToInt32(reader["CourseOfferingID"]));
+				}
+			}
+		}
+
+		return offeringIds;
+	}
+
+	private static DataRow FindRecommendation(
+		DataTable recommendations,
+		int offeringId)
+	{
+		foreach (DataRow row in recommendations.Rows)
+		{
+			if (Convert.ToInt32(row["CourseOfferingID"]) == offeringId)
+			{
+				return row;
+			}
+		}
+
+		return null;
+	}
+
+	private static string GetOfferingValidation(
+		DataTable validations,
+		int offeringId)
+	{
+		if (validations != null)
+		{
+			foreach (DataRow row in validations.Rows)
+			{
+				if (Convert.ToInt32(row["CourseOfferingID"]) == offeringId)
+				{
+					return Convert.ToString(row["Validation"]);
+				}
+			}
+		}
+
+		return "Offering unavailable";
+	}
+
+	private static string GetProposedPlanFailure(
+		DataTable validations,
+		int expectedOfferingCount,
+		int candidateOfferingId)
+	{
+		string candidateValidation = GetOfferingValidation(
+			validations,
+			candidateOfferingId);
+		if (candidateValidation != "Passed")
+		{
+			return candidateValidation;
+		}
+
+		return GetValidationFailure(validations, expectedOfferingCount);
+	}
+
+	private static string GetValidationFailure(
+		DataTable validations,
+		int expectedOfferingCount)
+	{
+		if (validations == null ||
+			validations.Rows.Count != expectedOfferingCount)
+		{
+			return "Offering unavailable";
+		}
+
+		foreach (DataRow row in validations.Rows)
+		{
+			string validation = Convert.ToString(row["Validation"]);
+			if (validation != "Passed")
+			{
+				return validation;
+			}
+		}
+
+		return "Passed";
 	}
 
 	private int? GetPlanId(int studentId, int semesterId)

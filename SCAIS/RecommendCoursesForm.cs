@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Windows.Forms;
 
@@ -10,6 +11,11 @@ namespace SCAIS
         private int adviserId;
         private DataTable submittedCourses;
         private string adviserRemarks = string.Empty;
+        private readonly List<int> selectedRecommendationIds =
+            new List<int>();
+        private readonly Dictionary<int, decimal> selectedRecommendationCredits =
+            new Dictionary<int, decimal>();
+        private bool canModifyPlan;
 
         public RecommendCoursesForm()
         {
@@ -55,10 +61,24 @@ namespace SCAIS
         {
             try
             {
+                canModifyPlan = adviserId > 0 &&
+                    new CoursePlanService(adviserId)
+                        .CanModifyPlan(coursePlanId);
                 EligibilityService eligibilityService =
                     new EligibilityService();
                 var results =
-                    eligibilityService.GetRecommendationResults(coursePlanId);
+                    eligibilityService.GetRecommendationResults(
+                        coursePlanId,
+                        selectedRecommendationIds);
+
+                if (!canModifyPlan)
+                {
+                    foreach (DataRow row in results.Rows)
+                    {
+                        row["Eligibility"] = "Plan is read-only";
+                        row["ActionText"] = "Unavailable";
+                    }
+                }
 
                 // Bind DataGridView columns
                 dgvRecommendedCourses.AutoGenerateColumns = false;
@@ -72,9 +92,12 @@ namespace SCAIS
                     "CourseOfferingID";
 
                 dgvRecommendedCourses.DataSource = results;
+                UpdateSelectionSummary();
             }
             catch (Exception ex)
             {
+                canModifyPlan = false;
+                UpdateSelectionSummary();
                 MessageBox.Show(
                     "Unable to load course recommendations: " + ex.Message,
                     "Course recommendations",
@@ -88,7 +111,6 @@ namespace SCAIS
         private void RecommendCourseForm_Load(object sender, EventArgs e)
         {
             LoadAvailableCourses();
-
         }
 
         private void dgvRecommendedCourses_CellContentClick(
@@ -107,6 +129,27 @@ namespace SCAIS
                 return;
             }
 
+            if (!canModifyPlan)
+            {
+                MessageBox.Show(
+                    "This plan is no longer available for modification.",
+                    "Plan is read-only",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                LoadAvailableCourses();
+                return;
+            }
+
+            int offeringId =
+                Convert.ToInt32(displayedRow["CourseOfferingID"]);
+            if (selectedRecommendationIds.Contains(offeringId))
+            {
+                selectedRecommendationIds.Remove(offeringId);
+                selectedRecommendationCredits.Remove(offeringId);
+                LoadAvailableCourses();
+                return;
+            }
+
             string action = Convert.ToString(displayedRow["ActionText"]);
             if (action != "Recommend")
             {
@@ -120,21 +163,41 @@ namespace SCAIS
 
             try
             {
+                if (adviserId <= 0 ||
+                    !new CoursePlanService(adviserId)
+                        .CanModifyPlan(coursePlanId))
+                {
+                    canModifyPlan = false;
+                    LoadAvailableCourses();
+                    MessageBox.Show(
+                        "This plan is no longer available for modification.",
+                        "Plan is read-only",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                    return;
+                }
+
                 EligibilityService eligibilityService =
                     new EligibilityService();
+                List<int> proposedRecommendationIds =
+                    new List<int>(selectedRecommendationIds);
+                proposedRecommendationIds.Add(offeringId);
                 DataTable currentResults =
-                    eligibilityService.GetRecommendationResults(coursePlanId);
-                int offeringId =
-                    Convert.ToInt32(displayedRow["CourseOfferingID"]);
+                    eligibilityService.GetRecommendationResults(
+                        coursePlanId,
+                        proposedRecommendationIds);
                 DataRow currentCandidate = FindCandidate(
                     currentResults,
                     offeringId);
 
                 if (currentCandidate == null ||
-                    Convert.ToString(currentCandidate["Validation"]) != "Passed")
+                    Convert.ToString(currentCandidate["Validation"]) != "Passed" ||
+                    Convert.ToString(currentCandidate["ActionText"]) != "Remove")
                 {
                     MessageBox.Show(
-                        "This course is no longer eligible. The recommendations have been refreshed.",
+                        currentCandidate == null
+                            ? "This course is no longer available."
+                            : Convert.ToString(currentCandidate["Eligibility"]),
                         "Course unavailable",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
@@ -142,39 +205,152 @@ namespace SCAIS
                     return;
                 }
 
+                if (submittedCourses != null)
+                {
+                    EnsureModificationColumns(submittedCourses);
+                    int courseId =
+                        Convert.ToInt32(currentCandidate["CourseID"]);
+                    if (ContainsCourse(submittedCourses, courseId))
+                    {
+                        MessageBox.Show(
+                            "This course is already in the submitted plan.",
+                            "Duplicate course",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Information);
+                        LoadAvailableCourses();
+                        return;
+                    }
+                }
+
+                selectedRecommendationIds.Add(offeringId);
+                selectedRecommendationCredits[offeringId] =
+                    Convert.ToDecimal(currentCandidate["Credits"]);
+                LoadAvailableCourses();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Unable to select this recommendation: " + ex.Message,
+                    "Recommendation error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        private void UpdateSelectionSummary()
+        {
+            decimal totalCredits = 0;
+            foreach (decimal credits in selectedRecommendationCredits.Values)
+            {
+                totalCredits += credits;
+            }
+
+            lblSelectedCount.Text = string.Format(
+                "Selected courses: {0}",
+                selectedRecommendationIds.Count);
+            lblRecommendedCredits.Text = string.Format(
+                "Recommended credits: {0:0.##}",
+                totalCredits);
+            btnReviewRevisedPlan.Enabled =
+                canModifyPlan && selectedRecommendationIds.Count > 0;
+        }
+
+        private void btnReviewRevisedPlan_Click(
+            object sender,
+            EventArgs e)
+        {
+            if (selectedRecommendationIds.Count == 0)
+            {
+                return;
+            }
+
+            try
+            {
+                if (adviserId <= 0 ||
+                    !new CoursePlanService(adviserId)
+                        .CanModifyPlan(coursePlanId))
+                {
+                    canModifyPlan = false;
+                    LoadAvailableCourses();
+                    MessageBox.Show(
+                        "This plan is no longer available for modification.",
+                        "Plan is read-only",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                    return;
+                }
+
                 if (submittedCourses == null)
                 {
                     MessageBox.Show(
                         "The submitted courses are not available for modification.",
-                        "Unable to modify plan",
+                        "Unable to review plan",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Error);
                     return;
                 }
 
                 EnsureModificationColumns(submittedCourses);
-                int courseId = Convert.ToInt32(currentCandidate["CourseID"]);
-                if (ContainsCourse(submittedCourses, courseId))
+                EligibilityService eligibilityService =
+                    new EligibilityService();
+                DataTable currentResults =
+                    eligibilityService.GetRecommendationResults(
+                        coursePlanId,
+                        selectedRecommendationIds);
+
+                foreach (int offeringId in selectedRecommendationIds)
                 {
-                    MessageBox.Show(
-                        "This course is already in the submitted plan.",
-                        "Duplicate course",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
-                    LoadAvailableCourses();
-                    return;
+                    DataRow candidate = FindCandidate(
+                        currentResults,
+                        offeringId);
+                    if (candidate == null ||
+                        Convert.ToString(candidate["Validation"]) != "Passed")
+                    {
+                        MessageBox.Show(
+                            candidate == null
+                                ? "A selected recommendation is no longer available."
+                                : Convert.ToString(candidate["Eligibility"]),
+                            "Recommendation unavailable",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                        LoadAvailableCourses();
+                        return;
+                    }
                 }
 
                 DataTable revisedCourses = submittedCourses.Copy();
-                DataRow recommendation = revisedCourses.NewRow();
-                recommendation["CourseOfferingID"] =
-                    currentCandidate["CourseOfferingID"];
-                recommendation["CourseID"] = currentCandidate["CourseID"];
-                recommendation["CourseName"] = currentCandidate["CourseName"];
-                recommendation["Credits"] = currentCandidate["Credits"];
-                recommendation["Validation"] = "Passed";
-                recommendation["Decision"] = "Add recommendation";
-                revisedCourses.Rows.Add(recommendation);
+                revisedCourses.Columns["Decision"].ReadOnly = false;
+                foreach (DataRow originalCourse in revisedCourses.Rows)
+                {
+                    originalCourse["Decision"] = "Keep in plan";
+                }
+
+                foreach (int offeringId in selectedRecommendationIds)
+                {
+                    DataRow candidate = FindCandidate(
+                        currentResults,
+                        offeringId);
+                    int courseId = Convert.ToInt32(candidate["CourseID"]);
+                    if (ContainsCourse(revisedCourses, courseId))
+                    {
+                        MessageBox.Show(
+                            "A selected course is already in the submitted plan.",
+                            "Duplicate course",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    DataRow recommendation = revisedCourses.NewRow();
+                    recommendation["CourseOfferingID"] =
+                        candidate["CourseOfferingID"];
+                    recommendation["CourseID"] = candidate["CourseID"];
+                    recommendation["CourseName"] = candidate["CourseName"];
+                    recommendation["Credits"] = candidate["Credits"];
+                    recommendation["Validation"] = "Passed";
+                    recommendation["Decision"] = "Add recommendation";
+                    revisedCourses.Rows.Add(recommendation);
+                }
 
                 ModifySubmittedPlanForm form =
                     new ModifySubmittedPlanForm(

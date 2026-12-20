@@ -52,6 +52,9 @@
             this.colAction = new System.Windows.Forms.DataGridViewButtonColumn();
             this.colCourseOfferingID = new System.Windows.Forms.DataGridViewButtonColumn();
             this.btnBackToReview = new System.Windows.Forms.Button();
+            this.lblSelectedCount = new System.Windows.Forms.Label();
+            this.lblRecommendedCredits = new System.Windows.Forms.Label();
+            this.btnReviewRevisedPlan = new System.Windows.Forms.Button();
             this.panel1 = new System.Windows.Forms.Panel();
             this.pnlTopBar.SuspendLayout();
             this.pnlSidebar.SuspendLayout();
@@ -227,6 +230,9 @@
             this.pnlContent.Controls.Add(this.pnlRecommendationInfo);
             this.pnlContent.Controls.Add(this.dgvRecommendedCourses);
             this.pnlContent.Controls.Add(this.btnBackToReview);
+            this.pnlContent.Controls.Add(this.lblSelectedCount);
+            this.pnlContent.Controls.Add(this.lblRecommendedCredits);
+            this.pnlContent.Controls.Add(this.btnReviewRevisedPlan);
             this.pnlContent.Controls.Add(this.panel1);
             this.pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlContent.Location = new System.Drawing.Point(319, 74);
@@ -370,7 +376,45 @@
             this.btnBackToReview.Text = "Back to review";
             this.btnBackToReview.UseVisualStyleBackColor = true;
             this.btnBackToReview.Click += new System.EventHandler(this.btnBackToReview_Click_1);
-            // 
+            //
+            // lblSelectedCount
+            //
+            this.lblSelectedCount.AutoSize = true;
+            this.lblSelectedCount.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblSelectedCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(27)))), ((int)(((byte)(75)))), ((int)(((byte)(61)))));
+            this.lblSelectedCount.Location = new System.Drawing.Point(280, 640);
+            this.lblSelectedCount.Name = "lblSelectedCount";
+            this.lblSelectedCount.Size = new System.Drawing.Size(143, 21);
+            this.lblSelectedCount.TabIndex = 18;
+            this.lblSelectedCount.Text = "Selected courses: 0";
+            //
+            // lblRecommendedCredits
+            //
+            this.lblRecommendedCredits.AutoSize = true;
+            this.lblRecommendedCredits.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRecommendedCredits.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(27)))), ((int)(((byte)(75)))), ((int)(((byte)(61)))));
+            this.lblRecommendedCredits.Location = new System.Drawing.Point(490, 640);
+            this.lblRecommendedCredits.Name = "lblRecommendedCredits";
+            this.lblRecommendedCredits.Size = new System.Drawing.Size(182, 21);
+            this.lblRecommendedCredits.TabIndex = 19;
+            this.lblRecommendedCredits.Text = "Recommended credits: 0";
+            //
+            // btnReviewRevisedPlan
+            //
+            this.btnReviewRevisedPlan.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(27)))), ((int)(((byte)(75)))), ((int)(((byte)(61)))));
+            this.btnReviewRevisedPlan.Enabled = false;
+            this.btnReviewRevisedPlan.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnReviewRevisedPlan.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnReviewRevisedPlan.ForeColor = System.Drawing.Color.White;
+            this.btnReviewRevisedPlan.Location = new System.Drawing.Point(944, 625);
+            this.btnReviewRevisedPlan.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnReviewRevisedPlan.Name = "btnReviewRevisedPlan";
+            this.btnReviewRevisedPlan.Size = new System.Drawing.Size(205, 50);
+            this.btnReviewRevisedPlan.TabIndex = 20;
+            this.btnReviewRevisedPlan.Text = "Review revised plan";
+            this.btnReviewRevisedPlan.UseVisualStyleBackColor = false;
+            this.btnReviewRevisedPlan.Click += new System.EventHandler(this.btnReviewRevisedPlan_Click);
+            //
             // panel1
             // 
             this.panel1.Location = new System.Drawing.Point(-177, -87);
@@ -432,5 +476,8 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn colEligibility;
         private System.Windows.Forms.DataGridViewButtonColumn colAction;
         private System.Windows.Forms.DataGridViewButtonColumn colCourseOfferingID;
+        private System.Windows.Forms.Label lblSelectedCount;
+        private System.Windows.Forms.Label lblRecommendedCredits;
+        private System.Windows.Forms.Button btnReviewRevisedPlan;
     }
 }
