@@ -184,6 +184,7 @@ namespace SCAIS
             colStatus.DataPropertyName = "PlanStatus";
             colAction.DataPropertyName = "ActionText";
             colCoursePlanID.DataPropertyName = "CoursePlanID";
+            cmbPlanStatusFilter.SelectedIndex = 0;
             Disposed += AdviserDashboardForm_Disposed;
             txtSearchAdvisees.TextChanged +=
                 txtSearchAdvisees_TextChanged;

@@ -11,7 +11,7 @@ if (-not (Test-Path -LiteralPath $AssemblyPath)) {
     throw "Build SCAIS or provide the built executable with -AssemblyPath."
 }
 
-Add-Type -Path (Resolve-Path -LiteralPath $AssemblyPath).Path
+[void][System.Reflection.Assembly]::LoadFrom((Resolve-Path -LiteralPath $AssemblyPath).Path)
 
 $accounts = @(
     @{ Email = 'admin@example.test'; Label = 'seeded administrator' },
