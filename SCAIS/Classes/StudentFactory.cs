@@ -15,17 +15,18 @@ using System.IO;
 
 public class StudentFactory : UserFactory {
 
-	public StudentFactory(){
-
-	}
-
-	~StudentFactory(){
+	public StudentFactory(UserCredentials credentials)
+		: base(credentials){
 
 	}
 
 	public override User CreateUser(){
 
-		return null;
+		Student student = new Student();
+		FillCommonFields(student);
+		// A student's ID is the same number as the user's ID (shared key in the ERD).
+		student.StudentId = Credentials.UserId;
+		return student;
 	}
 
 }//end StudentFactory
