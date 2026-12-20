@@ -21,10 +21,28 @@ public abstract class User {
 	private string passwordHash;
 	private int userId;
 
+	public int UserId
+	{
+		get { return userId; }
+		set { userId = value; }
+	}
+
+	public string Email
+	{
+		get { return email; }
+		set { email = value; }
+	}
+
 	public string FullName
 	{
 		get { return fullName; }
 		set { fullName = value; }
+	}
+
+	public bool IsActive
+	{
+		get { return isActive; }
+		set { isActive = value; }
 	}
 
 	public User(){
