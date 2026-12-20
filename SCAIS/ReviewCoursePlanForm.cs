@@ -11,6 +11,7 @@ namespace SCAIS
         private int coursePlanId;
         private int adviserId;
         private int semesterId;
+        private int studentId;
         private bool submittedCoursesEligible;
         private CoursePlanService coursePlanService;
 
@@ -19,6 +20,7 @@ namespace SCAIS
         public ReviewCoursePlanForm()
         {
             InitializeComponent();
+            AdviserDashboardForm.AdviserFormStyling.Apply(this);
 
             btnApprovePlan.Enabled = false;
             btnModifyPlan.Enabled = false;
@@ -26,6 +28,9 @@ namespace SCAIS
             btnApprovePlan.Click += btnApprovePlan_Click;
             btnNavDashboard.Click += btnNavDashboard_Click;
             btnAdviseeReview.Click += btnAdviseeReview_Click;
+            btnViewAcademicRecord.Click += btnViewAcademicRecord_Click;
+            btnReports.Click += btnReports_Click;
+            btnSignOut.Click += btnSignOut_Click;
         }
 
         public ReviewCoursePlanForm(int coursePlanId)
@@ -115,6 +120,7 @@ namespace SCAIS
 
                 if (reader.Read())
                 {
+                    studentId = Convert.ToInt32(reader["StudentID"]);
                     lblStudentName.Text =
                         reader["StudentName"].ToString() + " · " +
                         reader["StudentID"].ToString();
@@ -351,7 +357,8 @@ namespace SCAIS
                     lblStudentDetails.Text,
                     txtAdviserRemarks.Text,
                     courses,
-                    coursePlanService))
+                    coursePlanService,
+                    studentId))
             {
                 this.Hide();
                 DialogResult result = form.ShowDialog(this);
@@ -402,7 +409,8 @@ namespace SCAIS
                 lblStudentName.Text + " · " + lblStudentDetails.Text,
                 courses,
                 txtAdviserRemarks.Text,
-                coursePlanService))
+                coursePlanService,
+                studentId))
             {
                 this.Hide();
                 DialogResult result = form.ShowDialog(this);
@@ -454,9 +462,18 @@ namespace SCAIS
                 }
 
                 using (CoursePlanApprovedForm approvedForm =
-                    new CoursePlanApprovedForm())
+                    new CoursePlanApprovedForm(
+                        studentId,
+                        adviserId,
+                        semesterId))
                 {
                     approvedForm.ShowDialog(this);
+                    if (approvedForm.NavigationTarget != AdviserNavigationTarget.None)
+                    {
+                        NavigationTarget = approvedForm.NavigationTarget;
+                        Close();
+                        return;
+                    }
                 }
 
                 this.DialogResult = DialogResult.OK;
@@ -482,6 +499,68 @@ namespace SCAIS
         {
             NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
             this.Close();
+        }
+
+        private void btnViewAcademicRecord_Click(
+            object sender,
+            EventArgs e)
+        {
+            if (studentId <= 0 || adviserId <= 0 || semesterId <= 0)
+            {
+                MessageBox.Show(
+                    "The student record is unavailable without an adviser and semester context.",
+                    "Academic record",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            using (AdviseeProfileForm profile = new AdviseeProfileForm(
+                studentId,
+                adviserId,
+                semesterId,
+                coursePlanService,
+                true))
+            {
+                profile.ShowDialog(this);
+                if (profile.NavigationTarget != AdviserNavigationTarget.None)
+                {
+                    NavigationTarget = profile.NavigationTarget;
+                    Close();
+                }
+            }
+        }
+
+        private void btnReports_Click(object sender, EventArgs e)
+        {
+            if (studentId <= 0 || adviserId <= 0 || semesterId <= 0)
+            {
+                MessageBox.Show(
+                    "The student report is unavailable without an adviser and semester context.",
+                    "Student reports",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            using (ReportsForm reports = new ReportsForm(
+                studentId,
+                adviserId,
+                semesterId))
+            {
+                reports.ShowDialog(this);
+                if (reports.NavigationTarget != AdviserNavigationTarget.None)
+                {
+                    NavigationTarget = reports.NavigationTarget;
+                    Close();
+                }
+            }
+        }
+
+        private void btnSignOut_Click(object sender, EventArgs e)
+        {
+            NavigationTarget = AdviserNavigationTarget.SignOut;
+            Close();
         }
     }
 }

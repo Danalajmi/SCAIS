@@ -12,6 +12,8 @@ namespace SCAIS
 {
     public partial class AdvisingReportForm : Form
     {
+        private int? adviserId;
+
         public AdvisingReportForm()
         {
             InitializeComponent();
@@ -31,6 +33,21 @@ namespace SCAIS
             btnPrint.Click += delegate { PrintReport(false); };
             btnDownload.Click += delegate { PrintReport(true); };
             btnNavReport.Click += delegate { Close(); };
+            btnNavDashboard.Click += delegate
+            {
+                NavigationTarget = AdviserNavigationTarget.Dashboard;
+                Close();
+            };
+            btnNavPlan.Click += delegate
+            {
+                NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
+                Close();
+            };
+            btnSignOut.Click += delegate
+            {
+                NavigationTarget = AdviserNavigationTarget.SignOut;
+                Close();
+            };
             foreach (Control c in new Control[] {lblCode0,lblCode1,lblCode2,lblCourse0,lblCourse1,
                 lblCourse2,lblStatus0,lblStatus1,lblStatus2,pnlRuleIT7008,pnlRuleIT7011})
                 c.Visible = false;
@@ -59,7 +76,10 @@ namespace SCAIS
                 try
                 {
                     var director = new ReportDirector();
-                    director.SetBuilder(new CourseAdvisingReportBuilder(semesterID));
+                    director.SetBuilder(
+                        new CourseAdvisingReportBuilder(
+                            semesterID,
+                            adviserId));
                     var saved = await Task.Run(() => director.ConstructReport(studentID).Snapshot);
                     if (!IsDisposed && Visible)
                     {
@@ -75,7 +95,23 @@ namespace SCAIS
             };
         }
 
+        public AdvisingReportForm(
+            int studentID,
+            int adviserId,
+            int semesterID)
+            : this(studentID, (int?)semesterID)
+        {
+            if (adviserId <= 0 || semesterID <= 0)
+            {
+                throw new ArgumentOutOfRangeException(
+                    adviserId <= 0 ? "adviserId" : "semesterID");
+            }
+
+            this.adviserId = adviserId;
+        }
+
         internal event Action<ReportSnapshot> Generated;
+        public AdviserNavigationTarget NavigationTarget { get; private set; }
 
         private void ShowNotes()
         {

@@ -23,14 +23,32 @@ namespace SCAIS
         }
 
         private readonly int? semesterId;
+        private readonly int? adviserId;
         private Snapshot data;
         private readonly Dictionary<int,DataRow> pending = new Dictionary<int,DataRow>();
         private int gradedCredits, earned, total;
         private decimal weightedPoints;
 
         public CourseAdvisingReportBuilder(int? semesterId = null)
+            : this(semesterId, null)
         {
+        }
+
+        public CourseAdvisingReportBuilder(
+            int? semesterId,
+            int? adviserId)
+        {
+            if (semesterId.HasValue && semesterId.Value <= 0)
+            {
+                throw new ArgumentOutOfRangeException("semesterId");
+            }
+            if (adviserId.HasValue && adviserId.Value <= 0)
+            {
+                throw new ArgumentOutOfRangeException("adviserId");
+            }
+
             this.semesterId = semesterId;
+            this.adviserId = adviserId;
         }
 
         private sealed class Snapshot
@@ -40,13 +58,19 @@ namespace SCAIS
             public DataTable Candidates = new DataTable();
         }
 
-        private static Snapshot Read(int student, int? semester)
+        private Snapshot Read(int student, int? semester)
         {
             const string sql = @"
+IF @adviser IS NOT NULL AND NOT EXISTS
+    (SELECT 1 FROM dbo.Student WHERE StudentID=@student AND AdviserID=@adviser)
+    THROW 50001, 'Student is not assigned to this adviser.', 1;
+
 DECLARE @plan int;
 SELECT TOP (1) @plan = cp.CoursePlanID
 FROM dbo.CoursePlan cp JOIN dbo.Semester s ON s.SemesterID=cp.SemesterID
-WHERE cp.StudentID=@student AND (@semester IS NULL OR cp.SemesterID=@semester)
+WHERE cp.StudentID=@student
+  AND (@semester IS NULL OR cp.SemesterID=@semester)
+  AND (@adviser IS NULL OR cp.AdviserID=@adviser)
 ORDER BY s.StartDate DESC, cp.SubmittedDate DESC, cp.CoursePlanID DESC;
 
 SELECT st.StudentID, u.FullName, sp.Name AS Major, a.FullName AS Adviser,
@@ -58,7 +82,8 @@ JOIN dbo.Specialization sp ON sp.SpecializationID=st.SpecializationID
 LEFT JOIN dbo.CoursePlan cp ON cp.CoursePlanID=@plan AND cp.StudentID=st.StudentID
 LEFT JOIN dbo.[User] a ON a.UserID=COALESCE(cp.AdviserID,st.AdviserID)
 LEFT JOIN dbo.Semester sm ON sm.SemesterID=COALESCE(cp.SemesterID,@semester)
-WHERE st.StudentID=@student;
+WHERE st.StudentID=@student
+  AND (@adviser IS NULL OR st.AdviserID=@adviser);
 
 SELECT DISTINCT CourseID, CourseCode, Title, Credits, Status, FinalMark
 FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY CourseCode;
@@ -75,6 +100,7 @@ WHERE link.CoursePlanID=@plan ORDER BY c.CourseCode;";
             {
                 command.Parameters.Add("@student", SqlDbType.Int).Value = student;
                 command.Parameters.Add("@semester", SqlDbType.Int).Value = (object)semester ?? DBNull.Value;
+                command.Parameters.Add("@adviser", SqlDbType.Int).Value = (object)adviserId ?? DBNull.Value;
                 adapter.Fill(data.Tables);
             }
             if (data.Tables.Tables[0].Rows.Count == 0)
@@ -83,8 +109,23 @@ WHERE link.CoursePlanID=@plan ORDER BY c.CourseCode;";
             if (plan != DBNull.Value)
             {
                 var service = new EligibilityService();
-                data.Checks = service.GetPlanValidationResults((int)plan);
-                data.Candidates = service.GetRecommendationResults((int)plan);
+                if (adviserId.HasValue && semesterId.HasValue)
+                {
+                    data.Checks = service.GetPlanValidationResults(
+                        (int)plan,
+                        adviserId.Value,
+                        semesterId.Value);
+                    data.Candidates = service.GetRecommendationResults(
+                        (int)plan,
+                        new List<int>(),
+                        adviserId.Value,
+                        semesterId.Value);
+                }
+                else
+                {
+                    data.Checks = service.GetPlanValidationResults((int)plan);
+                    data.Candidates = service.GetRecommendationResults((int)plan);
+                }
             }
             return data;
         }

@@ -9,6 +9,17 @@ namespace SCAIS
     {
         private ProgressReport report;
         private int stage;
+        private readonly int? adviserId;
+
+        public ProgressReportBuilder(int? adviserId = null)
+        {
+            if (adviserId.HasValue && adviserId.Value <= 0)
+            {
+                throw new ArgumentOutOfRangeException("adviserId");
+            }
+
+            this.adviserId = adviserId;
+        }
 
         private void Require(int studentId, int expected)
         {
@@ -26,6 +37,7 @@ namespace SCAIS
         {
             report = new ProgressReport(studentId);
             report.Snapshot.Set("Subtitle", "Student " + studentId);
+            report.Snapshot.Adviser = adviserId;
             stage = 1;
         }
 
@@ -44,10 +56,15 @@ namespace SCAIS
             using (var adapter = new System.Data.SqlClient.SqlDataAdapter(command))
             using (var courses = new DataTable())
             {
-                command.CommandText = @"SELECT CourseID, CourseCode, Title, Term, Status, Credits, FinalMark
+                command.CommandText = @"IF @adviser IS NOT NULL AND NOT EXISTS
+                  (SELECT 1 FROM dbo.Student WHERE StudentID=@student AND AdviserID=@adviser)
+                    THROW 50001, 'Student is not assigned to this adviser.', 1;
+                  SELECT CourseID, CourseCode, Title, Term, Status, Credits, FinalMark
                   FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student
                   ORDER BY CASE WHEN SemesterStartDate IS NULL THEN 1 ELSE 0 END, SemesterStartDate, CourseCode";
                 command.Parameters.Add("@student",SqlDbType.Int).Value = studentId;
+                command.Parameters.Add("@adviser",SqlDbType.Int).Value =
+                    (object)adviserId ?? DBNull.Value;
                 adapter.Fill(courses);
                 AddCourses(courses);
             }

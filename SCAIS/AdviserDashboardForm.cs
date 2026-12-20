@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace SCAIS
@@ -9,13 +10,15 @@ namespace SCAIS
     {
         None,
         Dashboard,
-        AssignedAdvisees
+        AssignedAdvisees,
+        SignOut
     }
 
     public partial class AdviserDashboardForm : Form
     {
         private readonly int adviserId;
         private readonly int semesterId;
+        private readonly string adviserFullName;
         private readonly CoursePlanService coursePlanService;
         private readonly AdvisingService advisingService;
         private readonly AdviserDashboard adviserDashboardObserver;
@@ -160,8 +163,10 @@ namespace SCAIS
             int semesterId)
         {
             InitializeComponent();
+            AdviserFormStyling.Apply(this);
             this.adviserId = adviserId;
             this.semesterId = semesterId;
+            this.adviserFullName = adviserFullName ?? string.Empty;
             lblSubtitle.Text = string.IsNullOrWhiteSpace(adviserFullName)
                 ? "Adviser"
                 : adviserFullName;
@@ -191,6 +196,8 @@ namespace SCAIS
             cmbPlanStatusFilter.SelectedIndexChanged +=
                 cmbPlanStatusFilter_SelectedIndexChanged;
             btnSignOut.Click += btnSignOut_Click;
+            btnStatusReport.Click += btnStatusReport_Click;
+            btnProgressionReport.Click += btnProgressionReport_Click;
         }
 
         private void AdviserDashboardForm_Disposed(
@@ -203,6 +210,104 @@ namespace SCAIS
                 coursePlanService.Detach(adviserDashboardObserver);
             }
         }
+
+        internal static class AdviserFormStyling
+        {
+                private static readonly Color ContentBackground =
+                    Color.FromArgb(241, 245, 248);
+                private static readonly Color HeaderBackground =
+                    Color.FromArgb(234, 241, 246);
+                private static readonly Color HeaderForeground =
+                    Color.FromArgb(82, 105, 136);
+                private static readonly Color RowForeground =
+                    Color.FromArgb(22, 39, 62);
+                private static readonly Color SelectionBackground =
+                    Color.FromArgb(225, 237, 252);
+                private static readonly Color SelectionForeground =
+                    Color.FromArgb(24, 76, 147);
+                private static readonly Color AlternatingBackground =
+                    Color.FromArgb(248, 250, 252);
+                private static readonly Color Gridline =
+                    Color.FromArgb(234, 241, 246);
+                private static readonly Color ButtonBackground =
+                    Color.FromArgb(225, 237, 251);
+                private static readonly Color ButtonForeground =
+                    Color.FromArgb(36, 77, 129);
+                private static readonly Font GridFont =
+                    new Font("Segoe UI", 9.5F, FontStyle.Regular);
+                private static readonly Font HeaderFont =
+                    new Font("Segoe UI", 9.5F, FontStyle.Bold);
+
+                internal static void Apply(Form form)
+                {
+                    form.BackColor = ContentBackground;
+                    form.Font = GridFont;
+                    Apply(form.Controls);
+                }
+
+                private static void Apply(Control.ControlCollection controls)
+                {
+                    foreach (Control control in controls)
+                    {
+                        if (control.Name == "pnlContent")
+                        {
+                            control.BackColor = ContentBackground;
+                        }
+
+                        DataGridView grid = control as DataGridView;
+                        if (grid != null)
+                        {
+                            ApplyGrid(grid);
+                        }
+
+                        Apply(control.Controls);
+                    }
+                }
+
+                private static void ApplyGrid(DataGridView grid)
+                {
+                    grid.BackgroundColor = Color.White;
+                    grid.BorderStyle = BorderStyle.None;
+                    grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+                    grid.ColumnHeadersBorderStyle =
+                        DataGridViewHeaderBorderStyle.None;
+                    grid.ColumnHeadersHeight = 42;
+                    grid.ColumnHeadersHeightSizeMode =
+                        DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+                    grid.EnableHeadersVisualStyles = false;
+                    grid.GridColor = Gridline;
+                    grid.RowHeadersVisible = false;
+                    grid.RowTemplate.Height = 55;
+                    grid.DefaultCellStyle.Font = GridFont;
+                    grid.DefaultCellStyle.ForeColor = RowForeground;
+                    grid.DefaultCellStyle.SelectionBackColor = SelectionBackground;
+                    grid.DefaultCellStyle.SelectionForeColor = SelectionForeground;
+                    grid.DefaultCellStyle.Padding = new Padding(6, 4, 6, 4);
+                    grid.AlternatingRowsDefaultCellStyle.BackColor =
+                        AlternatingBackground;
+                    grid.ColumnHeadersDefaultCellStyle.BackColor = HeaderBackground;
+                    grid.ColumnHeadersDefaultCellStyle.ForeColor = HeaderForeground;
+                    grid.ColumnHeadersDefaultCellStyle.Font = HeaderFont;
+                    grid.ColumnHeadersDefaultCellStyle.Alignment =
+                        DataGridViewContentAlignment.MiddleLeft;
+
+                    foreach (DataGridViewColumn column in grid.Columns)
+                    {
+                        DataGridViewButtonColumn button =
+                            column as DataGridViewButtonColumn;
+                        if (button == null)
+                        {
+                            continue;
+                        }
+
+                        button.FlatStyle = FlatStyle.Flat;
+                        button.DefaultCellStyle.BackColor = ButtonBackground;
+                        button.DefaultCellStyle.ForeColor = ButtonForeground;
+                        button.DefaultCellStyle.SelectionBackColor = ButtonBackground;
+                        button.DefaultCellStyle.SelectionForeColor = ButtonForeground;
+                    }
+                }
+            }
 
         private void pnlSidebar_Paint(object sender, PaintEventArgs e)
         {
@@ -278,6 +383,14 @@ namespace SCAIS
                     AdviserNavigationTarget.Dashboard)
                 {
                     RefreshDashboard();
+                    return;
+                }
+
+                if (form.NavigationTarget ==
+                    AdviserNavigationTarget.SignOut)
+                {
+                    DialogResult = DialogResult.Cancel;
+                    Close();
                     return;
                 }
 
@@ -369,16 +482,25 @@ namespace SCAIS
             OpenAssignedAdvisees();
         }
 
-        private void OpenAssignedAdvisees()
+        private void OpenAssignedAdvisees(
+            AdviserAdviseeAction action = AdviserAdviseeAction.None)
         {
             using (AssignedAdviseesForm form =
                 new AssignedAdviseesForm(
                     coursePlanService,
-                    advisingService))
+                    advisingService,
+                    action,
+                    adviserFullName))
             {
                 this.Hide();
                 form.ShowDialog(this);
                 this.Show();
+
+                if (form.NavigationTarget == AdviserNavigationTarget.SignOut)
+                {
+                    DialogResult = DialogResult.Cancel;
+                    Close();
+                }
             }
         }
 
@@ -400,12 +522,17 @@ namespace SCAIS
 
         private void btnReports_Click(object sender, EventArgs e)
         {
-            using (ReportsForm form = new ReportsForm(2417))
-            {
-                this.Hide();
-                form.ShowDialog(this);
-                this.Show();
-            }
+            OpenAssignedAdvisees(AdviserAdviseeAction.Reports);
+        }
+
+        private void btnStatusReport_Click(object sender, EventArgs e)
+        {
+            OpenAssignedAdvisees(AdviserAdviseeAction.Status);
+        }
+
+        private void btnProgressionReport_Click(object sender, EventArgs e)
+        {
+            OpenAssignedAdvisees(AdviserAdviseeAction.Progression);
         }
     }
 }
