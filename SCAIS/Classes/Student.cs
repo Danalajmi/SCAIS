@@ -24,6 +24,12 @@ public class Student : User
 	public CoursePlan m_CoursePlan;
 	public Adviser m_Adviser;
 
+	public int SpecializationId
+	{
+		get { return specializationId; }
+		set { specializationId = value; }
+	}
+
 	public int StudentId
 	{
 		get { return studentId; }

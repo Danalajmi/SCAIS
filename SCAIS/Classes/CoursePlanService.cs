@@ -15,15 +15,33 @@ public class CoursePlanService : CoursePlanSubject
 {
 	private CoursePlan currentPlan;
 	private readonly int currentAdviserId;
+	private readonly int currentSemesterId;
 
 	public CoursePlanService()
 	{
 		currentAdviserId = 0;
+		currentSemesterId = 0;
 	}
 
 	public CoursePlanService(int adviserId)
+		: this(adviserId, 1)
+	{
+	}
+
+	public CoursePlanService(int adviserId, int semesterId)
 	{
 		currentAdviserId = adviserId;
+		currentSemesterId = semesterId;
+	}
+
+	public int CurrentAdviserId
+	{
+		get { return currentAdviserId; }
+	}
+
+	public int CurrentSemesterId
+	{
+		get { return currentSemesterId; }
 	}
 
 	~CoursePlanService()
@@ -32,7 +50,8 @@ public class CoursePlanService : CoursePlanSubject
 
 	public bool CanModifyPlan(int planId)
 	{
-		if (planId <= 0 || currentAdviserId <= 0)
+		if (planId <= 0 || currentAdviserId <= 0 ||
+			currentSemesterId <= 0)
 		{
 			return false;
 		}
@@ -45,6 +64,7 @@ public class CoursePlanService : CoursePlanSubject
             WHERE cp.CoursePlanID = @CoursePlanID
             AND cp.AdviserID = @AdviserID
             AND s.AdviserID = @AdviserID
+            AND cp.SemesterID = @SemesterID
             AND cp.Status = 'Submitted'";
 
 		using (SqlConnection connection = new SqlConnection(
@@ -54,6 +74,8 @@ public class CoursePlanService : CoursePlanSubject
 			command.Parameters.Add("@CoursePlanID", SqlDbType.Int).Value = planId;
 			command.Parameters.Add("@AdviserID", SqlDbType.Int).Value =
 				currentAdviserId;
+			command.Parameters.Add("@SemesterID", SqlDbType.Int).Value =
+				currentSemesterId;
 			connection.Open();
 			return Convert.ToInt32(command.ExecuteScalar()) == 1;
 		}
@@ -92,9 +114,9 @@ public class CoursePlanService : CoursePlanSubject
 			error = "A valid course plan is required.";
 			return false;
 		}
-		if (currentAdviserId <= 0)
+		if (currentAdviserId <= 0 || currentSemesterId <= 0)
 		{
-			error = "The current adviser context is unavailable.";
+			error = "The current adviser or semester context is unavailable.";
 			return false;
 		}
 		if (isRevised && courseDecisions == null)
@@ -135,6 +157,8 @@ public class CoursePlanService : CoursePlanSubject
 
 					List<int> existingOfferingIds = GetPlanOfferingIds(
 						plan.PlanId,
+						currentAdviserId,
+						currentSemesterId,
 						connection,
 						transaction);
 
@@ -182,7 +206,9 @@ public class CoursePlanService : CoursePlanSubject
 							plan.PlanId,
 							approvedOfferingIds,
 							connection,
-							transaction);
+							transaction,
+							currentAdviserId,
+							currentSemesterId);
 
 					if (validations.Rows.Count != approvedOfferingIds.Count)
 					{
@@ -278,13 +304,16 @@ public class CoursePlanService : CoursePlanSubject
                 ON s.StudentID = cp.StudentID
             WHERE cp.CoursePlanID = @CoursePlanID
             AND cp.AdviserID = @AdviserID
-            AND s.AdviserID = @AdviserID";
+            AND s.AdviserID = @AdviserID
+            AND cp.SemesterID = @SemesterID";
 
 		using (SqlCommand command = new SqlCommand(query, connection, transaction))
 		{
 			command.Parameters.Add("@CoursePlanID", SqlDbType.Int).Value = planId;
 			command.Parameters.Add("@AdviserID", SqlDbType.Int).Value =
 				currentAdviserId;
+			command.Parameters.Add("@SemesterID", SqlDbType.Int).Value =
+				currentSemesterId;
 			object result = command.ExecuteScalar();
 			return result == null || result == DBNull.Value
 				? null
@@ -294,19 +323,32 @@ public class CoursePlanService : CoursePlanSubject
 
 	private static List<int> GetPlanOfferingIds(
 		int planId,
+		int adviserId,
+		int semesterId,
 		SqlConnection connection,
 		SqlTransaction transaction)
 	{
 		const string query = @"
-            SELECT CourseOfferingID
-            FROM CoursePlanCourseOffering WITH (UPDLOCK, HOLDLOCK)
-            WHERE CoursePlanID = @CoursePlanID
-            ORDER BY CourseOfferingID";
+            SELECT pco.CourseOfferingID
+            FROM CoursePlan cp WITH (UPDLOCK, HOLDLOCK)
+            INNER JOIN Student s WITH (UPDLOCK, HOLDLOCK)
+                ON s.StudentID = cp.StudentID
+            INNER JOIN CoursePlanCourseOffering pco WITH (UPDLOCK, HOLDLOCK)
+                ON pco.CoursePlanID = cp.CoursePlanID
+            WHERE cp.CoursePlanID = @CoursePlanID
+            AND cp.AdviserID = @AdviserID
+            AND s.AdviserID = @AdviserID
+            AND cp.SemesterID = @SemesterID
+            ORDER BY pco.CourseOfferingID";
 
 		List<int> offeringIds = new List<int>();
 		using (SqlCommand command = new SqlCommand(query, connection, transaction))
 		{
 			command.Parameters.Add("@CoursePlanID", SqlDbType.Int).Value = planId;
+			command.Parameters.Add("@AdviserID", SqlDbType.Int).Value =
+				adviserId;
+			command.Parameters.Add("@SemesterID", SqlDbType.Int).Value =
+				semesterId;
 			using (SqlDataReader reader = command.ExecuteReader())
 			{
 				while (reader.Read())
@@ -460,6 +502,7 @@ public class CoursePlanService : CoursePlanSubject
             WHERE cp.CoursePlanID = @CoursePlanID
             AND cp.AdviserID = @AdviserID
             AND s.AdviserID = @AdviserID
+            AND cp.SemesterID = @SemesterID
             AND cp.Status = 'Submitted'";
 
 		using (SqlCommand command = new SqlCommand(query, connection, transaction))
@@ -468,6 +511,8 @@ public class CoursePlanService : CoursePlanSubject
 				plan.PlanId;
 			command.Parameters.Add("@AdviserID", SqlDbType.Int).Value =
 				currentAdviserId;
+			command.Parameters.Add("@SemesterID", SqlDbType.Int).Value =
+				currentSemesterId;
 			command.Parameters.Add("@AdviserRemarks", SqlDbType.VarChar, 1500).Value =
 				(object)plan.AdviserRemarks ?? DBNull.Value;
 			command.Parameters.Add("@ReviewedDate", SqlDbType.DateTime).Value =

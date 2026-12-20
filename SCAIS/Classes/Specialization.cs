@@ -20,6 +20,12 @@ public class Specialization {
 	private int specializationId;
 	public Course m_Course;
 
+	public string Name
+	{
+		get { return name; }
+		set { name = value; }
+	}
+
 	public Specialization(){
 
 	}

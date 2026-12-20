@@ -1,13 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Data.Sql;
-using System.Data.SqlClient;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace SCAIS
@@ -25,156 +18,145 @@ namespace SCAIS
         private int adviserId = 1;
         private int semesterId = 1;
         private readonly CoursePlanService coursePlanService;
+        private readonly AdvisingService advisingService;
         private readonly AdviserDashboard adviserDashboardObserver;
         private DataTable adviseeData;
 
-        private void LoadAssignedAdviseesCount()
+        private void RefreshDashboard()
         {
-
-            using (SqlConnection connection = new SqlConnection(
-                Properties.Settings.Default.SCAISConnectionString))
-            {
-                connection.Open();
-
-                string sql = @"SELECT COUNT(*)
-                            FROM Student
-                            WHERE AdviserID = @AdviserID";
-
-                SqlCommand cmd = new SqlCommand(sql, connection);
-
-                cmd.Parameters.AddWithValue("@AdviserID", adviserId);
-
-                int count = (int)cmd.ExecuteScalar();
-
-                lblAssignedAdviseesCount.Text = count.ToString();
-            }
+            RefreshDashboard(false);
         }
 
-        private void LoadApprovedPlansCount()
+        private void RefreshDashboardAfterApproval()
         {
-            using (SqlConnection connection = new SqlConnection(
-                Properties.Settings.Default.SCAISConnectionString))
-            {
-                connection.Open();
-
-                string sql = @"SELECT COUNT(DISTINCT StudentID)
-                                FROM CoursePlan
-                                WHERE AdviserID = @AdviserID
-                                AND SemesterID = @SemesterID
-                                AND Status = 'Approved'";
-
-                SqlCommand cmd = new SqlCommand(sql, connection);
-
-                cmd.Parameters.AddWithValue("@AdviserID", adviserId);
-                cmd.Parameters.AddWithValue("@SemesterID", semesterId);
-
-                int count = (int)cmd.ExecuteScalar();
-
-                lblApprovedPlansCount.Text = count.ToString();
-            }
+            RefreshDashboard(true);
         }
 
-        private void LoadNotSubmittedCount()
+        private void RefreshDashboard(bool approvalWasCommitted)
         {
-            using (SqlConnection connection = new SqlConnection(
-                Properties.Settings.Default.SCAISConnectionString))
+            try
             {
-                connection.Open();
+                List<Student> advisees =
+                    advisingService.ViewAssignedAdvisees(
+                        new Adviser { AdviserId = adviserId });
+                DataTable refreshedAdviseeData =
+                    CreateAdviseeDataTable(advisees);
 
-                string sql = @"SELECT COUNT(*)
-                       FROM Student s
-                       WHERE s.AdviserID = @AdviserID
-                       AND NOT EXISTS (
-                           SELECT 1
-                           FROM CoursePlan cp
-                           WHERE cp.StudentID = s.StudentID
-                           AND cp.SemesterID = @SemesterID
-                           AND cp.SubmittedDate IS NOT NULL
-                       )";
+                int approvedCount = 0;
+                int notSubmittedCount = 0;
+                foreach (Student advisee in advisees)
+                {
+                    if (advisee.m_CoursePlan != null &&
+                        advisee.m_CoursePlan.Status == PlanStatus.Approved)
+                    {
+                        approvedCount++;
+                    }
+                    if (AdvisingService.IsNotSubmitted(advisee))
+                    {
+                        notSubmittedCount++;
+                    }
+                }
 
-                SqlCommand cmd = new SqlCommand(sql, connection);
-
-                cmd.Parameters.AddWithValue("@AdviserID", adviserId);
-                cmd.Parameters.AddWithValue("@SemesterID", semesterId);
-
-                int count = (int)cmd.ExecuteScalar();
-
-                lblNotSubmittedCount.Text = count.ToString();
-            }
-        }
-
-
-        private void LoadAdvisees()
-        {
-            using (SqlConnection connection = new SqlConnection(
-                Properties.Settings.Default.SCAISConnectionString))
-            {
-                connection.Open();
-
-                string sql = @"
-                    SELECT
-                        cp.CoursePlanID,
-                        u.FullName AS StudentName,
-                        CONVERT(varchar(50), s.StudentID) AS StudentIDSearch,
-                        CASE
-                            WHEN cp.CoursePlanID IS NULL
-                                OR cp.Status IS NULL
-                                OR cp.Status = 'Draft'
-                                THEN 'Not submitted'
-                            WHEN cp.Status = 'Submitted'
-                                THEN 'Awaiting review'
-                            WHEN cp.Status = 'Approved'
-                                THEN 'Approved'
-                            ELSE cp.Status
-                        END AS PlanStatus,
-                        CASE
-                            WHEN cp.Status = 'Submitted'
-                                THEN 'Review plan'
-                            WHEN cp.Status = 'Approved'
-                                THEN 'View plan'
-                            ELSE '-'
-                        END AS ActionText
-                    FROM Student s
-                    INNER JOIN [User] u
-                        ON s.StudentID = u.UserID
-                    LEFT JOIN CoursePlan cp
-                        ON cp.StudentID = s.StudentID
-                        AND cp.AdviserID = @AdviserID
-                        AND cp.SemesterID = @SemesterID
-                    WHERE s.AdviserID = @AdviserID
-                    ORDER BY u.FullName";
-
-                SqlCommand cmd = new SqlCommand(sql, connection);
-
-                cmd.Parameters.AddWithValue("@AdviserID", adviserId);
-                cmd.Parameters.AddWithValue("@SemesterID", semesterId);
-
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                adviseeData = new DataTable();
-                adviseeData.Load(reader);
-                reader.Close();
-
-                dgvPendingPlans.AutoGenerateColumns = false;
-
-                colStudent.DataPropertyName = "StudentName";
-                colStatus.DataPropertyName = "PlanStatus";
-                colAction.DataPropertyName = "ActionText";
-                colCoursePlanID.DataPropertyName = "CoursePlanID";
-
+                lblAssignedAdviseesCount.Text = advisees.Count.ToString();
+                lblApprovedPlansCount.Text = approvedCount.ToString();
+                lblNotSubmittedCount.Text = notSubmittedCount.ToString();
+                adviseeData = refreshedAdviseeData;
                 ApplyAdviseeFilters();
             }
+            catch (Exception ex)
+            {
+                string message = approvalWasCommitted
+                    ? "The approval was committed successfully, but the " +
+                      "dashboard could not be refreshed. The displayed " +
+                      "data may be stale. Details: " + ex.Message
+                    : "Unable to refresh the adviser dashboard. Details: " +
+                      ex.Message;
+
+                MessageBox.Show(
+                    message,
+                    "Dashboard refresh",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
+        }
+
+        private static DataTable CreateAdviseeDataTable(
+            IList<Student> advisees)
+        {
+            DataTable table = new DataTable();
+            table.Columns.Add("CoursePlanID", typeof(int));
+            table.Columns.Add("StudentName", typeof(string));
+            table.Columns.Add("StudentIDSearch", typeof(string));
+            table.Columns.Add("PlanStatus", typeof(string));
+            table.Columns.Add("ActionText", typeof(string));
+
+            foreach (Student advisee in advisees)
+            {
+                DataRow row = table.NewRow();
+                row["CoursePlanID"] = advisee.m_CoursePlan == null
+                    ? (object)DBNull.Value
+                    : advisee.m_CoursePlan.PlanId;
+                row["StudentName"] = advisee.FullName;
+                row["StudentIDSearch"] = advisee.StudentId.ToString();
+                row["PlanStatus"] = GetPlanStatusLabel(advisee);
+                row["ActionText"] = GetActionLabel(advisee);
+                table.Rows.Add(row);
+            }
+
+            return table;
+        }
+
+        private static string GetPlanStatusLabel(Student advisee)
+        {
+            if (AdvisingService.IsNotSubmitted(advisee))
+            {
+                return "Not submitted";
+            }
+            if (advisee.m_CoursePlan.Status == PlanStatus.Submitted)
+            {
+                return "Awaiting review";
+            }
+            if (advisee.m_CoursePlan.Status == PlanStatus.Approved)
+            {
+                return "Approved";
+            }
+
+            return advisee.m_CoursePlan.Status.ToString();
+        }
+
+        private static string GetActionLabel(Student advisee)
+        {
+            if (advisee.m_CoursePlan == null)
+            {
+                return "-";
+            }
+            if (advisee.m_CoursePlan.Status == PlanStatus.Submitted)
+            {
+                return "Review plan";
+            }
+            if (advisee.m_CoursePlan.Status == PlanStatus.Approved)
+            {
+                return "View plan";
+            }
+
+            return "-";
         }
 
         public AdviserDashboardForm()
         {
             InitializeComponent();
-            coursePlanService = new CoursePlanService(adviserId);
+            coursePlanService = new CoursePlanService(adviserId, semesterId);
+            advisingService = new AdvisingService(semesterId);
+            dgvPendingPlans.AutoGenerateColumns = false;
+            colStudent.DataPropertyName = "StudentName";
+            colStatus.DataPropertyName = "PlanStatus";
+            colAction.DataPropertyName = "ActionText";
+            colCoursePlanID.DataPropertyName = "CoursePlanID";
             adviserDashboardObserver = new AdviserDashboard();
             adviserDashboardObserver.m_CoursePlanService =
                 coursePlanService;
             adviserDashboardObserver.RefreshDashboardAction =
-                RefreshDashboard;
+                RefreshDashboardAfterApproval;
             coursePlanService.Attach(adviserDashboardObserver);
             Disposed += AdviserDashboardForm_Disposed;
             txtSearchAdvisees.TextChanged +=
@@ -203,14 +185,6 @@ namespace SCAIS
         private void AdviserDashboardForm_Load(object sender, EventArgs e)
         {
             RefreshDashboard();
-        }
-
-        private void RefreshDashboard()
-        {
-            LoadAssignedAdviseesCount();
-            LoadApprovedPlansCount();
-            LoadNotSubmittedCount();
-            LoadAdvisees();
         }
 
         private void lblAssignedAdviseesCount_Click(object sender, EventArgs e)
@@ -354,7 +328,9 @@ namespace SCAIS
         private void OpenAssignedAdvisees()
         {
             AssignedAdviseesForm form =
-                new AssignedAdviseesForm(coursePlanService);
+                new AssignedAdviseesForm(
+                    coursePlanService,
+                    advisingService);
             this.Hide();
             form.ShowDialog(this);
             this.Show();

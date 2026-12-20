@@ -305,3 +305,5 @@ WHERE EXISTS (
     WHERE e.StudentID = 24017 AND co.CourseID = c.CourseID
       AND e.Status = 'Completed' AND e.FinalMark >= 60
 );
+
+

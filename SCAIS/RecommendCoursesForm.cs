@@ -1,13 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace SCAIS
 {
     public partial class RecommendCoursesForm : Form
     {
+        private const string DefaultRecommendationDescription =
+            "Validate recommended courses against completed courses and the current plan.";
         private int coursePlanId;
+        private int adviserId;
+        private int semesterId;
         private DataTable submittedCourses;
         private CoursePlanService coursePlanService;
         private string adviserRemarks = string.Empty;
@@ -16,6 +21,9 @@ namespace SCAIS
         private readonly Dictionary<int, decimal> selectedRecommendationCredits =
             new Dictionary<int, decimal>();
         private bool canModifyPlan;
+        private bool selectedPlanCanBeConfirmed;
+        private readonly HashSet<int> missingCorequisiteCourseIds =
+            new HashSet<int>();
         private bool approvalCompleted;
         private bool closeCancelled;
 
@@ -24,6 +32,9 @@ namespace SCAIS
         public RecommendCoursesForm()
         {
             InitializeComponent();
+            lblInfoDescription.MaximumSize = new Size(
+                pnlRecommendationInfo.ClientSize.Width - 28,
+                0);
             dgvRecommendedCourses.CellContentClick +=
                 dgvRecommendedCourses_CellContentClick;
             btnNavDashboard.Click += btnNavDashboard_Click;
@@ -67,6 +78,8 @@ namespace SCAIS
                 adviserRemarks,
                 (CoursePlanService)null)
         {
+            this.adviserId = adviserId;
+            semesterId = 1;
         }
 
         public RecommendCoursesForm(
@@ -78,6 +91,11 @@ namespace SCAIS
             : this(coursePlanId, studentDetails)
         {
             this.coursePlanService = coursePlanService;
+            if (coursePlanService != null)
+            {
+                adviserId = coursePlanService.CurrentAdviserId;
+                semesterId = coursePlanService.CurrentSemesterId;
+            }
             this.submittedCourses = submittedCourses == null
                 ? null
                 : submittedCourses.Copy();
@@ -89,6 +107,12 @@ namespace SCAIS
         {
             try
             {
+                if (adviserId <= 0 || semesterId <= 0)
+                {
+                    throw new InvalidOperationException(
+                        "The adviser and semester context is unavailable.");
+                }
+
                 canModifyPlan = coursePlanService != null &&
                     coursePlanService.CanModifyPlan(coursePlanId);
                 EligibilityService eligibilityService =
@@ -96,7 +120,9 @@ namespace SCAIS
                 var results =
                     eligibilityService.GetRecommendationResults(
                         coursePlanId,
-                        selectedRecommendationIds);
+                        selectedRecommendationIds,
+                        adviserId,
+                        semesterId);
 
                 if (!canModifyPlan)
                 {
@@ -119,17 +145,83 @@ namespace SCAIS
                     "CourseOfferingID";
 
                 dgvRecommendedCourses.DataSource = results;
+                ReadSelectionState(results);
                 UpdateSelectionSummary();
             }
             catch (Exception ex)
             {
                 canModifyPlan = false;
+                selectedPlanCanBeConfirmed = false;
+                missingCorequisiteCourseIds.Clear();
+                lblInfoDescription.Text =
+                    "Unable to validate the current recommendations: " +
+                    ex.Message;
+                HighlightRequiredCorequisites();
                 UpdateSelectionSummary();
                 MessageBox.Show(
                     "Unable to load course recommendations: " + ex.Message,
                     "Course recommendations",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
+            }
+        }
+
+        private void ReadSelectionState(DataTable results)
+        {
+            selectedPlanCanBeConfirmed = false;
+            missingCorequisiteCourseIds.Clear();
+            string guidance = string.Empty;
+
+            if (results.Rows.Count > 0)
+            {
+                DataRow summary = results.Rows[0];
+                selectedPlanCanBeConfirmed =
+                    Convert.ToBoolean(summary["PlanCanBeConfirmed"]);
+                guidance =
+                    Convert.ToString(summary["CorequisiteGuidance"]);
+
+                string courseIds =
+                    Convert.ToString(
+                        summary["MissingCorequisiteCourseIDs"]);
+                foreach (string value in courseIds.Split(','))
+                {
+                    int courseId;
+                    if (int.TryParse(value, out courseId))
+                    {
+                        missingCorequisiteCourseIds.Add(courseId);
+                    }
+                }
+            }
+
+            lblInfoDescription.Text = string.IsNullOrEmpty(guidance)
+                ? DefaultRecommendationDescription
+                : guidance;
+            HighlightRequiredCorequisites();
+        }
+
+        private void HighlightRequiredCorequisites()
+        {
+            foreach (DataGridViewRow row in dgvRecommendedCourses.Rows)
+            {
+                DataRowView course =
+                    row.DataBoundItem as DataRowView;
+                if (course == null ||
+                    course["CourseID"] == DBNull.Value)
+                {
+                    row.DefaultCellStyle.BackColor = Color.Empty;
+                    row.DefaultCellStyle.SelectionBackColor =
+                        Color.Empty;
+                    continue;
+                }
+
+                int courseId = Convert.ToInt32(course["CourseID"]);
+                bool isRequiredCorequisite =
+                    missingCorequisiteCourseIds.Contains(courseId);
+                Color background = isRequiredCorequisite
+                    ? Color.FromArgb(255, 242, 204)
+                    : Color.Empty;
+                row.DefaultCellStyle.BackColor = background;
+                row.DefaultCellStyle.SelectionBackColor = background;
             }
         }
 
@@ -211,14 +303,17 @@ namespace SCAIS
                 DataTable currentResults =
                     eligibilityService.GetRecommendationResults(
                         coursePlanId,
-                        proposedRecommendationIds);
+                        proposedRecommendationIds,
+                        adviserId,
+                        semesterId);
                 DataRow currentCandidate = FindCandidate(
                     currentResults,
                     offeringId);
 
                 if (currentCandidate == null ||
-                    Convert.ToString(currentCandidate["Validation"]) != "Passed" ||
-                    Convert.ToString(currentCandidate["ActionText"]) != "Remove")
+                    Convert.ToString(currentCandidate["ActionText"]) != "Remove" ||
+                    !Convert.ToBoolean(
+                        currentCandidate["PlanCanBeSelected"]))
                 {
                     MessageBox.Show(
                         currentCandidate == null
@@ -278,7 +373,9 @@ namespace SCAIS
                 "Recommended credits: {0:0.##}",
                 totalCredits);
             btnReviewRevisedPlan.Enabled =
-                canModifyPlan && selectedRecommendationIds.Count > 0;
+                canModifyPlan &&
+                selectedRecommendationIds.Count > 0 &&
+                selectedPlanCanBeConfirmed;
         }
 
         private void btnReviewRevisedPlan_Click(
@@ -321,7 +418,21 @@ namespace SCAIS
                 DataTable currentResults =
                     eligibilityService.GetRecommendationResults(
                         coursePlanId,
-                        selectedRecommendationIds);
+                        selectedRecommendationIds,
+                        adviserId,
+                        semesterId);
+
+                if (!CanConfirmPlan(currentResults))
+                {
+                    string message = GetPlanGuidance(currentResults);
+                    LoadAvailableCourses();
+                    MessageBox.Show(
+                        message,
+                        "Revised plan is not eligible",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
 
                 foreach (int offeringId in selectedRecommendationIds)
                 {
@@ -427,6 +538,35 @@ namespace SCAIS
             }
 
             return null;
+        }
+
+        private static bool CanConfirmPlan(DataTable candidates)
+        {
+            return candidates.Rows.Count > 0 &&
+                Convert.ToBoolean(
+                    candidates.Rows[0]["PlanCanBeConfirmed"]);
+        }
+
+        private static string GetPlanGuidance(DataTable candidates)
+        {
+            if (candidates.Rows.Count == 0)
+            {
+                return "The selected course offerings could not be validated.";
+            }
+
+            string guidance =
+                Convert.ToString(
+                    candidates.Rows[0]["CorequisiteGuidance"]);
+            if (!string.IsNullOrEmpty(guidance))
+            {
+                return guidance;
+            }
+
+            string validation =
+                Convert.ToString(candidates.Rows[0]["PlanValidation"]);
+            return string.IsNullOrEmpty(validation)
+                ? "The proposed plan is not eligible."
+                : validation;
         }
 
         private static void EnsureModificationColumns(DataTable courses)
