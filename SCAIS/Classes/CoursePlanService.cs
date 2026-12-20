@@ -8,61 +8,504 @@
 
 using System;
 using System.Collections.Generic;
-using System.Text;
-using System.IO;
+using System.Data;
+using System.Data.SqlClient;
 
-
-
-public class CoursePlanService : CoursePlanSubject {
-
+public class CoursePlanService : CoursePlanSubject
+{
 	private CoursePlan currentPlan;
+	private readonly int currentAdviserId;
 
-	public CoursePlanService(){
-
+	public CoursePlanService()
+	{
+		currentAdviserId = 0;
 	}
 
-	~CoursePlanService(){
-
+	public CoursePlanService(int adviserId)
+	{
+		currentAdviserId = adviserId;
 	}
 
-	/// 
+	~CoursePlanService()
+	{
+	}
+
+	public bool CanModifyPlan(int planId)
+	{
+		if (planId <= 0 || currentAdviserId <= 0)
+		{
+			return false;
+		}
+
+		const string query = @"
+            SELECT COUNT(1)
+            FROM CoursePlan cp
+            INNER JOIN Student s
+                ON s.StudentID = cp.StudentID
+            WHERE cp.CoursePlanID = @CoursePlanID
+            AND cp.AdviserID = @AdviserID
+            AND s.AdviserID = @AdviserID
+            AND cp.Status = 'Submitted'";
+
+		using (SqlConnection connection = new SqlConnection(
+			SCAIS.Properties.Settings.Default.SCAISConnectionString))
+		using (SqlCommand command = new SqlCommand(query, connection))
+		{
+			command.Parameters.Add("@CoursePlanID", SqlDbType.Int).Value = planId;
+			command.Parameters.Add("@AdviserID", SqlDbType.Int).Value =
+				currentAdviserId;
+			connection.Open();
+			return Convert.ToInt32(command.ExecuteScalar()) == 1;
+		}
+	}
+
+	///
 	/// <param name="plan"></param>
-	public bool ApprovePlan(CoursePlan plan){
+	public bool ApprovePlan(CoursePlan plan)
+	{
+		string error;
+		return ApprovePlan(plan, out error);
+	}
 
+	public bool ApprovePlan(CoursePlan plan, out string error)
+	{
+		return ApprovePlanCore(plan, null, false, out error);
+	}
+
+	public bool ApproveRevisedPlan(
+		CoursePlan plan,
+		IList<KeyValuePair<int, string>> courseDecisions,
+		out string error)
+	{
+		return ApprovePlanCore(plan, courseDecisions, true, out error);
+	}
+
+	private bool ApprovePlanCore(
+		CoursePlan plan,
+		IList<KeyValuePair<int, string>> courseDecisions,
+		bool isRevised,
+		out string error)
+	{
+		error = string.Empty;
+		if (plan == null || plan.PlanId <= 0)
+		{
+			error = "A valid course plan is required.";
+			return false;
+		}
+		if (currentAdviserId <= 0)
+		{
+			error = "The current adviser context is unavailable.";
+			return false;
+		}
+		if (isRevised && courseDecisions == null)
+		{
+			error = "Revised course decisions are required.";
+			return false;
+		}
+
+		List<int> approvedOfferingIds = null;
+		DateTime reviewedDate = DateTime.Now;
+		using (SqlConnection connection = new SqlConnection(
+			SCAIS.Properties.Settings.Default.SCAISConnectionString))
+		{
+			connection.Open();
+			using (SqlTransaction transaction =
+				connection.BeginTransaction(IsolationLevel.Serializable))
+			{
+				try
+				{
+					string status = GetPendingPlanStatus(
+						plan.PlanId,
+						connection,
+						transaction);
+					if (status == null)
+					{
+						return RejectApproval(
+							transaction,
+							"Only the assigned adviser can approve this plan.",
+							out error);
+					}
+					if (status != "Submitted")
+					{
+						return RejectApproval(
+							transaction,
+							"Only a submitted plan can be approved.",
+							out error);
+					}
+
+					List<int> existingOfferingIds = GetPlanOfferingIds(
+						plan.PlanId,
+						connection,
+						transaction);
+
+					if (isRevised)
+					{
+						if (!TryBuildRevisedOfferingIds(
+							existingOfferingIds,
+							courseDecisions,
+							out approvedOfferingIds,
+							out error))
+						{
+							transaction.Rollback();
+							return false;
+						}
+					}
+					else
+					{
+						approvedOfferingIds = existingOfferingIds;
+					}
+
+					if (approvedOfferingIds.Count == 0)
+					{
+						return RejectApproval(
+							transaction,
+							"An empty course plan cannot be approved.",
+							out error);
+					}
+
+					HashSet<int> uniqueOfferingIds = new HashSet<int>();
+					foreach (int offeringId in approvedOfferingIds)
+					{
+						if (offeringId <= 0 || !uniqueOfferingIds.Add(offeringId))
+						{
+							return RejectApproval(
+								transaction,
+								"The proposed plan contains an invalid or duplicate offering.",
+								out error);
+						}
+					}
+
+					EligibilityService eligibilityService =
+						new EligibilityService();
+					DataTable validations =
+						eligibilityService.GetPlanValidationResults(
+							plan.PlanId,
+							approvedOfferingIds,
+							connection,
+							transaction);
+
+					if (validations.Rows.Count != approvedOfferingIds.Count)
+					{
+						return RejectApproval(
+							transaction,
+							"The proposed plan contains an offering that does not exist.",
+							out error);
+					}
+
+					HashSet<int> uniqueCourseIds = new HashSet<int>();
+					foreach (DataRow row in validations.Rows)
+					{
+						int courseId = Convert.ToInt32(row["CourseID"]);
+						if (!uniqueCourseIds.Add(courseId))
+						{
+							return RejectApproval(
+								transaction,
+								"The proposed plan contains the same course more than once.",
+								out error);
+						}
+
+						string validation = Convert.ToString(row["Validation"]);
+						if (validation != "Passed")
+						{
+							return RejectApproval(
+								transaction,
+								"Course offering " +
+									Convert.ToString(row["CourseOfferingID"]) +
+									" cannot be approved: " + validation + ".",
+								out error);
+						}
+					}
+
+					SaveOfferingChanges(
+						plan.PlanId,
+						existingOfferingIds,
+						approvedOfferingIds,
+						connection,
+						transaction);
+
+					if (!UpdateApprovedPlan(
+						plan,
+						reviewedDate,
+						connection,
+						transaction))
+					{
+						return RejectApproval(
+							transaction,
+							"The plan changed before approval could be completed.",
+							out error);
+					}
+
+					transaction.Commit();
+				}
+				catch
+				{
+					if (transaction.Connection != null)
+					{
+						transaction.Rollback();
+					}
+					throw;
+				}
+			}
+		}
+
+		List<CourseOffering> approvedOfferings =
+			new List<CourseOffering>();
+		foreach (int offeringId in approvedOfferingIds)
+		{
+			approvedOfferings.Add(new CourseOffering
+			{
+				OfferingId = offeringId
+			});
+		}
+		plan.Modify(approvedOfferings);
+		plan.Status = PlanStatus.Approved;
+		plan.ReviewedDate = reviewedDate;
+		currentPlan = plan;
+
+		Notify(plan.PlanId, PlanStatus.Approved);
+		return true;
+	}
+
+	private string GetPendingPlanStatus(
+		int planId,
+		SqlConnection connection,
+		SqlTransaction transaction)
+	{
+		const string query = @"
+            SELECT cp.Status
+            FROM CoursePlan cp WITH (UPDLOCK, HOLDLOCK)
+            INNER JOIN Student s WITH (UPDLOCK, HOLDLOCK)
+                ON s.StudentID = cp.StudentID
+            WHERE cp.CoursePlanID = @CoursePlanID
+            AND cp.AdviserID = @AdviserID
+            AND s.AdviserID = @AdviserID";
+
+		using (SqlCommand command = new SqlCommand(query, connection, transaction))
+		{
+			command.Parameters.Add("@CoursePlanID", SqlDbType.Int).Value = planId;
+			command.Parameters.Add("@AdviserID", SqlDbType.Int).Value =
+				currentAdviserId;
+			object result = command.ExecuteScalar();
+			return result == null || result == DBNull.Value
+				? null
+				: Convert.ToString(result);
+		}
+	}
+
+	private static List<int> GetPlanOfferingIds(
+		int planId,
+		SqlConnection connection,
+		SqlTransaction transaction)
+	{
+		const string query = @"
+            SELECT CourseOfferingID
+            FROM CoursePlanCourseOffering WITH (UPDLOCK, HOLDLOCK)
+            WHERE CoursePlanID = @CoursePlanID
+            ORDER BY CourseOfferingID";
+
+		List<int> offeringIds = new List<int>();
+		using (SqlCommand command = new SqlCommand(query, connection, transaction))
+		{
+			command.Parameters.Add("@CoursePlanID", SqlDbType.Int).Value = planId;
+			using (SqlDataReader reader = command.ExecuteReader())
+			{
+				while (reader.Read())
+				{
+					offeringIds.Add(Convert.ToInt32(reader["CourseOfferingID"]));
+				}
+			}
+		}
+
+		return offeringIds;
+	}
+
+	private static bool TryBuildRevisedOfferingIds(
+		IList<int> existingOfferingIds,
+		IList<KeyValuePair<int, string>> courseDecisions,
+		out List<int> proposedOfferingIds,
+		out string error)
+	{
+		proposedOfferingIds = new List<int>();
+		error = string.Empty;
+		Dictionary<int, string> decisions =
+			new Dictionary<int, string>();
+
+		foreach (KeyValuePair<int, string> decision in courseDecisions)
+		{
+			if (decision.Key <= 0 ||
+				(decision.Value != "Keep in plan" &&
+				 decision.Value != "Remove from plan" &&
+				 decision.Value != "Add recommendation") ||
+				decisions.ContainsKey(decision.Key))
+			{
+				error = "The revised plan contains an invalid or duplicate decision.";
+				return false;
+			}
+
+			decisions.Add(decision.Key, decision.Value);
+		}
+
+		HashSet<int> existing = new HashSet<int>(existingOfferingIds);
+		foreach (int existingOfferingId in existingOfferingIds)
+		{
+			string decision;
+			if (!decisions.TryGetValue(existingOfferingId, out decision))
+			{
+				error = "Every submitted course must have a decision.";
+				return false;
+			}
+			if (decision == "Keep in plan")
+			{
+				proposedOfferingIds.Add(existingOfferingId);
+			}
+			else if (decision != "Remove from plan")
+			{
+				error = "An existing course cannot be marked as a recommendation.";
+				return false;
+			}
+		}
+
+		foreach (KeyValuePair<int, string> decision in courseDecisions)
+		{
+			if (existing.Contains(decision.Key))
+			{
+				continue;
+			}
+			if (decision.Value != "Add recommendation")
+			{
+				error = "Only new recommendations can be added to the plan.";
+				return false;
+			}
+			proposedOfferingIds.Add(decision.Key);
+		}
+
+		return true;
+	}
+
+	private static bool RejectApproval(
+		SqlTransaction transaction,
+		string reason,
+		out string error)
+	{
+		transaction.Rollback();
+		error = reason;
 		return false;
 	}
 
-	public PlanStatus GetState(){
-		PlanStatus status = currentPlan.Status;
-        return status;
+	private static void SaveOfferingChanges(
+		int planId,
+		IList<int> existingOfferingIds,
+		IList<int> approvedOfferingIds,
+		SqlConnection connection,
+		SqlTransaction transaction)
+	{
+		HashSet<int> existing = new HashSet<int>(existingOfferingIds);
+		HashSet<int> approved = new HashSet<int>(approvedOfferingIds);
+
+		const string deleteQuery = @"
+            DELETE FROM CoursePlanCourseOffering
+            WHERE CoursePlanID = @CoursePlanID
+            AND CourseOfferingID = @CourseOfferingID";
+		foreach (int offeringId in existingOfferingIds)
+		{
+			if (!approved.Contains(offeringId))
+			{
+				using (SqlCommand command =
+					new SqlCommand(deleteQuery, connection, transaction))
+				{
+					command.Parameters.Add("@CoursePlanID", SqlDbType.Int).Value =
+						planId;
+					command.Parameters.Add("@CourseOfferingID", SqlDbType.Int).Value =
+						offeringId;
+					command.ExecuteNonQuery();
+				}
+			}
+		}
+
+		const string insertQuery = @"
+            INSERT INTO CoursePlanCourseOffering
+                (CoursePlanID, CourseOfferingID)
+            VALUES (@CoursePlanID, @CourseOfferingID)";
+		foreach (int offeringId in approvedOfferingIds)
+		{
+			if (!existing.Contains(offeringId))
+			{
+				using (SqlCommand command =
+					new SqlCommand(insertQuery, connection, transaction))
+				{
+					command.Parameters.Add("@CoursePlanID", SqlDbType.Int).Value =
+						planId;
+					command.Parameters.Add("@CourseOfferingID", SqlDbType.Int).Value =
+						offeringId;
+					command.ExecuteNonQuery();
+				}
+			}
+		}
 	}
 
-	/// 
-	/// <param name="plan"></param>
-	public bool ModifyPlan(CoursePlan plan){
+	private bool UpdateApprovedPlan(
+		CoursePlan plan,
+		DateTime reviewedDate,
+		SqlConnection connection,
+		SqlTransaction transaction)
+	{
+		const string query = @"
+            UPDATE cp
+            SET cp.AdviserRemarks = @AdviserRemarks,
+                cp.Status = 'Approved',
+                cp.ReviewedDate = @ReviewedDate
+            FROM CoursePlan cp
+            INNER JOIN Student s
+                ON s.StudentID = cp.StudentID
+            WHERE cp.CoursePlanID = @CoursePlanID
+            AND cp.AdviserID = @AdviserID
+            AND s.AdviserID = @AdviserID
+            AND cp.Status = 'Submitted'";
 
+		using (SqlCommand command = new SqlCommand(query, connection, transaction))
+		{
+			command.Parameters.Add("@CoursePlanID", SqlDbType.Int).Value =
+				plan.PlanId;
+			command.Parameters.Add("@AdviserID", SqlDbType.Int).Value =
+				currentAdviserId;
+			command.Parameters.Add("@AdviserRemarks", SqlDbType.VarChar, 1500).Value =
+				(object)plan.AdviserRemarks ?? DBNull.Value;
+			command.Parameters.Add("@ReviewedDate", SqlDbType.DateTime).Value =
+				reviewedDate;
+			return command.ExecuteNonQuery() == 1;
+		}
+	}
+
+	public PlanStatus GetState()
+	{
+		return currentPlan.Status;
+	}
+
+	///
+	/// <param name="plan"></param>
+	public bool ModifyPlan(CoursePlan plan)
+	{
+		return plan != null && plan.ProposedOfferings != null;
+	}
+
+	///
+	/// <param name="plan"></param>
+	public void ReturnForRevision(CoursePlan plan)
+	{
+	}
+
+	///
+	/// <param name="plan"></param>
+	public bool SubmitPlan(CoursePlan plan)
+	{
 		return false;
 	}
 
-	/// 
-	/// <param name="plan"></param>
-	public void ReturnForRevision(CoursePlan plan){
-
-	}
-
-	/// 
-	/// <param name="plan"></param>
-	public bool SubmitPlan(CoursePlan plan){
-
-		return false;
-	}
-
-	/// 
+	///
 	/// <param name="studentId"></param>
 	/// <param name="semesterId"></param>
-	public List<CoursePlan> ViewPlans(int studentId, int semesterId){
-
+	public List<CoursePlan> ViewPlans(int studentId, int semesterId)
+	{
 		return null;
 	}
-
-}//end CoursePlanService
+}

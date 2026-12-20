@@ -16,10 +16,20 @@ namespace SCAIS
         // Temporary until login is integrated
         private int adviserId = 1;
         private int semesterId = 1;
-        public AssignedAdviseesForm()
-        {
+        private readonly CoursePlanService coursePlanService;
 
+        public AdviserNavigationTarget NavigationTarget { get; private set; }
+
+        public AssignedAdviseesForm()
+            : this(null)
+        {
+        }
+
+        public AssignedAdviseesForm(CoursePlanService coursePlanService)
+        {
             InitializeComponent();
+            this.coursePlanService = coursePlanService;
+            btnAdviseeReview.Click += btnAdviseeReview_Click;
         }
 
         private void LoadAdvisees()
@@ -47,7 +57,7 @@ namespace SCAIS
                 END AS PlanStatus,
 
                 CASE
-                    WHEN cp.Status IN ('Submitted', 'Awaiting review')
+                    WHEN cp.Status = 'Submitted'
                         THEN 'Review plan'
                     WHEN cp.Status = 'Approved'
                         THEN 'View plan'
@@ -118,12 +128,23 @@ namespace SCAIS
                         row.Cells["colCoursePlanID"].Value);
 
                     ReviewCoursePlanForm form =
-                        new ReviewCoursePlanForm(planId);
+                        new ReviewCoursePlanForm(
+                            planId,
+                            coursePlanService);
 
                     this.Hide();
-                    form.ShowDialog();
-                    this.Show();
+                    form.ShowDialog(this);
 
+                    if (form.NavigationTarget ==
+                        AdviserNavigationTarget.Dashboard)
+                    {
+                        NavigationTarget =
+                            AdviserNavigationTarget.Dashboard;
+                        this.Close();
+                        return;
+                    }
+
+                    this.Show();
                     LoadAdvisees();
                 }
             }
@@ -131,7 +152,14 @@ namespace SCAIS
 
         private void btnNavDashboard_Click(object sender, EventArgs e)
         {
+            NavigationTarget = AdviserNavigationTarget.Dashboard;
             this.Close();
+        }
+
+        private void btnAdviseeReview_Click(object sender, EventArgs e)
+        {
+            LoadAdvisees();
+            this.Activate();
         }
 
         private void AssignedAdviseesForm_Load_1(object sender, EventArgs e)

@@ -48,12 +48,15 @@
             this.panel1 = new System.Windows.Forms.Panel();
             this.pnlPanelsToReview = new System.Windows.Forms.Panel();
             this.btnViewAdvisees = new System.Windows.Forms.Button();
+            this.lblSearchAdvisees = new System.Windows.Forms.Label();
+            this.lblPlanStatusFilter = new System.Windows.Forms.Label();
+            this.txtSearchAdvisees = new System.Windows.Forms.TextBox();
+            this.cmbPlanStatusFilter = new System.Windows.Forms.ComboBox();
             this.dgvPendingPlans = new System.Windows.Forms.DataGridView();
             this.colStudent = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colAction = new System.Windows.Forms.DataGridViewButtonColumn();
             this.colCoursePlanID = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.lblReviewDescription = new System.Windows.Forms.Label();
             this.lblReviewTitle = new System.Windows.Forms.Label();
             this.lblTitle = new System.Windows.Forms.Label();
             this.lblSubtitle = new System.Windows.Forms.Label();
@@ -331,17 +334,20 @@
             this.pnlPanelsToReview.BackColor = System.Drawing.Color.White;
             this.pnlPanelsToReview.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlPanelsToReview.Controls.Add(this.btnViewAdvisees);
+            this.pnlPanelsToReview.Controls.Add(this.lblSearchAdvisees);
+            this.pnlPanelsToReview.Controls.Add(this.lblPlanStatusFilter);
+            this.pnlPanelsToReview.Controls.Add(this.txtSearchAdvisees);
+            this.pnlPanelsToReview.Controls.Add(this.cmbPlanStatusFilter);
             this.pnlPanelsToReview.Controls.Add(this.dgvPendingPlans);
-            this.pnlPanelsToReview.Controls.Add(this.lblReviewDescription);
             this.pnlPanelsToReview.Controls.Add(this.lblReviewTitle);
             this.pnlPanelsToReview.Location = new System.Drawing.Point(30, 210);
             this.pnlPanelsToReview.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.pnlPanelsToReview.Name = "pnlPanelsToReview";
             this.pnlPanelsToReview.Size = new System.Drawing.Size(463, 312);
             this.pnlPanelsToReview.TabIndex = 5;
-            // 
+            //
             // btnViewAdvisees
-            // 
+            //
             this.btnViewAdvisees.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnViewAdvisees.Location = new System.Drawing.Point(19, 246);
             this.btnViewAdvisees.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
@@ -351,9 +357,59 @@
             this.btnViewAdvisees.Text = "View All Advisees";
             this.btnViewAdvisees.UseVisualStyleBackColor = true;
             this.btnViewAdvisees.Click += new System.EventHandler(this.btnViewAdvisees_Click);
-            // 
+            //
+            // lblSearchAdvisees
+            //
+            this.lblSearchAdvisees.AutoSize = true;
+            this.lblSearchAdvisees.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblSearchAdvisees.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
+            this.lblSearchAdvisees.Location = new System.Drawing.Point(19, 47);
+            this.lblSearchAdvisees.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblSearchAdvisees.Name = "lblSearchAdvisees";
+            this.lblSearchAdvisees.Size = new System.Drawing.Size(104, 13);
+            this.lblSearchAdvisees.TabIndex = 9;
+            this.lblSearchAdvisees.Text = "Search name or ID";
+            //
+            // lblPlanStatusFilter
+            //
+            this.lblPlanStatusFilter.AutoSize = true;
+            this.lblPlanStatusFilter.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblPlanStatusFilter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
+            this.lblPlanStatusFilter.Location = new System.Drawing.Point(248, 47);
+            this.lblPlanStatusFilter.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblPlanStatusFilter.Name = "lblPlanStatusFilter";
+            this.lblPlanStatusFilter.Size = new System.Drawing.Size(32, 13);
+            this.lblPlanStatusFilter.TabIndex = 10;
+            this.lblPlanStatusFilter.Text = "Status";
+            //
+            // txtSearchAdvisees
+            //
+            this.txtSearchAdvisees.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtSearchAdvisees.Location = new System.Drawing.Point(19, 64);
+            this.txtSearchAdvisees.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtSearchAdvisees.Name = "txtSearchAdvisees";
+            this.txtSearchAdvisees.Size = new System.Drawing.Size(216, 23);
+            this.txtSearchAdvisees.TabIndex = 11;
+            //
+            // cmbPlanStatusFilter
+            //
+            this.cmbPlanStatusFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPlanStatusFilter.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbPlanStatusFilter.FormattingEnabled = true;
+            this.cmbPlanStatusFilter.Items.AddRange(new object[] {
+            "Pending review",
+            "All advisees",
+            "Approved",
+            "Not submitted"});
+            this.cmbPlanStatusFilter.Location = new System.Drawing.Point(248, 64);
+            this.cmbPlanStatusFilter.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cmbPlanStatusFilter.Name = "cmbPlanStatusFilter";
+            this.cmbPlanStatusFilter.Size = new System.Drawing.Size(185, 23);
+            this.cmbPlanStatusFilter.TabIndex = 12;
+            this.cmbPlanStatusFilter.SelectedIndex = 0;
+            //
             // dgvPendingPlans
-            // 
+            //
             this.dgvPendingPlans.AllowUserToAddRows = false;
             this.dgvPendingPlans.AllowUserToDeleteRows = false;
             this.dgvPendingPlans.AllowUserToResizeRows = false;
@@ -365,7 +421,7 @@
             this.colStatus,
             this.colAction,
             this.colCoursePlanID});
-            this.dgvPendingPlans.Location = new System.Drawing.Point(19, 81);
+            this.dgvPendingPlans.Location = new System.Drawing.Point(19, 98);
             this.dgvPendingPlans.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.dgvPendingPlans.MultiSelect = false;
             this.dgvPendingPlans.Name = "dgvPendingPlans";
@@ -374,7 +430,7 @@
             this.dgvPendingPlans.RowHeadersWidth = 51;
             this.dgvPendingPlans.RowTemplate.Height = 24;
             this.dgvPendingPlans.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvPendingPlans.Size = new System.Drawing.Size(414, 147);
+            this.dgvPendingPlans.Size = new System.Drawing.Size(414, 132);
             this.dgvPendingPlans.TabIndex = 7;
             this.dgvPendingPlans.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvPendingPlans_CellContentClick);
             // 
@@ -398,8 +454,7 @@
             this.colAction.MinimumWidth = 6;
             this.colAction.Name = "colAction";
             this.colAction.ReadOnly = true;
-            this.colAction.Text = "Review Plan";
-            this.colAction.UseColumnTextForButtonValue = true;
+            this.colAction.UseColumnTextForButtonValue = false;
             // 
             // colCoursePlanID
             // 
@@ -409,19 +464,6 @@
             this.colCoursePlanID.ReadOnly = true;
             this.colCoursePlanID.Visible = false;
             // 
-            // lblReviewDescription
-            // 
-            this.lblReviewDescription.AutoSize = true;
-            this.lblReviewDescription.BackColor = System.Drawing.Color.Transparent;
-            this.lblReviewDescription.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblReviewDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
-            this.lblReviewDescription.Location = new System.Drawing.Point(18, 44);
-            this.lblReviewDescription.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.lblReviewDescription.Name = "lblReviewDescription";
-            this.lblReviewDescription.Size = new System.Drawing.Size(346, 15);
-            this.lblReviewDescription.TabIndex = 6;
-            this.lblReviewDescription.Text = "Open an advisee\'s plan to check eligibility and record a decision.";
-            // 
             // lblReviewTitle
             // 
             this.lblReviewTitle.AutoSize = true;
@@ -430,9 +472,9 @@
             this.lblReviewTitle.Location = new System.Drawing.Point(16, 15);
             this.lblReviewTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblReviewTitle.Name = "lblReviewTitle";
-            this.lblReviewTitle.Size = new System.Drawing.Size(162, 28);
+            this.lblReviewTitle.Size = new System.Drawing.Size(78, 28);
             this.lblReviewTitle.TabIndex = 0;
-            this.lblReviewTitle.Text = "Plans to Review";
+            this.lblReviewTitle.Text = "Advisees";
             // 
             // lblTitle
             // 
@@ -700,7 +742,10 @@
         private System.Windows.Forms.Label lblNotSubmittedTitle;
         private System.Windows.Forms.Panel pnlPanelsToReview;
         private System.Windows.Forms.Label lblReviewTitle;
-        private System.Windows.Forms.Label lblReviewDescription;
+        private System.Windows.Forms.Label lblSearchAdvisees;
+        private System.Windows.Forms.Label lblPlanStatusFilter;
+        private System.Windows.Forms.TextBox txtSearchAdvisees;
+        private System.Windows.Forms.ComboBox cmbPlanStatusFilter;
         private System.Windows.Forms.DataGridView dgvPendingPlans;
         private System.Windows.Forms.Button btnViewAdvisees;
         private System.Windows.Forms.DataGridViewTextBoxColumn colStudent;

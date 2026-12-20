@@ -9,17 +9,39 @@ namespace SCAIS
     public partial class ReviewCoursePlanForm : Form
     {
         private int coursePlanId;
+        private bool submittedCoursesEligible;
+        private CoursePlanService coursePlanService;
+
+        public AdviserNavigationTarget NavigationTarget { get; private set; }
 
         public ReviewCoursePlanForm()
         {
             InitializeComponent();
 
             btnApprovePlan.Enabled = false;
+            btnModifyPlan.Enabled = false;
+            btnRecommendCourses.Enabled = false;
+            btnApprovePlan.Click += btnApprovePlan_Click;
+            btnNavDashboard.Click += btnNavDashboard_Click;
+            btnAdviseeReview.Click += btnAdviseeReview_Click;
         }
 
-        public ReviewCoursePlanForm(int coursePlanId) : this()
+        public ReviewCoursePlanForm(int coursePlanId)
+            : this(coursePlanId, (CoursePlanService)null)
+        {
+        }
+
+        public ReviewCoursePlanForm(int coursePlanId, int adviserId)
+            : this(coursePlanId, (CoursePlanService)null)
+        {
+        }
+
+        public ReviewCoursePlanForm(
+            int coursePlanId,
+            CoursePlanService coursePlanService) : this()
         {
             this.coursePlanId = coursePlanId;
+            this.coursePlanService = coursePlanService;
         }
 
         // Load student information and adviser remarks
@@ -38,6 +60,8 @@ namespace SCAIS
                         s.StudentID,
                         sp.Name AS Specialization,
                         cp.SubmittedDate,
+                        cp.ReviewedDate,
+                        cp.Status,
                         cp.AdviserRemarks,
                         ISNULL((
                             SELECT SUM(c.CreditHours)
@@ -93,6 +117,15 @@ namespace SCAIS
                         reader["CompletedCredits"].ToString() +
                         " credits completed · " + submittedDate;
 
+                    if (reader["Status"].ToString() == "Approved" && reader["ReviewedDate"] != DBNull.Value)
+                    {
+                        lblStudentDetails.Text +=
+                            " · Approved " +
+                            Convert.ToDateTime(
+                                reader["ReviewedDate"])
+                                .ToString("dd MMMM yyyy");
+                    }
+
                     txtAdviserRemarks.Text =
                         reader["AdviserRemarks"].ToString();
                 }
@@ -118,6 +151,7 @@ namespace SCAIS
         // Load courses included in the submitted plan
         private void LoadSubmittedCourses()
         {
+            submittedCoursesEligible = false;
             SqlConnection conn = new SqlConnection(
                 Properties.Settings.Default.SCAISConnectionString);
 
@@ -128,6 +162,7 @@ namespace SCAIS
                 string query = @"
                     SELECT
                         co.CourseOfferingID,
+                        co.CourseID,
                         c.CourseCode + ' - ' + c.Title AS CourseName,
                         c.CreditHours AS Credits,
                         CAST('Not checked' AS varchar(50)) AS Validation,
@@ -160,6 +195,8 @@ namespace SCAIS
 
                 dt.Columns["Validation"].ReadOnly = false;
                 dt.Columns["Decision"].ReadOnly = false;
+                submittedCoursesEligible =
+                    dt.Rows.Count > 0 && results.Count == dt.Rows.Count;
 
                 foreach (DataRow row in dt.Rows)
                 {
@@ -177,7 +214,14 @@ namespace SCAIS
                         else
                         {
                             row["Decision"] = "Requires modification";
+                            submittedCoursesEligible = false;
                         }
+                    }
+                    else
+                    {
+                        row["Validation"] = "Validation unavailable";
+                        row["Decision"] = "Requires modification";
+                        submittedCoursesEligible = false;
                     }
                 }
 
@@ -202,12 +246,51 @@ namespace SCAIS
             }
         }
 
+        private void RefreshActionAvailability()
+        {
+            if (coursePlanService == null)
+            {
+                txtAdviserRemarks.ReadOnly = true;
+                dgvSubmittedCourses.ReadOnly = true;
+                btnModifyPlan.Enabled = false;
+                btnRecommendCourses.Enabled = false;
+                btnApprovePlan.Enabled = false;
+                return;
+            }
+
+            try
+            {
+                bool canModify =
+                    coursePlanService.CanModifyPlan(coursePlanId);
+                txtAdviserRemarks.ReadOnly = !canModify;
+                dgvSubmittedCourses.ReadOnly = !canModify;
+                btnModifyPlan.Enabled = canModify;
+                btnRecommendCourses.Enabled = canModify;
+                btnApprovePlan.Enabled =
+                    canModify && submittedCoursesEligible;
+            }
+            catch (Exception ex)
+            {
+                btnModifyPlan.Enabled = false;
+                btnRecommendCourses.Enabled = false;
+                btnApprovePlan.Enabled = false;
+                txtAdviserRemarks.ReadOnly = true;
+                dgvSubmittedCourses.ReadOnly = true;
+                MessageBox.Show(
+                    "Unable to verify plan approval permissions: " + ex.Message,
+                    "Plan approval",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
         // Load form information
         private void ReviewCoursePlanForm_Load(
             object sender, EventArgs e)
         {
             LoadStudentDetails();
             LoadSubmittedCourses();
+            RefreshActionAvailability();
         }
 
         // Open the Modify Submitted Plan form
@@ -229,10 +312,25 @@ namespace SCAIS
                     lblStudentName.Text + " · " +
                     lblStudentDetails.Text,
                     txtAdviserRemarks.Text,
-                    courses);
+                    courses,
+                    coursePlanService);
 
             this.Hide();
-            form.ShowDialog();
+            DialogResult result = form.ShowDialog(this);
+            if (form.NavigationTarget != AdviserNavigationTarget.None)
+            {
+                NavigationTarget = form.NavigationTarget;
+                this.Close();
+                return;
+            }
+
+            if (result == DialogResult.OK)
+            {
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+                return;
+            }
+
             this.Show();
         }
 
@@ -251,10 +349,98 @@ namespace SCAIS
 
         private void btnRecommendCourses_Click(object sender, EventArgs e)
         {
-            RecommendCoursesForm form = new RecommendCoursesForm(coursePlanId, lblStudentName.Text + " · " + lblStudentDetails.Text);
+            DataTable courses =
+                dgvSubmittedCourses.DataSource as DataTable;
+
+            if (courses == null)
+            {
+                MessageBox.Show("Unable to load the submitted courses.");
+                return;
+            }
+
+            RecommendCoursesForm form = new RecommendCoursesForm(
+                coursePlanId,
+                lblStudentName.Text + " · " + lblStudentDetails.Text,
+                courses,
+                txtAdviserRemarks.Text,
+                coursePlanService);
             this.Hide();
-            form.ShowDialog();
+            DialogResult result = form.ShowDialog(this);
+            if (form.NavigationTarget != AdviserNavigationTarget.None)
+            {
+                NavigationTarget = form.NavigationTarget;
+                this.Close();
+                return;
+            }
+
+            if (result == DialogResult.OK)
+            {
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+                return;
+            }
+
             this.Show();
+        }
+
+        private void btnApprovePlan_Click(object sender, EventArgs e)
+        {
+            CoursePlan plan = new CoursePlan
+            {
+                PlanId = coursePlanId,
+                AdviserRemarks = txtAdviserRemarks.Text
+            };
+
+            try
+            {
+                if (coursePlanService == null)
+                {
+                    throw new InvalidOperationException(
+                        "The adviser course-plan service is unavailable.");
+                }
+
+                string error;
+                if (!coursePlanService.ApprovePlan(plan, out error))
+                {
+                    MessageBox.Show(
+                        error,
+                        "Plan approval",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    LoadSubmittedCourses();
+                    RefreshActionAvailability();
+                    return;
+                }
+
+                using (CoursePlanApprovedForm approvedForm =
+                    new CoursePlanApprovedForm())
+                {
+                    approvedForm.ShowDialog(this);
+                }
+
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Unable to approve the plan: " + ex.Message,
+                    "Plan approval",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnNavDashboard_Click(object sender, EventArgs e)
+        {
+            NavigationTarget = AdviserNavigationTarget.Dashboard;
+            this.Close();
+        }
+
+        private void btnAdviseeReview_Click(object sender, EventArgs e)
+        {
+            NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
+            this.Close();
         }
     }
 }
