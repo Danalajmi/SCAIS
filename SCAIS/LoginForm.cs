@@ -52,11 +52,25 @@ namespace SCAIS
                     DialogResult = DialogResult.OK;
                     if (result.Role == UserRole.Adviser)
                     {
-                        AdviserDashboardForm form = new AdviserDashboardForm();
-
                         this.Hide();
-                        form.ShowDialog(this);
-                        this.Show();
+                        try
+                        {
+                            using (AdviserDashboardForm form =
+                                new AdviserDashboardForm(
+                                    result.UserId,
+                                    result.FullName,
+                                    CoursePlanService.DevelopmentSemesterId))
+                            {
+                                form.ShowDialog(this);
+                            }
+                        }
+                        finally
+                        {
+                            this.Show();
+                            txtPassword.Clear();
+                            Result = null;
+                            DialogResult = DialogResult.None;
+                        }
                     }
                     else if (result.Role == UserRole.Administrator)
                     {
