@@ -154,12 +154,15 @@ namespace SCAIS
 
         private void AdviserDashboardForm_Load(object sender, EventArgs e)
         {
+            RefreshDashboard();
+        }
+
+        private void RefreshDashboard()
+        {
             LoadAssignedAdviseesCount();
             LoadApprovedPlansCount();
             LoadNotSubmittedCount();
             LoadPendingPlans();
-
-
         }
 
         private void lblAssignedAdviseesCount_Click(object sender, EventArgs e)
@@ -180,13 +183,12 @@ namespace SCAIS
                     .Cells["colCoursePlanID"].Value);
 
                 ReviewCoursePlanForm form =
-                    new ReviewCoursePlanForm(planId);
+                    new ReviewCoursePlanForm(planId, adviserId);
 
                 this.Hide();
                 form.ShowDialog();
                 this.Show();
-
-                LoadPendingPlans();
+                RefreshDashboard();
             }
         }
 
@@ -206,6 +208,7 @@ namespace SCAIS
             this.Hide();   
             form.ShowDialog();
             this.Show();
+            RefreshDashboard();
         }
 
         private void btnAdviseeReview_Click(object sender, EventArgs e)

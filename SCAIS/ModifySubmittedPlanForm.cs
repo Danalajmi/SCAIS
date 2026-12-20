@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Windows.Forms;
 
@@ -7,6 +8,7 @@ namespace SCAIS
     public partial class ModifySubmittedPlanForm : Form
     {
         private int coursePlanId;
+        private int adviserId;
 
         public ModifySubmittedPlanForm()
         {
@@ -19,9 +21,20 @@ namespace SCAIS
             int coursePlanId,
             string studentDetails,
             string remarks,
-            DataTable courses) : this()
+            DataTable courses)
+            : this(coursePlanId, studentDetails, remarks, courses, 0)
+        {
+        }
+
+        public ModifySubmittedPlanForm(
+            int coursePlanId,
+            string studentDetails,
+            string remarks,
+            DataTable courses,
+            int adviserId) : this()
         {
             this.coursePlanId = coursePlanId;
+            this.adviserId = adviserId;
 
             lblStudentDetails.Text = studentDetails;
             txtAdviserRemarks.Text = remarks;
@@ -52,7 +65,26 @@ namespace SCAIS
 
         private void ModifySubmittedPlanForm_Load(object sender, EventArgs e)
         {
-
+            try
+            {
+                bool canModify =
+                    new CoursePlanService(adviserId)
+                        .CanModifyPlan(coursePlanId);
+                btnApproveRevisedPlan.Enabled = canModify;
+                txtAdviserRemarks.ReadOnly = !canModify;
+                dgvModifiedCourses.ReadOnly = !canModify;
+            }
+            catch (Exception ex)
+            {
+                btnApproveRevisedPlan.Enabled = false;
+                txtAdviserRemarks.ReadOnly = true;
+                dgvModifiedCourses.ReadOnly = true;
+                MessageBox.Show(
+                    "Unable to verify plan approval permissions: " + ex.Message,
+                    "Plan approval",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
         private void btnCancel_Click(object sender, EventArgs e)
         {
@@ -61,7 +93,76 @@ namespace SCAIS
 
         private void btnApproveRevisedPlan_Click(object sender, EventArgs e)
         {
+            DataTable revisedCourses =
+                dgvModifiedCourses.DataSource as DataTable;
+            if (revisedCourses == null)
+            {
+                MessageBox.Show(
+                    "The revised course list is unavailable.",
+                    "Plan approval",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
 
+            dgvModifiedCourses.EndEdit();
+            List<KeyValuePair<int, string>> decisions =
+                new List<KeyValuePair<int, string>>();
+
+            foreach (DataRow row in revisedCourses.Rows)
+            {
+                decisions.Add(new KeyValuePair<int, string>(
+                    Convert.ToInt32(row["CourseOfferingID"]),
+                    Convert.ToString(row["Decision"])));
+            }
+
+            CoursePlan plan = new CoursePlan
+            {
+                PlanId = coursePlanId,
+                AdviserRemarks = txtAdviserRemarks.Text
+            };
+
+            try
+            {
+                string error;
+                CoursePlanService coursePlanService =
+                    new CoursePlanService(adviserId);
+                if (!coursePlanService.ApproveRevisedPlan(
+                    plan,
+                    decisions,
+                    out error))
+                {
+                    MessageBox.Show(
+                        error,
+                        "Revised plan approval",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    btnApproveRevisedPlan.Enabled =
+                        coursePlanService.CanModifyPlan(coursePlanId);
+                    txtAdviserRemarks.ReadOnly =
+                        !btnApproveRevisedPlan.Enabled;
+                    dgvModifiedCourses.ReadOnly =
+                        !btnApproveRevisedPlan.Enabled;
+                    return;
+                }
+
+                using (CoursePlanApprovedForm approvedForm =
+                    new CoursePlanApprovedForm())
+                {
+                    approvedForm.ShowDialog(this);
+                }
+
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Unable to approve the revised plan: " + ex.Message,
+                    "Revised plan approval",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
     }
 }

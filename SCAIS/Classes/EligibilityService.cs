@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Text;
 
 public class EligibilityService
 {
@@ -152,6 +153,39 @@ public class EligibilityService
 		return results;
 	}
 
+	public DataTable GetPlanValidationResults(
+		int planId,
+		IList<int> offeringIds,
+		SqlConnection connection,
+		SqlTransaction transaction)
+	{
+		if (offeringIds == null)
+		{
+			throw new ArgumentNullException("offeringIds");
+		}
+		if (connection == null)
+		{
+			throw new ArgumentNullException("connection");
+		}
+		if (transaction == null)
+		{
+			throw new ArgumentNullException("transaction");
+		}
+		if (connection.State != ConnectionState.Open ||
+			transaction.Connection != connection)
+		{
+			throw new InvalidOperationException(
+				"The validation connection must be open and own the transaction.");
+		}
+
+		return QueryValidationResults(
+			planId,
+			false,
+			offeringIds,
+			connection,
+			transaction);
+	}
+
 	public DataTable GetRecommendationResults(int planId)
 	{
 		DataTable results = GetValidationResults(planId, true);
@@ -173,12 +207,57 @@ public class EligibilityService
 
 	private DataTable GetValidationResults(int planId, bool includeCandidates)
 	{
-		const string query = @"
+		using (SqlConnection connection = new SqlConnection(
+			SCAIS.Properties.Settings.Default.SCAISConnectionString))
+		{
+			connection.Open();
+			return QueryValidationResults(
+				planId,
+				includeCandidates,
+				null,
+				connection,
+				null);
+		}
+	}
+
+	private DataTable QueryValidationResults(
+		int planId,
+		bool includeCandidates,
+		IList<int> offeringIds,
+		SqlConnection connection,
+		SqlTransaction transaction)
+	{
+		StringBuilder requestedOfferings = new StringBuilder();
+		if (offeringIds == null || offeringIds.Count == 0)
+		{
+			requestedOfferings.Append(
+				"SELECT CAST(NULL AS int) AS CourseOfferingID WHERE 1 = 0");
+		}
+		else
+		{
+			for (int index = 0; index < offeringIds.Count; index++)
+			{
+				if (index > 0)
+				{
+					requestedOfferings.Append(" UNION ALL ");
+				}
+
+				requestedOfferings.Append("SELECT @OfferingID");
+				requestedOfferings.Append(index);
+				requestedOfferings.Append(" AS CourseOfferingID");
+			}
+		}
+
+		const string queryTemplate = @"
             WITH PlanContext AS
             (
                 SELECT CoursePlanID, StudentID, SemesterID
                 FROM CoursePlan
                 WHERE CoursePlanID = @CoursePlanID
+            ),
+            RequestedOfferings AS
+            (
+                {0}
             ),
             OfferingsToValidate AS
             (
@@ -196,6 +275,7 @@ public class EligibilityService
                 INNER JOIN CourseOffering co
                     ON co.CourseOfferingID = pco.CourseOfferingID
                 WHERE @IncludeCandidates = 0
+                AND @UseSpecifiedOfferings = 0
 
                 UNION ALL
 
@@ -211,6 +291,7 @@ public class EligibilityService
                 INNER JOIN CourseOffering co
                     ON co.SemesterID = cp.SemesterID
                 WHERE @IncludeCandidates = 1
+                AND @UseSpecifiedOfferings = 0
                 AND ISNULL(co.IsAvailable, 0) = 1
                 AND NOT EXISTS
                 (
@@ -221,6 +302,23 @@ public class EligibilityService
                     WHERE pco.CoursePlanID = cp.CoursePlanID
                     AND existing.CourseID = co.CourseID
                 )
+
+                UNION ALL
+
+                SELECT
+                    cp.CoursePlanID,
+                    cp.StudentID,
+                    cp.SemesterID AS PlanSemesterID,
+                    co.CourseOfferingID,
+                    co.CourseID,
+                    co.SemesterID,
+                    co.IsAvailable
+                FROM PlanContext cp
+                INNER JOIN RequestedOfferings requested
+                    ON 1 = 1
+                INNER JOIN CourseOffering co
+                    ON co.CourseOfferingID = requested.CourseOfferingID
+                WHERE @UseSpecifiedOfferings = 1
             )
             SELECT
                 offering.CourseOfferingID,
@@ -260,14 +358,35 @@ public class EligibilityService
                         AND NOT EXISTS
                         (
                             SELECT 1
-                            FROM CoursePlanCourseOffering pco
-                            INNER JOIN CourseOffering corequisiteOffering
-                                ON corequisiteOffering.CourseOfferingID =
-                                    pco.CourseOfferingID
-                            WHERE pco.CoursePlanID = offering.CoursePlanID
-                            AND corequisiteOffering.CourseID = requirement.RelatedCourseID
+                            FROM CourseOffering corequisiteOffering
+                            WHERE corequisiteOffering.CourseID = requirement.RelatedCourseID
                             AND corequisiteOffering.SemesterID = offering.PlanSemesterID
                             AND ISNULL(corequisiteOffering.IsAvailable, 0) = 1
+                            AND
+                            (
+                                (
+                                    @UseSpecifiedOfferings = 0
+                                    AND EXISTS
+                                    (
+                                        SELECT 1
+                                        FROM CoursePlanCourseOffering pco
+                                        WHERE pco.CoursePlanID = offering.CoursePlanID
+                                        AND pco.CourseOfferingID =
+                                            corequisiteOffering.CourseOfferingID
+                                    )
+                                )
+                                OR
+                                (
+                                    @UseSpecifiedOfferings = 1
+                                    AND EXISTS
+                                    (
+                                        SELECT 1
+                                        FROM RequestedOfferings requested
+                                        WHERE requested.CourseOfferingID =
+                                            corequisiteOffering.CourseOfferingID
+                                    )
+                                )
+                            )
                         )
                     )
                         THEN 'Corequisite not met'
@@ -287,14 +406,28 @@ public class EligibilityService
                 ON course.CourseID = offering.CourseID
             ORDER BY course.CourseCode";
 
-		using (SqlConnection connection = new SqlConnection(
-			SCAIS.Properties.Settings.Default.SCAISConnectionString))
+		string query = string.Format(
+			queryTemplate,
+			requestedOfferings.ToString());
 		using (SqlCommand command = new SqlCommand(query, connection))
 		using (SqlDataAdapter adapter = new SqlDataAdapter(command))
 		{
+			command.Transaction = transaction;
 			command.Parameters.Add("@CoursePlanID", SqlDbType.Int).Value = planId;
 			command.Parameters.Add("@IncludeCandidates", SqlDbType.Bit).Value =
 				includeCandidates;
+			command.Parameters.Add("@UseSpecifiedOfferings", SqlDbType.Bit).Value =
+				offeringIds != null;
+
+			if (offeringIds != null)
+			{
+				for (int index = 0; index < offeringIds.Count; index++)
+				{
+					command.Parameters.Add(
+						"@OfferingID" + index,
+						SqlDbType.Int).Value = offeringIds[index];
+				}
+			}
 
 			DataTable results = new DataTable();
 			adapter.Fill(results);

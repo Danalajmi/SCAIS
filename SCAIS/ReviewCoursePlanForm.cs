@@ -9,17 +9,28 @@ namespace SCAIS
     public partial class ReviewCoursePlanForm : Form
     {
         private int coursePlanId;
+        private int adviserId;
+        private bool submittedCoursesEligible;
 
         public ReviewCoursePlanForm()
         {
             InitializeComponent();
 
             btnApprovePlan.Enabled = false;
+            btnModifyPlan.Enabled = false;
+            btnRecommendCourses.Enabled = false;
+            btnApprovePlan.Click += btnApprovePlan_Click;
         }
 
-        public ReviewCoursePlanForm(int coursePlanId) : this()
+        public ReviewCoursePlanForm(int coursePlanId)
+            : this(coursePlanId, 0)
+        {
+        }
+
+        public ReviewCoursePlanForm(int coursePlanId, int adviserId) : this()
         {
             this.coursePlanId = coursePlanId;
+            this.adviserId = adviserId;
         }
 
         // Load student information and adviser remarks
@@ -118,6 +129,7 @@ namespace SCAIS
         // Load courses included in the submitted plan
         private void LoadSubmittedCourses()
         {
+            submittedCoursesEligible = false;
             SqlConnection conn = new SqlConnection(
                 Properties.Settings.Default.SCAISConnectionString);
 
@@ -161,6 +173,8 @@ namespace SCAIS
 
                 dt.Columns["Validation"].ReadOnly = false;
                 dt.Columns["Decision"].ReadOnly = false;
+                submittedCoursesEligible =
+                    dt.Rows.Count > 0 && results.Count == dt.Rows.Count;
 
                 foreach (DataRow row in dt.Rows)
                 {
@@ -178,7 +192,14 @@ namespace SCAIS
                         else
                         {
                             row["Decision"] = "Requires modification";
+                            submittedCoursesEligible = false;
                         }
+                    }
+                    else
+                    {
+                        row["Validation"] = "Validation unavailable";
+                        row["Decision"] = "Requires modification";
+                        submittedCoursesEligible = false;
                     }
                 }
 
@@ -203,12 +224,42 @@ namespace SCAIS
             }
         }
 
+        private void RefreshActionAvailability()
+        {
+            try
+            {
+                bool canModify =
+                    new CoursePlanService(adviserId)
+                        .CanModifyPlan(coursePlanId);
+                txtAdviserRemarks.ReadOnly = !canModify;
+                dgvSubmittedCourses.ReadOnly = !canModify;
+                btnModifyPlan.Enabled = canModify;
+                btnRecommendCourses.Enabled = canModify;
+                btnApprovePlan.Enabled =
+                    canModify && submittedCoursesEligible;
+            }
+            catch (Exception ex)
+            {
+                btnModifyPlan.Enabled = false;
+                btnRecommendCourses.Enabled = false;
+                btnApprovePlan.Enabled = false;
+                txtAdviserRemarks.ReadOnly = true;
+                dgvSubmittedCourses.ReadOnly = true;
+                MessageBox.Show(
+                    "Unable to verify plan approval permissions: " + ex.Message,
+                    "Plan approval",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
         // Load form information
         private void ReviewCoursePlanForm_Load(
             object sender, EventArgs e)
         {
             LoadStudentDetails();
             LoadSubmittedCourses();
+            RefreshActionAvailability();
         }
 
         // Open the Modify Submitted Plan form
@@ -230,11 +281,17 @@ namespace SCAIS
                     lblStudentName.Text + " · " +
                     lblStudentDetails.Text,
                     txtAdviserRemarks.Text,
-                    courses);
+                    courses,
+                    adviserId);
 
             this.Hide();
-            form.ShowDialog();
+            DialogResult result = form.ShowDialog();
             this.Show();
+            if (result == DialogResult.OK)
+            {
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
         }
 
         // Return to the previous form
@@ -265,10 +322,60 @@ namespace SCAIS
                 coursePlanId,
                 lblStudentName.Text + " · " + lblStudentDetails.Text,
                 courses,
-                txtAdviserRemarks.Text);
+                txtAdviserRemarks.Text,
+                adviserId);
             this.Hide();
-            form.ShowDialog();
+            DialogResult result = form.ShowDialog();
             this.Show();
+            if (result == DialogResult.OK)
+            {
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+        }
+
+        private void btnApprovePlan_Click(object sender, EventArgs e)
+        {
+            CoursePlan plan = new CoursePlan
+            {
+                PlanId = coursePlanId,
+                AdviserRemarks = txtAdviserRemarks.Text
+            };
+
+            try
+            {
+                string error;
+                CoursePlanService coursePlanService =
+                    new CoursePlanService(adviserId);
+                if (!coursePlanService.ApprovePlan(plan, out error))
+                {
+                    MessageBox.Show(
+                        error,
+                        "Plan approval",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    LoadSubmittedCourses();
+                    RefreshActionAvailability();
+                    return;
+                }
+
+                using (CoursePlanApprovedForm approvedForm =
+                    new CoursePlanApprovedForm())
+                {
+                    approvedForm.ShowDialog(this);
+                }
+
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Unable to approve the plan: " + ex.Message,
+                    "Plan approval",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
     }
 }

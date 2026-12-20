@@ -7,6 +7,7 @@ namespace SCAIS
     public partial class RecommendCoursesForm : Form
     {
         private int coursePlanId;
+        private int adviserId;
         private DataTable submittedCourses;
         private string adviserRemarks = string.Empty;
 
@@ -30,8 +31,19 @@ namespace SCAIS
             int coursePlanId,
             string studentDetails,
             DataTable submittedCourses,
-            string adviserRemarks) : this(coursePlanId, studentDetails)
+            string adviserRemarks)
+            : this(coursePlanId, studentDetails, submittedCourses, adviserRemarks, 0)
         {
+        }
+
+        public RecommendCoursesForm(
+            int coursePlanId,
+            string studentDetails,
+            DataTable submittedCourses,
+            string adviserRemarks,
+            int adviserId) : this(coursePlanId, studentDetails)
+        {
+            this.adviserId = adviserId;
             this.submittedCourses = submittedCourses == null
                 ? null
                 : submittedCourses.Copy();
@@ -169,10 +181,17 @@ namespace SCAIS
                         coursePlanId,
                         lblStudentDetails.Text,
                         adviserRemarks,
-                        revisedCourses);
+                        revisedCourses,
+                        adviserId);
 
                 this.Hide();
-                form.ShowDialog();
+                DialogResult result = form.ShowDialog();
+                if (result == DialogResult.OK)
+                {
+                    this.DialogResult = DialogResult.OK;
+                    this.Close();
+                    return;
+                }
                 this.Show();
             }
             catch (Exception ex)

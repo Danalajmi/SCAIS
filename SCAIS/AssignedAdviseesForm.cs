@@ -118,7 +118,7 @@ namespace SCAIS
                         row.Cells["colCoursePlanID"].Value);
 
                     ReviewCoursePlanForm form =
-                        new ReviewCoursePlanForm(planId);
+                        new ReviewCoursePlanForm(planId, adviserId);
 
                     this.Hide();
                     form.ShowDialog();

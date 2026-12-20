@@ -15,11 +15,11 @@ using System.IO;
 
 public abstract class CoursePlanSubject {
 
-	private List<ICoursePlanObserver> observers;
+	private readonly List<ICoursePlanObserver> observers;
 	public ICoursePlanObserver m_ICoursePlanObserver;
 
 	public CoursePlanSubject(){
-
+		observers = new List<ICoursePlanObserver>();
 	}
 
 	~CoursePlanSubject(){
@@ -29,20 +29,34 @@ public abstract class CoursePlanSubject {
 	/// 
 	/// <param name="observer"></param>
 	public void Attach(ICoursePlanObserver observer){
-
+		if (observer == null)
+		{
+			throw new ArgumentNullException("observer");
+		}
+		if (!observers.Contains(observer))
+		{
+			observers.Add(observer);
+		}
 	}
 
 	/// 
 	/// <param name="observer"></param>
 	public void Detach(ICoursePlanObserver observer){
-
+		if (observer == null)
+		{
+			throw new ArgumentNullException("observer");
+		}
+		observers.Remove(observer);
 	}
 
 	/// 
 	/// <param name="planId"></param>
 	/// <param name="newStatus"></param>
 	public void Notify(int planId, PlanStatus newStatus){
-
+		foreach (ICoursePlanObserver observer in observers.ToArray())
+		{
+			observer.Update(planId, newStatus);
+		}
 	}
 
 }//end CoursePlanSubject
