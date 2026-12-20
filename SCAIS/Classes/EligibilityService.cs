@@ -224,6 +224,7 @@ public class EligibilityService
             )
             SELECT
                 offering.CourseOfferingID,
+                offering.CourseID,
                 CONCAT(course.CourseCode, ' - ', ISNULL(course.Title, '')) AS CourseName,
                 course.CreditHours AS Credits,
                 CASE

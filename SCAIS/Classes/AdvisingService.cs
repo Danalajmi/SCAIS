@@ -28,7 +28,17 @@ public class AdvisingService {
 	/// <param name="semesterId"></param>
 	public List<CourseOffering> RecommendCourses(int studentId, int semesterId){
 
-		return null;
+		Student student = new Student
+		{
+			StudentId = studentId
+		};
+		Semester semester = new Semester
+		{
+			SemesterId = semesterId
+		};
+
+		EligibilityService eligibilityService = new EligibilityService();
+		return eligibilityService.GetEligibleOfferings(student, semester);
 	}
 
 	/// 

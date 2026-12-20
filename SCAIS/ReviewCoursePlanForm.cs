@@ -128,6 +128,7 @@ namespace SCAIS
                 string query = @"
                     SELECT
                         co.CourseOfferingID,
+                        co.CourseID,
                         c.CourseCode + ' - ' + c.Title AS CourseName,
                         c.CreditHours AS Credits,
                         CAST('Not checked' AS varchar(50)) AS Validation,
@@ -251,7 +252,20 @@ namespace SCAIS
 
         private void btnRecommendCourses_Click(object sender, EventArgs e)
         {
-            RecommendCoursesForm form = new RecommendCoursesForm(coursePlanId, lblStudentName.Text + " · " + lblStudentDetails.Text);
+            DataTable courses =
+                dgvSubmittedCourses.DataSource as DataTable;
+
+            if (courses == null)
+            {
+                MessageBox.Show("Unable to load the submitted courses.");
+                return;
+            }
+
+            RecommendCoursesForm form = new RecommendCoursesForm(
+                coursePlanId,
+                lblStudentName.Text + " · " + lblStudentDetails.Text,
+                courses,
+                txtAdviserRemarks.Text);
             this.Hide();
             form.ShowDialog();
             this.Show();

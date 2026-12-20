@@ -33,7 +33,10 @@ namespace SCAIS
 
             foreach (DataRow row in dt.Rows)
             {
-                row["Decision"] = "Keep in plan";
+                if (Convert.ToString(row["Decision"]) != "Add recommendation")
+                {
+                    row["Decision"] = "Keep in plan";
+                }
             }
 
             // Bind the DataGridView columns
