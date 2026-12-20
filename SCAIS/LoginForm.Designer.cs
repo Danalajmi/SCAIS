@@ -221,6 +221,7 @@
             this.btnSignIn.TabIndex = 3;
             this.btnSignIn.Text = "Sign in";
             this.btnSignIn.UseVisualStyleBackColor = false;
+            this.btnSignIn.Click += new System.EventHandler(this.btnSignIn_Click_1);
             // 
             // lblError
             // 

@@ -16,8 +16,9 @@ namespace SCAIS
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            //Application.Run(new Form1());
-             Application.Run(new AdviseeProfileForm(2417,9001));
+           //Application.Run(new ManageUsersForm(1001));
+           Application.Run(new LoginForm());
+            //Application.Run(new AdviseeProfileForm(2417,9001));
            
         }
     }
