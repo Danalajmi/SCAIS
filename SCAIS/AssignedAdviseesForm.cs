@@ -12,9 +12,8 @@ namespace SCAIS
 {
     public partial class AssignedAdviseesForm : Form
     {
-        // Temporary until login is integrated
-        private int adviserId = 1;
-        private int semesterId = 1;
+        private int adviserId;
+        private int semesterId;
         private readonly CoursePlanService coursePlanService;
         private readonly AdvisingService advisingService;
 
@@ -44,7 +43,9 @@ namespace SCAIS
                 semesterId = coursePlanService.CurrentSemesterId;
             }
             this.advisingService = advisingService ??
-                new AdvisingService(semesterId);
+                (semesterId > 0
+                    ? new AdvisingService(semesterId)
+                    : null);
             btnAdviseeReview.Click += btnAdviseeReview_Click;
         }
 
@@ -52,6 +53,14 @@ namespace SCAIS
         {
             try
             {
+                if (adviserId <= 0 ||
+                    semesterId <= 0 ||
+                    advisingService == null)
+                {
+                    throw new InvalidOperationException(
+                        "Authenticated adviser context is unavailable.");
+                }
+
                 List<Student> advisees =
                     advisingService.ViewAssignedAdvisees(
                         new Adviser { AdviserId = adviserId });
@@ -157,25 +166,26 @@ namespace SCAIS
                     int planId = Convert.ToInt32(
                         row.Cells["colCoursePlanID"].Value);
 
-                    ReviewCoursePlanForm form =
+                    using (ReviewCoursePlanForm form =
                         new ReviewCoursePlanForm(
                             planId,
-                            coursePlanService);
-
-                    this.Hide();
-                    form.ShowDialog(this);
-
-                    if (form.NavigationTarget ==
-                        AdviserNavigationTarget.Dashboard)
+                            coursePlanService))
                     {
-                        NavigationTarget =
-                            AdviserNavigationTarget.Dashboard;
-                        this.Close();
-                        return;
-                    }
+                        this.Hide();
+                        form.ShowDialog(this);
 
-                    this.Show();
-                    LoadAdvisees();
+                        if (form.NavigationTarget ==
+                            AdviserNavigationTarget.Dashboard)
+                        {
+                            NavigationTarget =
+                                AdviserNavigationTarget.Dashboard;
+                            this.Close();
+                            return;
+                        }
+
+                        this.Show();
+                        LoadAdvisees();
+                    }
                 }
             }
         }

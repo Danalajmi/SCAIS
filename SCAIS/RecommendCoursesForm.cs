@@ -79,7 +79,7 @@ namespace SCAIS
                 (CoursePlanService)null)
         {
             this.adviserId = adviserId;
-            semesterId = 1;
+            semesterId = CoursePlanService.DevelopmentSemesterId;
         }
 
         public RecommendCoursesForm(

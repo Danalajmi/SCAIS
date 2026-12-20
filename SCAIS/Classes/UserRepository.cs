@@ -26,12 +26,21 @@ public class UserRepository
     private const string FindByEmailQuery = @"
 		SELECT u.UserID, u.FullName, u.PasswordHash, u.IsActive,
 			CASE
-				WHEN EXISTS (SELECT 1 FROM [Administrator] a
-					WHERE a.AdministratorID = u.UserID) THEN 'Administrator'
-				WHEN EXISTS (SELECT 1 FROM [Adviser] v
-					WHERE v.AdviserID = u.UserID) THEN 'Adviser'
-				WHEN EXISTS (SELECT 1 FROM [Student] s
-					WHERE s.StudentID = u.UserID) THEN 'Student'
+				WHEN
+					(CASE WHEN EXISTS (SELECT 1 FROM [Administrator] a
+						WHERE a.AdministratorID = u.UserID) THEN 1 ELSE 0 END) +
+					(CASE WHEN EXISTS (SELECT 1 FROM [Adviser] v
+						WHERE v.AdviserID = u.UserID) THEN 1 ELSE 0 END) +
+					(CASE WHEN EXISTS (SELECT 1 FROM [Student] s
+						WHERE s.StudentID = u.UserID) THEN 1 ELSE 0 END) = 1
+				THEN
+					CASE
+						WHEN EXISTS (SELECT 1 FROM [Administrator] a
+							WHERE a.AdministratorID = u.UserID) THEN 'Administrator'
+						WHEN EXISTS (SELECT 1 FROM [Adviser] v
+							WHERE v.AdviserID = u.UserID) THEN 'Adviser'
+						ELSE 'Student'
+					END
 				ELSE NULL
 			END AS Role
 		FROM [User] u

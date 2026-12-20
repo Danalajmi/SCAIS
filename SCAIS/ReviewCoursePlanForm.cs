@@ -37,7 +37,7 @@ namespace SCAIS
             : this(coursePlanId, (CoursePlanService)null)
         {
             this.adviserId = adviserId;
-            semesterId = 1;
+            semesterId = CoursePlanService.DevelopmentSemesterId;
         }
 
         public ReviewCoursePlanForm(
@@ -344,32 +344,33 @@ namespace SCAIS
                 return;
             }
 
-            ModifySubmittedPlanForm form =
+            using (ModifySubmittedPlanForm form =
                 new ModifySubmittedPlanForm(
                     coursePlanId,
                     lblStudentName.Text + " · " +
                     lblStudentDetails.Text,
                     txtAdviserRemarks.Text,
                     courses,
-                    coursePlanService);
-
-            this.Hide();
-            DialogResult result = form.ShowDialog(this);
-            if (form.NavigationTarget != AdviserNavigationTarget.None)
+                    coursePlanService))
             {
-                NavigationTarget = form.NavigationTarget;
-                this.Close();
-                return;
-            }
+                this.Hide();
+                DialogResult result = form.ShowDialog(this);
+                if (form.NavigationTarget != AdviserNavigationTarget.None)
+                {
+                    NavigationTarget = form.NavigationTarget;
+                    this.Close();
+                    return;
+                }
 
-            if (result == DialogResult.OK)
-            {
-                this.DialogResult = DialogResult.OK;
-                this.Close();
-                return;
-            }
+                if (result == DialogResult.OK)
+                {
+                    this.DialogResult = DialogResult.OK;
+                    this.Close();
+                    return;
+                }
 
-            this.Show();
+                this.Show();
+            }
         }
 
         // Return to the previous form
@@ -396,29 +397,31 @@ namespace SCAIS
                 return;
             }
 
-            RecommendCoursesForm form = new RecommendCoursesForm(
+            using (RecommendCoursesForm form = new RecommendCoursesForm(
                 coursePlanId,
                 lblStudentName.Text + " · " + lblStudentDetails.Text,
                 courses,
                 txtAdviserRemarks.Text,
-                coursePlanService);
-            this.Hide();
-            DialogResult result = form.ShowDialog(this);
-            if (form.NavigationTarget != AdviserNavigationTarget.None)
+                coursePlanService))
             {
-                NavigationTarget = form.NavigationTarget;
-                this.Close();
-                return;
-            }
+                this.Hide();
+                DialogResult result = form.ShowDialog(this);
+                if (form.NavigationTarget != AdviserNavigationTarget.None)
+                {
+                    NavigationTarget = form.NavigationTarget;
+                    this.Close();
+                    return;
+                }
 
-            if (result == DialogResult.OK)
-            {
-                this.DialogResult = DialogResult.OK;
-                this.Close();
-                return;
-            }
+                if (result == DialogResult.OK)
+                {
+                    this.DialogResult = DialogResult.OK;
+                    this.Close();
+                    return;
+                }
 
-            this.Show();
+                this.Show();
+            }
         }
 
         private void btnApprovePlan_Click(object sender, EventArgs e)

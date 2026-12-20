@@ -499,7 +499,7 @@
             this.lblSubtitle.Name = "lblSubtitle";
             this.lblSubtitle.Size = new System.Drawing.Size(91, 19);
             this.lblSubtitle.TabIndex = 1;
-            this.lblSubtitle.Text = "Dr. Samira Ali";
+            this.lblSubtitle.Text = "Adviser";
             // 
             // pnlAssignedAdvisees
             // 

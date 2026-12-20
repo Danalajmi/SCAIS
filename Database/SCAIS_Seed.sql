@@ -125,6 +125,7 @@ BEGIN TRY
         (7, 2, 'Prerequisite'),
         (8, 3, 'Prerequisite'),
         (9, 2, 'Prerequisite'),
+        (9, 10, 'Corequisite'),
         (10, 9, 'Corequisite'),
         (11, 8, 'Prerequisite'),
         (12, 4, 'Prerequisite'),
