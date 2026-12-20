@@ -2,9 +2,10 @@
 <xs:schema id="SCAISDataSet" targetNamespace="http://tempuri.org/SCAISDataSet1.xsd" xmlns:mstns="http://tempuri.org/SCAISDataSet1.xsd" xmlns="http://tempuri.org/SCAISDataSet1.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
   <xs:annotation>
     <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
-      <DataSource DefaultConnectionIndex="0" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="1" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
         <Connections>
           <Connection AppSettingsObjectName="Settings" AppSettingsPropertyName="SCAISConnectionString" ConnectionStringObject="" IsAppSettingsProperty="true" Modifier="Assembly" Name="SCAISConnectionString (Settings)" ParameterPrefix="@" PropertyReference="ApplicationSettings.SCAIS.Properties.Settings.GlobalReference.Default.SCAISConnectionString" Provider="System.Data.SqlClient" />
+          <Connection AppSettingsObjectName="Settings" AppSettingsPropertyName="SCAISDBConnectionString" ConnectionStringObject="" IsAppSettingsProperty="true" Modifier="Assembly" Name="SCAISDBConnectionString (Settings)" ParameterPrefix="@" PropertyReference="ApplicationSettings.SCAIS.Properties.Settings.GlobalReference.Default.SCAISDBConnectionString" Provider="System.Data.SqlClient" />
         </Connections>
         <Tables>
           <TableAdapter BaseClass="System.ComponentModel.Component" DataAccessorModifier="AutoLayout, AnsiClass, Class, Public" DataAccessorName="AdministratorTableAdapter" GeneratorDataComponentClassName="AdministratorTableAdapter" Name="Administrator" UserDataComponentName="AdministratorTableAdapter">
@@ -1151,65 +1152,102 @@ SELECT UserID, FullName, Email, PasswordHash, IsActive FROM [User] WHERE (UserID
             </Mappings>
             <Sources />
           </TableAdapter>
+          <TableAdapter BaseClass="System.ComponentModel.Component" DataAccessorModifier="AutoLayout, AnsiClass, Class, Public" DataAccessorName="vw_StudentCurriculumProgressTableAdapter" GeneratorDataComponentClassName="vw_StudentCurriculumProgressTableAdapter" Name="vw_StudentCurriculumProgress" UserDataComponentName="vw_StudentCurriculumProgressTableAdapter">
+            <MainSource>
+              <DbSource ConnectionRef="SCAISDBConnectionString (Settings)" DbObjectName="dbo.vw_StudentCurriculumProgress" DbObjectType="View" FillMethodModifier="Public" FillMethodName="Fill" GenerateMethods="Both" GenerateShortCommands="false" GeneratorGetMethodName="GetData" GeneratorSourceName="Fill" GetMethodModifier="Public" GetMethodName="GetData" QueryType="Rowset" ScalarCallRetval="System.Object, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" UseOptimisticConcurrency="true" UserGetMethodName="GetData" UserSourceName="Fill">
+                <SelectCommand>
+                  <DbCommand CommandType="Text" ModifiedByUser="false">
+                    <CommandText>SELECT StudentID, CourseID, CourseCode, Title, Credits, Status, Term, SemesterStartDate, FinalMark FROM dbo.vw_StudentCurriculumProgress</CommandText>
+                    <Parameters />
+                  </DbCommand>
+                </SelectCommand>
+              </DbSource>
+            </MainSource>
+            <Mappings>
+              <Mapping SourceColumn="StudentID" DataSetColumn="StudentID" />
+              <Mapping SourceColumn="CourseID" DataSetColumn="CourseID" />
+              <Mapping SourceColumn="CourseCode" DataSetColumn="CourseCode" />
+              <Mapping SourceColumn="Title" DataSetColumn="Title" />
+              <Mapping SourceColumn="Credits" DataSetColumn="Credits" />
+              <Mapping SourceColumn="Status" DataSetColumn="Status" />
+              <Mapping SourceColumn="Term" DataSetColumn="Term" />
+              <Mapping SourceColumn="SemesterStartDate" DataSetColumn="SemesterStartDate" />
+              <Mapping SourceColumn="FinalMark" DataSetColumn="FinalMark" />
+            </Mappings>
+            <Sources>
+              <DbSource ConnectionRef="SCAISDBConnectionString (Settings)" DbObjectName="dbo.vw_StudentCurriculumProgress" DbObjectType="View" FillMethodModifier="Public" FillMethodName="FillByStudentID" GenerateMethods="Both" GenerateShortCommands="true" GeneratorGetMethodName="GetDataByStudentID" GeneratorSourceName="FillByStudentID" GetMethodModifier="Public" GetMethodName="GetDataByStudentID" QueryType="Rowset" ScalarCallRetval="System.Object, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" UseOptimisticConcurrency="true" UserGetMethodName="GetDataByStudentID" UserSourceName="FillByStudentID">
+                <SelectCommand>
+                  <DbCommand CommandType="Text" ModifiedByUser="true">
+                    <CommandText>SELECT *
+FROM dbo.vw_StudentCurriculumProgress
+WHERE StudentID = @StudentID</CommandText>
+                    <Parameters>
+                      <Parameter AllowDbNull="false" AutogeneratedName="StudentID" ColumnName="StudentID" DataSourceName="[C:\USERS\GAMING LAPTOP\DESKTOP\DANA\SCAIS\SCAIS\SCAISDB.MDF].dbo.vw_StudentCurriculumProgress" DataTypeServer="int" DbType="Int32" Direction="Input" ParameterName="@StudentID" Precision="0" ProviderType="Int" Scale="0" Size="4" SourceColumn="StudentID" SourceColumnNullMapping="false" SourceVersion="Current" />
+                    </Parameters>
+                  </DbCommand>
+                </SelectCommand>
+              </DbSource>
+            </Sources>
+          </TableAdapter>
         </Tables>
         <Sources />
       </DataSource>
     </xs:appinfo>
   </xs:annotation>
-  <xs:element name="SCAISDataSet" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:EnableTableAdapterManager="True" msprop:Generator_UserDSName="SCAISDataSet" msprop:Generator_DataSetName="SCAISDataSet">
+  <xs:element name="SCAISDataSet" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:Generator_UserDSName="SCAISDataSet" msprop:EnableTableAdapterManager="True" msprop:Generator_DataSetName="SCAISDataSet">
     <xs:complexType>
       <xs:choice minOccurs="0" maxOccurs="unbounded">
-        <xs:element name="Administrator" msprop:Generator_RowEvHandlerName="AdministratorRowChangeEventHandler" msprop:Generator_RowDeletedName="AdministratorRowDeleted" msprop:Generator_RowDeletingName="AdministratorRowDeleting" msprop:Generator_RowEvArgName="AdministratorRowChangeEvent" msprop:Generator_TablePropName="Administrator" msprop:Generator_RowChangedName="AdministratorRowChanged" msprop:Generator_RowChangingName="AdministratorRowChanging" msprop:Generator_TableClassName="AdministratorDataTable" msprop:Generator_RowClassName="AdministratorRow" msprop:Generator_TableVarName="tableAdministrator" msprop:Generator_UserTableName="Administrator">
+        <xs:element name="Administrator" msprop:Generator_RowEvHandlerName="AdministratorRowChangeEventHandler" msprop:Generator_RowDeletedName="AdministratorRowDeleted" msprop:Generator_RowDeletingName="AdministratorRowDeleting" msprop:Generator_RowEvArgName="AdministratorRowChangeEvent" msprop:Generator_TablePropName="Administrator" msprop:Generator_RowChangedName="AdministratorRowChanged" msprop:Generator_UserTableName="Administrator" msprop:Generator_RowChangingName="AdministratorRowChanging" msprop:Generator_RowClassName="AdministratorRow" msprop:Generator_TableClassName="AdministratorDataTable" msprop:Generator_TableVarName="tableAdministrator">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="AdministratorID" msprop:Generator_ColumnPropNameInRow="AdministratorID" msprop:Generator_ColumnPropNameInTable="AdministratorIDColumn" msprop:Generator_ColumnVarNameInTable="columnAdministratorID" msprop:Generator_UserColumnName="AdministratorID" type="xs:int" />
+              <xs:element name="AdministratorID" msprop:Generator_ColumnPropNameInTable="AdministratorIDColumn" msprop:Generator_ColumnPropNameInRow="AdministratorID" msprop:Generator_UserColumnName="AdministratorID" msprop:Generator_ColumnVarNameInTable="columnAdministratorID" type="xs:int" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="Adviser" msprop:Generator_RowEvHandlerName="AdviserRowChangeEventHandler" msprop:Generator_RowDeletedName="AdviserRowDeleted" msprop:Generator_RowDeletingName="AdviserRowDeleting" msprop:Generator_RowEvArgName="AdviserRowChangeEvent" msprop:Generator_TablePropName="Adviser" msprop:Generator_RowChangedName="AdviserRowChanged" msprop:Generator_RowChangingName="AdviserRowChanging" msprop:Generator_TableClassName="AdviserDataTable" msprop:Generator_RowClassName="AdviserRow" msprop:Generator_TableVarName="tableAdviser" msprop:Generator_UserTableName="Adviser">
+        <xs:element name="Adviser" msprop:Generator_RowEvHandlerName="AdviserRowChangeEventHandler" msprop:Generator_RowDeletedName="AdviserRowDeleted" msprop:Generator_RowDeletingName="AdviserRowDeleting" msprop:Generator_RowEvArgName="AdviserRowChangeEvent" msprop:Generator_TablePropName="Adviser" msprop:Generator_RowChangedName="AdviserRowChanged" msprop:Generator_UserTableName="Adviser" msprop:Generator_RowChangingName="AdviserRowChanging" msprop:Generator_RowClassName="AdviserRow" msprop:Generator_TableClassName="AdviserDataTable" msprop:Generator_TableVarName="tableAdviser">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="AdviserID" msprop:Generator_ColumnPropNameInRow="AdviserID" msprop:Generator_ColumnPropNameInTable="AdviserIDColumn" msprop:Generator_ColumnVarNameInTable="columnAdviserID" msprop:Generator_UserColumnName="AdviserID" type="xs:int" />
+              <xs:element name="AdviserID" msprop:Generator_ColumnPropNameInTable="AdviserIDColumn" msprop:Generator_ColumnPropNameInRow="AdviserID" msprop:Generator_UserColumnName="AdviserID" msprop:Generator_ColumnVarNameInTable="columnAdviserID" type="xs:int" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="AdvisingReportCourse" msprop:Generator_RowEvHandlerName="AdvisingReportCourseRowChangeEventHandler" msprop:Generator_RowDeletedName="AdvisingReportCourseRowDeleted" msprop:Generator_RowDeletingName="AdvisingReportCourseRowDeleting" msprop:Generator_RowEvArgName="AdvisingReportCourseRowChangeEvent" msprop:Generator_TablePropName="AdvisingReportCourse" msprop:Generator_RowChangedName="AdvisingReportCourseRowChanged" msprop:Generator_RowChangingName="AdvisingReportCourseRowChanging" msprop:Generator_TableClassName="AdvisingReportCourseDataTable" msprop:Generator_RowClassName="AdvisingReportCourseRow" msprop:Generator_TableVarName="tableAdvisingReportCourse" msprop:Generator_UserTableName="AdvisingReportCourse">
+        <xs:element name="AdvisingReportCourse" msprop:Generator_RowEvHandlerName="AdvisingReportCourseRowChangeEventHandler" msprop:Generator_RowDeletedName="AdvisingReportCourseRowDeleted" msprop:Generator_RowDeletingName="AdvisingReportCourseRowDeleting" msprop:Generator_RowEvArgName="AdvisingReportCourseRowChangeEvent" msprop:Generator_TablePropName="AdvisingReportCourse" msprop:Generator_RowChangedName="AdvisingReportCourseRowChanged" msprop:Generator_UserTableName="AdvisingReportCourse" msprop:Generator_RowChangingName="AdvisingReportCourseRowChanging" msprop:Generator_RowClassName="AdvisingReportCourseRow" msprop:Generator_TableClassName="AdvisingReportCourseDataTable" msprop:Generator_TableVarName="tableAdvisingReportCourse">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="ReportID" msprop:Generator_ColumnPropNameInRow="ReportID" msprop:Generator_ColumnPropNameInTable="ReportIDColumn" msprop:Generator_ColumnVarNameInTable="columnReportID" msprop:Generator_UserColumnName="ReportID" type="xs:int" />
-              <xs:element name="CourseID" msprop:Generator_ColumnPropNameInRow="CourseID" msprop:Generator_ColumnPropNameInTable="CourseIDColumn" msprop:Generator_ColumnVarNameInTable="columnCourseID" msprop:Generator_UserColumnName="CourseID" type="xs:int" />
-              <xs:element name="IsEligible" msprop:Generator_ColumnPropNameInRow="IsEligible" msprop:Generator_ColumnPropNameInTable="IsEligibleColumn" msprop:Generator_ColumnVarNameInTable="columnIsEligible" msprop:Generator_UserColumnName="IsEligible" type="xs:boolean" minOccurs="0" />
-              <xs:element name="IsRecommended" msprop:Generator_ColumnPropNameInRow="IsRecommended" msprop:Generator_ColumnPropNameInTable="IsRecommendedColumn" msprop:Generator_ColumnVarNameInTable="columnIsRecommended" msprop:Generator_UserColumnName="IsRecommended" type="xs:boolean" minOccurs="0" />
+              <xs:element name="ReportID" msprop:Generator_ColumnPropNameInTable="ReportIDColumn" msprop:Generator_ColumnPropNameInRow="ReportID" msprop:Generator_UserColumnName="ReportID" msprop:Generator_ColumnVarNameInTable="columnReportID" type="xs:int" />
+              <xs:element name="CourseID" msprop:Generator_ColumnPropNameInTable="CourseIDColumn" msprop:Generator_ColumnPropNameInRow="CourseID" msprop:Generator_UserColumnName="CourseID" msprop:Generator_ColumnVarNameInTable="columnCourseID" type="xs:int" />
+              <xs:element name="IsEligible" msprop:Generator_ColumnPropNameInTable="IsEligibleColumn" msprop:Generator_ColumnPropNameInRow="IsEligible" msprop:Generator_UserColumnName="IsEligible" msprop:Generator_ColumnVarNameInTable="columnIsEligible" type="xs:boolean" minOccurs="0" />
+              <xs:element name="IsRecommended" msprop:Generator_ColumnPropNameInTable="IsRecommendedColumn" msprop:Generator_ColumnPropNameInRow="IsRecommended" msprop:Generator_UserColumnName="IsRecommended" msprop:Generator_ColumnVarNameInTable="columnIsRecommended" type="xs:boolean" minOccurs="0" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="Course" msprop:Generator_RowEvHandlerName="CourseRowChangeEventHandler" msprop:Generator_RowDeletedName="CourseRowDeleted" msprop:Generator_RowDeletingName="CourseRowDeleting" msprop:Generator_RowEvArgName="CourseRowChangeEvent" msprop:Generator_TablePropName="Course" msprop:Generator_RowChangedName="CourseRowChanged" msprop:Generator_RowChangingName="CourseRowChanging" msprop:Generator_TableClassName="CourseDataTable" msprop:Generator_RowClassName="CourseRow" msprop:Generator_TableVarName="tableCourse" msprop:Generator_UserTableName="Course">
+        <xs:element name="Course" msprop:Generator_RowEvHandlerName="CourseRowChangeEventHandler" msprop:Generator_RowDeletedName="CourseRowDeleted" msprop:Generator_RowDeletingName="CourseRowDeleting" msprop:Generator_RowEvArgName="CourseRowChangeEvent" msprop:Generator_TablePropName="Course" msprop:Generator_RowChangedName="CourseRowChanged" msprop:Generator_UserTableName="Course" msprop:Generator_RowChangingName="CourseRowChanging" msprop:Generator_RowClassName="CourseRow" msprop:Generator_TableClassName="CourseDataTable" msprop:Generator_TableVarName="tableCourse">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="CourseID" msprop:Generator_ColumnPropNameInRow="CourseID" msprop:Generator_ColumnPropNameInTable="CourseIDColumn" msprop:Generator_ColumnVarNameInTable="columnCourseID" msprop:Generator_UserColumnName="CourseID" type="xs:int" />
-              <xs:element name="CourseCode" msprop:Generator_ColumnPropNameInRow="CourseCode" msprop:Generator_ColumnPropNameInTable="CourseCodeColumn" msprop:Generator_ColumnVarNameInTable="columnCourseCode" msprop:Generator_UserColumnName="CourseCode">
+              <xs:element name="CourseID" msprop:Generator_ColumnPropNameInTable="CourseIDColumn" msprop:Generator_ColumnPropNameInRow="CourseID" msprop:Generator_UserColumnName="CourseID" msprop:Generator_ColumnVarNameInTable="columnCourseID" type="xs:int" />
+              <xs:element name="CourseCode" msprop:Generator_ColumnPropNameInTable="CourseCodeColumn" msprop:Generator_ColumnPropNameInRow="CourseCode" msprop:Generator_UserColumnName="CourseCode" msprop:Generator_ColumnVarNameInTable="columnCourseCode">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="30" />
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
-              <xs:element name="Title" msprop:Generator_ColumnPropNameInRow="Title" msprop:Generator_ColumnPropNameInTable="TitleColumn" msprop:Generator_ColumnVarNameInTable="columnTitle" msprop:Generator_UserColumnName="Title" minOccurs="0">
+              <xs:element name="Title" msprop:Generator_ColumnPropNameInTable="TitleColumn" msprop:Generator_ColumnPropNameInRow="Title" msprop:Generator_UserColumnName="Title" msprop:Generator_ColumnVarNameInTable="columnTitle" minOccurs="0">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="160" />
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
-              <xs:element name="CreditHours" msprop:Generator_ColumnPropNameInRow="CreditHours" msprop:Generator_ColumnPropNameInTable="CreditHoursColumn" msprop:Generator_ColumnVarNameInTable="columnCreditHours" msprop:Generator_UserColumnName="CreditHours" type="xs:int" minOccurs="0" />
-              <xs:element name="Description" msprop:Generator_ColumnPropNameInRow="Description" msprop:Generator_ColumnPropNameInTable="DescriptionColumn" msprop:Generator_ColumnVarNameInTable="columnDescription" msprop:Generator_UserColumnName="Description" minOccurs="0">
+              <xs:element name="CreditHours" msprop:Generator_ColumnPropNameInTable="CreditHoursColumn" msprop:Generator_ColumnPropNameInRow="CreditHours" msprop:Generator_UserColumnName="CreditHours" msprop:Generator_ColumnVarNameInTable="columnCreditHours" type="xs:int" minOccurs="0" />
+              <xs:element name="Description" msprop:Generator_ColumnPropNameInTable="DescriptionColumn" msprop:Generator_ColumnPropNameInRow="Description" msprop:Generator_UserColumnName="Description" msprop:Generator_ColumnVarNameInTable="columnDescription" minOccurs="0">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="1500" />
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
-              <xs:element name="CourseCategory" msprop:Generator_ColumnPropNameInRow="CourseCategory" msprop:Generator_ColumnPropNameInTable="CourseCategoryColumn" msprop:Generator_ColumnVarNameInTable="columnCourseCategory" msprop:Generator_UserColumnName="CourseCategory" minOccurs="0">
+              <xs:element name="CourseCategory" msprop:Generator_ColumnPropNameInTable="CourseCategoryColumn" msprop:Generator_ColumnPropNameInRow="CourseCategory" msprop:Generator_UserColumnName="CourseCategory" msprop:Generator_ColumnVarNameInTable="columnCourseCategory" minOccurs="0">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="40" />
@@ -1219,11 +1257,11 @@ SELECT UserID, FullName, Email, PasswordHash, IsActive FROM [User] WHERE (UserID
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="CourseAdvisingReport" msprop:Generator_RowEvHandlerName="CourseAdvisingReportRowChangeEventHandler" msprop:Generator_RowDeletedName="CourseAdvisingReportRowDeleted" msprop:Generator_RowDeletingName="CourseAdvisingReportRowDeleting" msprop:Generator_RowEvArgName="CourseAdvisingReportRowChangeEvent" msprop:Generator_TablePropName="CourseAdvisingReport" msprop:Generator_RowChangedName="CourseAdvisingReportRowChanged" msprop:Generator_RowChangingName="CourseAdvisingReportRowChanging" msprop:Generator_TableClassName="CourseAdvisingReportDataTable" msprop:Generator_RowClassName="CourseAdvisingReportRow" msprop:Generator_TableVarName="tableCourseAdvisingReport" msprop:Generator_UserTableName="CourseAdvisingReport">
+        <xs:element name="CourseAdvisingReport" msprop:Generator_RowEvHandlerName="CourseAdvisingReportRowChangeEventHandler" msprop:Generator_RowDeletedName="CourseAdvisingReportRowDeleted" msprop:Generator_RowDeletingName="CourseAdvisingReportRowDeleting" msprop:Generator_RowEvArgName="CourseAdvisingReportRowChangeEvent" msprop:Generator_TablePropName="CourseAdvisingReport" msprop:Generator_RowChangedName="CourseAdvisingReportRowChanged" msprop:Generator_UserTableName="CourseAdvisingReport" msprop:Generator_RowChangingName="CourseAdvisingReportRowChanging" msprop:Generator_RowClassName="CourseAdvisingReportRow" msprop:Generator_TableClassName="CourseAdvisingReportDataTable" msprop:Generator_TableVarName="tableCourseAdvisingReport">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="ReportID" msprop:Generator_ColumnPropNameInRow="ReportID" msprop:Generator_ColumnPropNameInTable="ReportIDColumn" msprop:Generator_ColumnVarNameInTable="columnReportID" msprop:Generator_UserColumnName="ReportID" type="xs:int" />
-              <xs:element name="AdvisingNotes" msprop:Generator_ColumnPropNameInRow="AdvisingNotes" msprop:Generator_ColumnPropNameInTable="AdvisingNotesColumn" msprop:Generator_ColumnVarNameInTable="columnAdvisingNotes" msprop:Generator_UserColumnName="AdvisingNotes" minOccurs="0">
+              <xs:element name="ReportID" msprop:Generator_ColumnPropNameInTable="ReportIDColumn" msprop:Generator_ColumnPropNameInRow="ReportID" msprop:Generator_UserColumnName="ReportID" msprop:Generator_ColumnVarNameInTable="columnReportID" type="xs:int" />
+              <xs:element name="AdvisingNotes" msprop:Generator_ColumnPropNameInTable="AdvisingNotesColumn" msprop:Generator_ColumnPropNameInRow="AdvisingNotes" msprop:Generator_UserColumnName="AdvisingNotes" msprop:Generator_ColumnVarNameInTable="columnAdvisingNotes" minOccurs="0">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="2000" />
@@ -1233,113 +1271,113 @@ SELECT UserID, FullName, Email, PasswordHash, IsActive FROM [User] WHERE (UserID
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="CourseOffering" msprop:Generator_RowEvHandlerName="CourseOfferingRowChangeEventHandler" msprop:Generator_RowDeletedName="CourseOfferingRowDeleted" msprop:Generator_RowDeletingName="CourseOfferingRowDeleting" msprop:Generator_RowEvArgName="CourseOfferingRowChangeEvent" msprop:Generator_TablePropName="CourseOffering" msprop:Generator_RowChangedName="CourseOfferingRowChanged" msprop:Generator_RowChangingName="CourseOfferingRowChanging" msprop:Generator_TableClassName="CourseOfferingDataTable" msprop:Generator_RowClassName="CourseOfferingRow" msprop:Generator_TableVarName="tableCourseOffering" msprop:Generator_UserTableName="CourseOffering">
+        <xs:element name="CourseOffering" msprop:Generator_RowEvHandlerName="CourseOfferingRowChangeEventHandler" msprop:Generator_RowDeletedName="CourseOfferingRowDeleted" msprop:Generator_RowDeletingName="CourseOfferingRowDeleting" msprop:Generator_RowEvArgName="CourseOfferingRowChangeEvent" msprop:Generator_TablePropName="CourseOffering" msprop:Generator_RowChangedName="CourseOfferingRowChanged" msprop:Generator_UserTableName="CourseOffering" msprop:Generator_RowChangingName="CourseOfferingRowChanging" msprop:Generator_RowClassName="CourseOfferingRow" msprop:Generator_TableClassName="CourseOfferingDataTable" msprop:Generator_TableVarName="tableCourseOffering">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="CourseOfferingID" msprop:Generator_ColumnPropNameInRow="CourseOfferingID" msprop:Generator_ColumnPropNameInTable="CourseOfferingIDColumn" msprop:Generator_ColumnVarNameInTable="columnCourseOfferingID" msprop:Generator_UserColumnName="CourseOfferingID" type="xs:int" />
-              <xs:element name="CourseID" msprop:Generator_ColumnPropNameInRow="CourseID" msprop:Generator_ColumnPropNameInTable="CourseIDColumn" msprop:Generator_ColumnVarNameInTable="columnCourseID" msprop:Generator_UserColumnName="CourseID" type="xs:int" />
-              <xs:element name="SemesterID" msprop:Generator_ColumnPropNameInRow="SemesterID" msprop:Generator_ColumnPropNameInTable="SemesterIDColumn" msprop:Generator_ColumnVarNameInTable="columnSemesterID" msprop:Generator_UserColumnName="SemesterID" type="xs:int" />
-              <xs:element name="IsAvailable" msprop:Generator_ColumnPropNameInRow="IsAvailable" msprop:Generator_ColumnPropNameInTable="IsAvailableColumn" msprop:Generator_ColumnVarNameInTable="columnIsAvailable" msprop:Generator_UserColumnName="IsAvailable" type="xs:boolean" minOccurs="0" />
+              <xs:element name="CourseOfferingID" msprop:Generator_ColumnPropNameInTable="CourseOfferingIDColumn" msprop:Generator_ColumnPropNameInRow="CourseOfferingID" msprop:Generator_UserColumnName="CourseOfferingID" msprop:Generator_ColumnVarNameInTable="columnCourseOfferingID" type="xs:int" />
+              <xs:element name="CourseID" msprop:Generator_ColumnPropNameInTable="CourseIDColumn" msprop:Generator_ColumnPropNameInRow="CourseID" msprop:Generator_UserColumnName="CourseID" msprop:Generator_ColumnVarNameInTable="columnCourseID" type="xs:int" />
+              <xs:element name="SemesterID" msprop:Generator_ColumnPropNameInTable="SemesterIDColumn" msprop:Generator_ColumnPropNameInRow="SemesterID" msprop:Generator_UserColumnName="SemesterID" msprop:Generator_ColumnVarNameInTable="columnSemesterID" type="xs:int" />
+              <xs:element name="IsAvailable" msprop:Generator_ColumnPropNameInTable="IsAvailableColumn" msprop:Generator_ColumnPropNameInRow="IsAvailable" msprop:Generator_UserColumnName="IsAvailable" msprop:Generator_ColumnVarNameInTable="columnIsAvailable" type="xs:boolean" minOccurs="0" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="CoursePlan" msprop:Generator_RowEvHandlerName="CoursePlanRowChangeEventHandler" msprop:Generator_RowDeletedName="CoursePlanRowDeleted" msprop:Generator_RowDeletingName="CoursePlanRowDeleting" msprop:Generator_RowEvArgName="CoursePlanRowChangeEvent" msprop:Generator_TablePropName="CoursePlan" msprop:Generator_RowChangedName="CoursePlanRowChanged" msprop:Generator_RowChangingName="CoursePlanRowChanging" msprop:Generator_TableClassName="CoursePlanDataTable" msprop:Generator_RowClassName="CoursePlanRow" msprop:Generator_TableVarName="tableCoursePlan" msprop:Generator_UserTableName="CoursePlan">
+        <xs:element name="CoursePlan" msprop:Generator_RowEvHandlerName="CoursePlanRowChangeEventHandler" msprop:Generator_RowDeletedName="CoursePlanRowDeleted" msprop:Generator_RowDeletingName="CoursePlanRowDeleting" msprop:Generator_RowEvArgName="CoursePlanRowChangeEvent" msprop:Generator_TablePropName="CoursePlan" msprop:Generator_RowChangedName="CoursePlanRowChanged" msprop:Generator_UserTableName="CoursePlan" msprop:Generator_RowChangingName="CoursePlanRowChanging" msprop:Generator_RowClassName="CoursePlanRow" msprop:Generator_TableClassName="CoursePlanDataTable" msprop:Generator_TableVarName="tableCoursePlan">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="CoursePlanID" msprop:Generator_ColumnPropNameInRow="CoursePlanID" msprop:Generator_ColumnPropNameInTable="CoursePlanIDColumn" msprop:Generator_ColumnVarNameInTable="columnCoursePlanID" msprop:Generator_UserColumnName="CoursePlanID" type="xs:int" />
-              <xs:element name="StudentID" msprop:Generator_ColumnPropNameInRow="StudentID" msprop:Generator_ColumnPropNameInTable="StudentIDColumn" msprop:Generator_ColumnVarNameInTable="columnStudentID" msprop:Generator_UserColumnName="StudentID" type="xs:int" />
-              <xs:element name="AdviserID" msprop:Generator_ColumnPropNameInRow="AdviserID" msprop:Generator_ColumnPropNameInTable="AdviserIDColumn" msprop:Generator_ColumnVarNameInTable="columnAdviserID" msprop:Generator_UserColumnName="AdviserID" type="xs:int" />
-              <xs:element name="Status" msprop:Generator_ColumnPropNameInRow="Status" msprop:Generator_ColumnPropNameInTable="StatusColumn" msprop:Generator_ColumnVarNameInTable="columnStatus" msprop:Generator_UserColumnName="Status" minOccurs="0">
+              <xs:element name="CoursePlanID" msprop:Generator_ColumnPropNameInTable="CoursePlanIDColumn" msprop:Generator_ColumnPropNameInRow="CoursePlanID" msprop:Generator_UserColumnName="CoursePlanID" msprop:Generator_ColumnVarNameInTable="columnCoursePlanID" type="xs:int" />
+              <xs:element name="StudentID" msprop:Generator_ColumnPropNameInTable="StudentIDColumn" msprop:Generator_ColumnPropNameInRow="StudentID" msprop:Generator_UserColumnName="StudentID" msprop:Generator_ColumnVarNameInTable="columnStudentID" type="xs:int" />
+              <xs:element name="AdviserID" msprop:Generator_ColumnPropNameInTable="AdviserIDColumn" msprop:Generator_ColumnPropNameInRow="AdviserID" msprop:Generator_UserColumnName="AdviserID" msprop:Generator_ColumnVarNameInTable="columnAdviserID" type="xs:int" />
+              <xs:element name="Status" msprop:Generator_ColumnPropNameInTable="StatusColumn" msprop:Generator_ColumnPropNameInRow="Status" msprop:Generator_UserColumnName="Status" msprop:Generator_ColumnVarNameInTable="columnStatus" minOccurs="0">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="30" />
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
-              <xs:element name="SubmittedDate" msprop:Generator_ColumnPropNameInRow="SubmittedDate" msprop:Generator_ColumnPropNameInTable="SubmittedDateColumn" msprop:Generator_ColumnVarNameInTable="columnSubmittedDate" msprop:Generator_UserColumnName="SubmittedDate" type="xs:dateTime" minOccurs="0" />
-              <xs:element name="ReviewedDate" msprop:Generator_ColumnPropNameInRow="ReviewedDate" msprop:Generator_ColumnPropNameInTable="ReviewedDateColumn" msprop:Generator_ColumnVarNameInTable="columnReviewedDate" msprop:Generator_UserColumnName="ReviewedDate" type="xs:dateTime" minOccurs="0" />
-              <xs:element name="AdviserRemarks" msprop:Generator_ColumnPropNameInRow="AdviserRemarks" msprop:Generator_ColumnPropNameInTable="AdviserRemarksColumn" msprop:Generator_ColumnVarNameInTable="columnAdviserRemarks" msprop:Generator_UserColumnName="AdviserRemarks" minOccurs="0">
+              <xs:element name="SubmittedDate" msprop:Generator_ColumnPropNameInTable="SubmittedDateColumn" msprop:Generator_ColumnPropNameInRow="SubmittedDate" msprop:Generator_UserColumnName="SubmittedDate" msprop:Generator_ColumnVarNameInTable="columnSubmittedDate" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="ReviewedDate" msprop:Generator_ColumnPropNameInTable="ReviewedDateColumn" msprop:Generator_ColumnPropNameInRow="ReviewedDate" msprop:Generator_UserColumnName="ReviewedDate" msprop:Generator_ColumnVarNameInTable="columnReviewedDate" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="AdviserRemarks" msprop:Generator_ColumnPropNameInTable="AdviserRemarksColumn" msprop:Generator_ColumnPropNameInRow="AdviserRemarks" msprop:Generator_UserColumnName="AdviserRemarks" msprop:Generator_ColumnVarNameInTable="columnAdviserRemarks" minOccurs="0">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="1500" />
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
-              <xs:element name="SemesterID" msprop:Generator_ColumnPropNameInRow="SemesterID" msprop:Generator_ColumnPropNameInTable="SemesterIDColumn" msprop:Generator_ColumnVarNameInTable="columnSemesterID" msprop:Generator_UserColumnName="SemesterID" type="xs:int" />
+              <xs:element name="SemesterID" msprop:Generator_ColumnPropNameInTable="SemesterIDColumn" msprop:Generator_ColumnPropNameInRow="SemesterID" msprop:Generator_UserColumnName="SemesterID" msprop:Generator_ColumnVarNameInTable="columnSemesterID" type="xs:int" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="CoursePlanCourseOffering" msprop:Generator_RowEvHandlerName="CoursePlanCourseOfferingRowChangeEventHandler" msprop:Generator_RowDeletedName="CoursePlanCourseOfferingRowDeleted" msprop:Generator_RowDeletingName="CoursePlanCourseOfferingRowDeleting" msprop:Generator_RowEvArgName="CoursePlanCourseOfferingRowChangeEvent" msprop:Generator_TablePropName="CoursePlanCourseOffering" msprop:Generator_RowChangedName="CoursePlanCourseOfferingRowChanged" msprop:Generator_RowChangingName="CoursePlanCourseOfferingRowChanging" msprop:Generator_TableClassName="CoursePlanCourseOfferingDataTable" msprop:Generator_RowClassName="CoursePlanCourseOfferingRow" msprop:Generator_TableVarName="tableCoursePlanCourseOffering" msprop:Generator_UserTableName="CoursePlanCourseOffering">
+        <xs:element name="CoursePlanCourseOffering" msprop:Generator_RowEvHandlerName="CoursePlanCourseOfferingRowChangeEventHandler" msprop:Generator_RowDeletedName="CoursePlanCourseOfferingRowDeleted" msprop:Generator_RowDeletingName="CoursePlanCourseOfferingRowDeleting" msprop:Generator_RowEvArgName="CoursePlanCourseOfferingRowChangeEvent" msprop:Generator_TablePropName="CoursePlanCourseOffering" msprop:Generator_RowChangedName="CoursePlanCourseOfferingRowChanged" msprop:Generator_UserTableName="CoursePlanCourseOffering" msprop:Generator_RowChangingName="CoursePlanCourseOfferingRowChanging" msprop:Generator_RowClassName="CoursePlanCourseOfferingRow" msprop:Generator_TableClassName="CoursePlanCourseOfferingDataTable" msprop:Generator_TableVarName="tableCoursePlanCourseOffering">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="CoursePlanID" msprop:Generator_ColumnPropNameInRow="CoursePlanID" msprop:Generator_ColumnPropNameInTable="CoursePlanIDColumn" msprop:Generator_ColumnVarNameInTable="columnCoursePlanID" msprop:Generator_UserColumnName="CoursePlanID" type="xs:int" />
-              <xs:element name="CourseOfferingID" msprop:Generator_ColumnPropNameInRow="CourseOfferingID" msprop:Generator_ColumnPropNameInTable="CourseOfferingIDColumn" msprop:Generator_ColumnVarNameInTable="columnCourseOfferingID" msprop:Generator_UserColumnName="CourseOfferingID" type="xs:int" />
+              <xs:element name="CoursePlanID" msprop:Generator_ColumnPropNameInTable="CoursePlanIDColumn" msprop:Generator_ColumnPropNameInRow="CoursePlanID" msprop:Generator_UserColumnName="CoursePlanID" msprop:Generator_ColumnVarNameInTable="columnCoursePlanID" type="xs:int" />
+              <xs:element name="CourseOfferingID" msprop:Generator_ColumnPropNameInTable="CourseOfferingIDColumn" msprop:Generator_ColumnPropNameInRow="CourseOfferingID" msprop:Generator_UserColumnName="CourseOfferingID" msprop:Generator_ColumnVarNameInTable="columnCourseOfferingID" type="xs:int" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="CourseRequirement" msprop:Generator_RowEvHandlerName="CourseRequirementRowChangeEventHandler" msprop:Generator_RowDeletedName="CourseRequirementRowDeleted" msprop:Generator_RowDeletingName="CourseRequirementRowDeleting" msprop:Generator_RowEvArgName="CourseRequirementRowChangeEvent" msprop:Generator_TablePropName="CourseRequirement" msprop:Generator_RowChangedName="CourseRequirementRowChanged" msprop:Generator_RowChangingName="CourseRequirementRowChanging" msprop:Generator_TableClassName="CourseRequirementDataTable" msprop:Generator_RowClassName="CourseRequirementRow" msprop:Generator_TableVarName="tableCourseRequirement" msprop:Generator_UserTableName="CourseRequirement">
+        <xs:element name="CourseRequirement" msprop:Generator_RowEvHandlerName="CourseRequirementRowChangeEventHandler" msprop:Generator_RowDeletedName="CourseRequirementRowDeleted" msprop:Generator_RowDeletingName="CourseRequirementRowDeleting" msprop:Generator_RowEvArgName="CourseRequirementRowChangeEvent" msprop:Generator_TablePropName="CourseRequirement" msprop:Generator_RowChangedName="CourseRequirementRowChanged" msprop:Generator_UserTableName="CourseRequirement" msprop:Generator_RowChangingName="CourseRequirementRowChanging" msprop:Generator_RowClassName="CourseRequirementRow" msprop:Generator_TableClassName="CourseRequirementDataTable" msprop:Generator_TableVarName="tableCourseRequirement">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="CourseID" msprop:Generator_ColumnPropNameInRow="CourseID" msprop:Generator_ColumnPropNameInTable="CourseIDColumn" msprop:Generator_ColumnVarNameInTable="columnCourseID" msprop:Generator_UserColumnName="CourseID" type="xs:int" />
-              <xs:element name="RelatedCourseID" msprop:Generator_ColumnPropNameInRow="RelatedCourseID" msprop:Generator_ColumnPropNameInTable="RelatedCourseIDColumn" msprop:Generator_ColumnVarNameInTable="columnRelatedCourseID" msprop:Generator_UserColumnName="RelatedCourseID" type="xs:int" />
-              <xs:element name="RequirementType" msprop:Generator_ColumnPropNameInRow="RequirementType" msprop:Generator_ColumnPropNameInTable="RequirementTypeColumn" msprop:Generator_ColumnVarNameInTable="columnRequirementType" msprop:Generator_UserColumnName="RequirementType">
+              <xs:element name="CourseID" msprop:Generator_ColumnPropNameInTable="CourseIDColumn" msprop:Generator_ColumnPropNameInRow="CourseID" msprop:Generator_UserColumnName="CourseID" msprop:Generator_ColumnVarNameInTable="columnCourseID" type="xs:int" />
+              <xs:element name="RelatedCourseID" msprop:Generator_ColumnPropNameInTable="RelatedCourseIDColumn" msprop:Generator_ColumnPropNameInRow="RelatedCourseID" msprop:Generator_UserColumnName="RelatedCourseID" msprop:Generator_ColumnVarNameInTable="columnRelatedCourseID" type="xs:int" />
+              <xs:element name="RequirementType" msprop:Generator_ColumnPropNameInTable="RequirementTypeColumn" msprop:Generator_ColumnPropNameInRow="RequirementType" msprop:Generator_UserColumnName="RequirementType" msprop:Generator_ColumnVarNameInTable="columnRequirementType">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="30" />
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
-              <xs:element name="RequirementID" msdata:ReadOnly="true" msdata:AutoIncrement="true" msdata:AutoIncrementSeed="-1" msdata:AutoIncrementStep="-1" msprop:Generator_ColumnPropNameInRow="RequirementID" msprop:Generator_ColumnPropNameInTable="RequirementIDColumn" msprop:Generator_ColumnVarNameInTable="columnRequirementID" msprop:Generator_UserColumnName="RequirementID" type="xs:int" />
+              <xs:element name="RequirementID" msdata:ReadOnly="true" msdata:AutoIncrement="true" msdata:AutoIncrementSeed="-1" msdata:AutoIncrementStep="-1" msprop:Generator_ColumnPropNameInTable="RequirementIDColumn" msprop:Generator_ColumnPropNameInRow="RequirementID" msprop:Generator_UserColumnName="RequirementID" msprop:Generator_ColumnVarNameInTable="columnRequirementID" type="xs:int" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="Curriculum" msprop:Generator_RowEvHandlerName="CurriculumRowChangeEventHandler" msprop:Generator_RowDeletedName="CurriculumRowDeleted" msprop:Generator_RowDeletingName="CurriculumRowDeleting" msprop:Generator_RowEvArgName="CurriculumRowChangeEvent" msprop:Generator_TablePropName="Curriculum" msprop:Generator_RowChangedName="CurriculumRowChanged" msprop:Generator_RowChangingName="CurriculumRowChanging" msprop:Generator_TableClassName="CurriculumDataTable" msprop:Generator_RowClassName="CurriculumRow" msprop:Generator_TableVarName="tableCurriculum" msprop:Generator_UserTableName="Curriculum">
+        <xs:element name="Curriculum" msprop:Generator_RowEvHandlerName="CurriculumRowChangeEventHandler" msprop:Generator_RowDeletedName="CurriculumRowDeleted" msprop:Generator_RowDeletingName="CurriculumRowDeleting" msprop:Generator_RowEvArgName="CurriculumRowChangeEvent" msprop:Generator_TablePropName="Curriculum" msprop:Generator_RowChangedName="CurriculumRowChanged" msprop:Generator_UserTableName="Curriculum" msprop:Generator_RowChangingName="CurriculumRowChanging" msprop:Generator_RowClassName="CurriculumRow" msprop:Generator_TableClassName="CurriculumDataTable" msprop:Generator_TableVarName="tableCurriculum">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="CurriculumID" msprop:Generator_ColumnPropNameInRow="CurriculumID" msprop:Generator_ColumnPropNameInTable="CurriculumIDColumn" msprop:Generator_ColumnVarNameInTable="columnCurriculumID" msprop:Generator_UserColumnName="CurriculumID" type="xs:int" />
-              <xs:element name="SpecializationID" msprop:Generator_ColumnPropNameInRow="SpecializationID" msprop:Generator_ColumnPropNameInTable="SpecializationIDColumn" msprop:Generator_ColumnVarNameInTable="columnSpecializationID" msprop:Generator_UserColumnName="SpecializationID" type="xs:int" />
+              <xs:element name="CurriculumID" msprop:Generator_ColumnPropNameInTable="CurriculumIDColumn" msprop:Generator_ColumnPropNameInRow="CurriculumID" msprop:Generator_UserColumnName="CurriculumID" msprop:Generator_ColumnVarNameInTable="columnCurriculumID" type="xs:int" />
+              <xs:element name="SpecializationID" msprop:Generator_ColumnPropNameInTable="SpecializationIDColumn" msprop:Generator_ColumnPropNameInRow="SpecializationID" msprop:Generator_UserColumnName="SpecializationID" msprop:Generator_ColumnVarNameInTable="columnSpecializationID" type="xs:int" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="CurriculumCourse" msprop:Generator_RowEvHandlerName="CurriculumCourseRowChangeEventHandler" msprop:Generator_RowDeletedName="CurriculumCourseRowDeleted" msprop:Generator_RowDeletingName="CurriculumCourseRowDeleting" msprop:Generator_RowEvArgName="CurriculumCourseRowChangeEvent" msprop:Generator_TablePropName="CurriculumCourse" msprop:Generator_RowChangedName="CurriculumCourseRowChanged" msprop:Generator_RowChangingName="CurriculumCourseRowChanging" msprop:Generator_TableClassName="CurriculumCourseDataTable" msprop:Generator_RowClassName="CurriculumCourseRow" msprop:Generator_TableVarName="tableCurriculumCourse" msprop:Generator_UserTableName="CurriculumCourse">
+        <xs:element name="CurriculumCourse" msprop:Generator_RowEvHandlerName="CurriculumCourseRowChangeEventHandler" msprop:Generator_RowDeletedName="CurriculumCourseRowDeleted" msprop:Generator_RowDeletingName="CurriculumCourseRowDeleting" msprop:Generator_RowEvArgName="CurriculumCourseRowChangeEvent" msprop:Generator_TablePropName="CurriculumCourse" msprop:Generator_RowChangedName="CurriculumCourseRowChanged" msprop:Generator_UserTableName="CurriculumCourse" msprop:Generator_RowChangingName="CurriculumCourseRowChanging" msprop:Generator_RowClassName="CurriculumCourseRow" msprop:Generator_TableClassName="CurriculumCourseDataTable" msprop:Generator_TableVarName="tableCurriculumCourse">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="CurriculumID" msprop:Generator_ColumnPropNameInRow="CurriculumID" msprop:Generator_ColumnPropNameInTable="CurriculumIDColumn" msprop:Generator_ColumnVarNameInTable="columnCurriculumID" msprop:Generator_UserColumnName="CurriculumID" type="xs:int" />
-              <xs:element name="CourseID" msprop:Generator_ColumnPropNameInRow="CourseID" msprop:Generator_ColumnPropNameInTable="CourseIDColumn" msprop:Generator_ColumnVarNameInTable="columnCourseID" msprop:Generator_UserColumnName="CourseID" type="xs:int" />
+              <xs:element name="CurriculumID" msprop:Generator_ColumnPropNameInTable="CurriculumIDColumn" msprop:Generator_ColumnPropNameInRow="CurriculumID" msprop:Generator_UserColumnName="CurriculumID" msprop:Generator_ColumnVarNameInTable="columnCurriculumID" type="xs:int" />
+              <xs:element name="CourseID" msprop:Generator_ColumnPropNameInTable="CourseIDColumn" msprop:Generator_ColumnPropNameInRow="CourseID" msprop:Generator_UserColumnName="CourseID" msprop:Generator_ColumnVarNameInTable="columnCourseID" type="xs:int" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="Enrollment" msprop:Generator_RowEvHandlerName="EnrollmentRowChangeEventHandler" msprop:Generator_RowDeletedName="EnrollmentRowDeleted" msprop:Generator_RowDeletingName="EnrollmentRowDeleting" msprop:Generator_RowEvArgName="EnrollmentRowChangeEvent" msprop:Generator_TablePropName="Enrollment" msprop:Generator_RowChangedName="EnrollmentRowChanged" msprop:Generator_RowChangingName="EnrollmentRowChanging" msprop:Generator_TableClassName="EnrollmentDataTable" msprop:Generator_RowClassName="EnrollmentRow" msprop:Generator_TableVarName="tableEnrollment" msprop:Generator_UserTableName="Enrollment">
+        <xs:element name="Enrollment" msprop:Generator_RowEvHandlerName="EnrollmentRowChangeEventHandler" msprop:Generator_RowDeletedName="EnrollmentRowDeleted" msprop:Generator_RowDeletingName="EnrollmentRowDeleting" msprop:Generator_RowEvArgName="EnrollmentRowChangeEvent" msprop:Generator_TablePropName="Enrollment" msprop:Generator_RowChangedName="EnrollmentRowChanged" msprop:Generator_UserTableName="Enrollment" msprop:Generator_RowChangingName="EnrollmentRowChanging" msprop:Generator_RowClassName="EnrollmentRow" msprop:Generator_TableClassName="EnrollmentDataTable" msprop:Generator_TableVarName="tableEnrollment">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="StudentID" msprop:Generator_ColumnPropNameInRow="StudentID" msprop:Generator_ColumnPropNameInTable="StudentIDColumn" msprop:Generator_ColumnVarNameInTable="columnStudentID" msprop:Generator_UserColumnName="StudentID" type="xs:int" />
-              <xs:element name="CourseOfferingID" msprop:Generator_ColumnPropNameInRow="CourseOfferingID" msprop:Generator_ColumnPropNameInTable="CourseOfferingIDColumn" msprop:Generator_ColumnVarNameInTable="columnCourseOfferingID" msprop:Generator_UserColumnName="CourseOfferingID" type="xs:int" />
-              <xs:element name="Status" msprop:Generator_ColumnPropNameInRow="Status" msprop:Generator_ColumnPropNameInTable="StatusColumn" msprop:Generator_ColumnVarNameInTable="columnStatus" msprop:Generator_UserColumnName="Status">
+              <xs:element name="StudentID" msprop:Generator_ColumnPropNameInTable="StudentIDColumn" msprop:Generator_ColumnPropNameInRow="StudentID" msprop:Generator_UserColumnName="StudentID" msprop:Generator_ColumnVarNameInTable="columnStudentID" type="xs:int" />
+              <xs:element name="CourseOfferingID" msprop:Generator_ColumnPropNameInTable="CourseOfferingIDColumn" msprop:Generator_ColumnPropNameInRow="CourseOfferingID" msprop:Generator_UserColumnName="CourseOfferingID" msprop:Generator_ColumnVarNameInTable="columnCourseOfferingID" type="xs:int" />
+              <xs:element name="Status" msprop:Generator_ColumnPropNameInTable="StatusColumn" msprop:Generator_ColumnPropNameInRow="Status" msprop:Generator_UserColumnName="Status" msprop:Generator_ColumnVarNameInTable="columnStatus">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="30" />
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
-              <xs:element name="FinalMark" msprop:Generator_ColumnPropNameInRow="FinalMark" msprop:Generator_ColumnPropNameInTable="FinalMarkColumn" msprop:Generator_ColumnVarNameInTable="columnFinalMark" msprop:Generator_UserColumnName="FinalMark" type="xs:decimal" minOccurs="0" />
-              <xs:element name="EnrollmentID" msdata:ReadOnly="true" msdata:AutoIncrement="true" msdata:AutoIncrementSeed="-1" msdata:AutoIncrementStep="-1" msprop:Generator_ColumnPropNameInRow="EnrollmentID" msprop:Generator_ColumnPropNameInTable="EnrollmentIDColumn" msprop:Generator_ColumnVarNameInTable="columnEnrollmentID" msprop:Generator_UserColumnName="EnrollmentID" type="xs:int" />
+              <xs:element name="FinalMark" msprop:Generator_ColumnPropNameInTable="FinalMarkColumn" msprop:Generator_ColumnPropNameInRow="FinalMark" msprop:Generator_UserColumnName="FinalMark" msprop:Generator_ColumnVarNameInTable="columnFinalMark" type="xs:decimal" minOccurs="0" />
+              <xs:element name="EnrollmentID" msdata:ReadOnly="true" msdata:AutoIncrement="true" msdata:AutoIncrementSeed="-1" msdata:AutoIncrementStep="-1" msprop:Generator_ColumnPropNameInTable="EnrollmentIDColumn" msprop:Generator_ColumnPropNameInRow="EnrollmentID" msprop:Generator_UserColumnName="EnrollmentID" msprop:Generator_ColumnVarNameInTable="columnEnrollmentID" type="xs:int" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="ProgressReport" msprop:Generator_RowEvHandlerName="ProgressReportRowChangeEventHandler" msprop:Generator_RowDeletedName="ProgressReportRowDeleted" msprop:Generator_RowDeletingName="ProgressReportRowDeleting" msprop:Generator_RowEvArgName="ProgressReportRowChangeEvent" msprop:Generator_TablePropName="ProgressReport" msprop:Generator_RowChangedName="ProgressReportRowChanged" msprop:Generator_RowChangingName="ProgressReportRowChanging" msprop:Generator_TableClassName="ProgressReportDataTable" msprop:Generator_RowClassName="ProgressReportRow" msprop:Generator_TableVarName="tableProgressReport" msprop:Generator_UserTableName="ProgressReport">
+        <xs:element name="ProgressReport" msprop:Generator_RowEvHandlerName="ProgressReportRowChangeEventHandler" msprop:Generator_RowDeletedName="ProgressReportRowDeleted" msprop:Generator_RowDeletingName="ProgressReportRowDeleting" msprop:Generator_RowEvArgName="ProgressReportRowChangeEvent" msprop:Generator_TablePropName="ProgressReport" msprop:Generator_RowChangedName="ProgressReportRowChanged" msprop:Generator_UserTableName="ProgressReport" msprop:Generator_RowChangingName="ProgressReportRowChanging" msprop:Generator_RowClassName="ProgressReportRow" msprop:Generator_TableClassName="ProgressReportDataTable" msprop:Generator_TableVarName="tableProgressReport">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="ReportID" msprop:Generator_ColumnPropNameInRow="ReportID" msprop:Generator_ColumnPropNameInTable="ReportIDColumn" msprop:Generator_ColumnVarNameInTable="columnReportID" msprop:Generator_UserColumnName="ReportID" type="xs:int" />
-              <xs:element name="ProgressSummary" msprop:Generator_ColumnPropNameInRow="ProgressSummary" msprop:Generator_ColumnPropNameInTable="ProgressSummaryColumn" msprop:Generator_ColumnVarNameInTable="columnProgressSummary" msprop:Generator_UserColumnName="ProgressSummary" type="xs:int" minOccurs="0" />
+              <xs:element name="ReportID" msprop:Generator_ColumnPropNameInTable="ReportIDColumn" msprop:Generator_ColumnPropNameInRow="ReportID" msprop:Generator_UserColumnName="ReportID" msprop:Generator_ColumnVarNameInTable="columnReportID" type="xs:int" />
+              <xs:element name="ProgressSummary" msprop:Generator_ColumnPropNameInTable="ProgressSummaryColumn" msprop:Generator_ColumnPropNameInRow="ProgressSummary" msprop:Generator_UserColumnName="ProgressSummary" msprop:Generator_ColumnVarNameInTable="columnProgressSummary" type="xs:int" minOccurs="0" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="ProgressReportCourse" msprop:Generator_RowEvHandlerName="ProgressReportCourseRowChangeEventHandler" msprop:Generator_RowDeletedName="ProgressReportCourseRowDeleted" msprop:Generator_RowDeletingName="ProgressReportCourseRowDeleting" msprop:Generator_RowEvArgName="ProgressReportCourseRowChangeEvent" msprop:Generator_TablePropName="ProgressReportCourse" msprop:Generator_RowChangedName="ProgressReportCourseRowChanged" msprop:Generator_RowChangingName="ProgressReportCourseRowChanging" msprop:Generator_TableClassName="ProgressReportCourseDataTable" msprop:Generator_RowClassName="ProgressReportCourseRow" msprop:Generator_TableVarName="tableProgressReportCourse" msprop:Generator_UserTableName="ProgressReportCourse">
+        <xs:element name="ProgressReportCourse" msprop:Generator_RowEvHandlerName="ProgressReportCourseRowChangeEventHandler" msprop:Generator_RowDeletedName="ProgressReportCourseRowDeleted" msprop:Generator_RowDeletingName="ProgressReportCourseRowDeleting" msprop:Generator_RowEvArgName="ProgressReportCourseRowChangeEvent" msprop:Generator_TablePropName="ProgressReportCourse" msprop:Generator_RowChangedName="ProgressReportCourseRowChanged" msprop:Generator_UserTableName="ProgressReportCourse" msprop:Generator_RowChangingName="ProgressReportCourseRowChanging" msprop:Generator_RowClassName="ProgressReportCourseRow" msprop:Generator_TableClassName="ProgressReportCourseDataTable" msprop:Generator_TableVarName="tableProgressReportCourse">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="ReportID" msprop:Generator_ColumnPropNameInRow="ReportID" msprop:Generator_ColumnPropNameInTable="ReportIDColumn" msprop:Generator_ColumnVarNameInTable="columnReportID" msprop:Generator_UserColumnName="ReportID" type="xs:int" />
-              <xs:element name="CourseID" msprop:Generator_ColumnPropNameInRow="CourseID" msprop:Generator_ColumnPropNameInTable="CourseIDColumn" msprop:Generator_ColumnVarNameInTable="columnCourseID" msprop:Generator_UserColumnName="CourseID" type="xs:int" />
-              <xs:element name="ProgressStatus" msprop:Generator_ColumnPropNameInRow="ProgressStatus" msprop:Generator_ColumnPropNameInTable="ProgressStatusColumn" msprop:Generator_ColumnVarNameInTable="columnProgressStatus" msprop:Generator_UserColumnName="ProgressStatus" minOccurs="0">
+              <xs:element name="ReportID" msprop:Generator_ColumnPropNameInTable="ReportIDColumn" msprop:Generator_ColumnPropNameInRow="ReportID" msprop:Generator_UserColumnName="ReportID" msprop:Generator_ColumnVarNameInTable="columnReportID" type="xs:int" />
+              <xs:element name="CourseID" msprop:Generator_ColumnPropNameInTable="CourseIDColumn" msprop:Generator_ColumnPropNameInRow="CourseID" msprop:Generator_UserColumnName="CourseID" msprop:Generator_ColumnVarNameInTable="columnCourseID" type="xs:int" />
+              <xs:element name="ProgressStatus" msprop:Generator_ColumnPropNameInTable="ProgressStatusColumn" msprop:Generator_ColumnPropNameInRow="ProgressStatus" msprop:Generator_UserColumnName="ProgressStatus" msprop:Generator_ColumnVarNameInTable="columnProgressStatus" minOccurs="0">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="30" />
@@ -1349,51 +1387,51 @@ SELECT UserID, FullName, Email, PasswordHash, IsActive FROM [User] WHERE (UserID
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="Report" msprop:Generator_RowEvHandlerName="ReportRowChangeEventHandler" msprop:Generator_RowDeletedName="ReportRowDeleted" msprop:Generator_RowDeletingName="ReportRowDeleting" msprop:Generator_RowEvArgName="ReportRowChangeEvent" msprop:Generator_TablePropName="Report" msprop:Generator_RowChangedName="ReportRowChanged" msprop:Generator_RowChangingName="ReportRowChanging" msprop:Generator_TableClassName="ReportDataTable" msprop:Generator_RowClassName="ReportRow" msprop:Generator_TableVarName="tableReport" msprop:Generator_UserTableName="Report">
+        <xs:element name="Report" msprop:Generator_RowEvHandlerName="ReportRowChangeEventHandler" msprop:Generator_RowDeletedName="ReportRowDeleted" msprop:Generator_RowDeletingName="ReportRowDeleting" msprop:Generator_RowEvArgName="ReportRowChangeEvent" msprop:Generator_TablePropName="Report" msprop:Generator_RowChangedName="ReportRowChanged" msprop:Generator_UserTableName="Report" msprop:Generator_RowChangingName="ReportRowChanging" msprop:Generator_RowClassName="ReportRow" msprop:Generator_TableClassName="ReportDataTable" msprop:Generator_TableVarName="tableReport">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="ReportID" msprop:Generator_ColumnPropNameInRow="ReportID" msprop:Generator_ColumnPropNameInTable="ReportIDColumn" msprop:Generator_ColumnVarNameInTable="columnReportID" msprop:Generator_UserColumnName="ReportID" type="xs:int" />
-              <xs:element name="StudentID" msprop:Generator_ColumnPropNameInRow="StudentID" msprop:Generator_ColumnPropNameInTable="StudentIDColumn" msprop:Generator_ColumnVarNameInTable="columnStudentID" msprop:Generator_UserColumnName="StudentID" type="xs:int" />
-              <xs:element name="AdviserID" msprop:Generator_ColumnPropNameInRow="AdviserID" msprop:Generator_ColumnPropNameInTable="AdviserIDColumn" msprop:Generator_ColumnVarNameInTable="columnAdviserID" msprop:Generator_UserColumnName="AdviserID" type="xs:int" />
-              <xs:element name="GeneratedDate" msprop:Generator_ColumnPropNameInRow="GeneratedDate" msprop:Generator_ColumnPropNameInTable="GeneratedDateColumn" msprop:Generator_ColumnVarNameInTable="columnGeneratedDate" msprop:Generator_UserColumnName="GeneratedDate" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="ReportID" msprop:Generator_ColumnPropNameInTable="ReportIDColumn" msprop:Generator_ColumnPropNameInRow="ReportID" msprop:Generator_UserColumnName="ReportID" msprop:Generator_ColumnVarNameInTable="columnReportID" type="xs:int" />
+              <xs:element name="StudentID" msprop:Generator_ColumnPropNameInTable="StudentIDColumn" msprop:Generator_ColumnPropNameInRow="StudentID" msprop:Generator_UserColumnName="StudentID" msprop:Generator_ColumnVarNameInTable="columnStudentID" type="xs:int" />
+              <xs:element name="AdviserID" msprop:Generator_ColumnPropNameInTable="AdviserIDColumn" msprop:Generator_ColumnPropNameInRow="AdviserID" msprop:Generator_UserColumnName="AdviserID" msprop:Generator_ColumnVarNameInTable="columnAdviserID" type="xs:int" />
+              <xs:element name="GeneratedDate" msprop:Generator_ColumnPropNameInTable="GeneratedDateColumn" msprop:Generator_ColumnPropNameInRow="GeneratedDate" msprop:Generator_UserColumnName="GeneratedDate" msprop:Generator_ColumnVarNameInTable="columnGeneratedDate" type="xs:dateTime" minOccurs="0" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="Semester" msprop:Generator_RowEvHandlerName="SemesterRowChangeEventHandler" msprop:Generator_RowDeletedName="SemesterRowDeleted" msprop:Generator_RowDeletingName="SemesterRowDeleting" msprop:Generator_RowEvArgName="SemesterRowChangeEvent" msprop:Generator_TablePropName="Semester" msprop:Generator_RowChangedName="SemesterRowChanged" msprop:Generator_RowChangingName="SemesterRowChanging" msprop:Generator_TableClassName="SemesterDataTable" msprop:Generator_RowClassName="SemesterRow" msprop:Generator_TableVarName="tableSemester" msprop:Generator_UserTableName="Semester">
+        <xs:element name="Semester" msprop:Generator_RowEvHandlerName="SemesterRowChangeEventHandler" msprop:Generator_RowDeletedName="SemesterRowDeleted" msprop:Generator_RowDeletingName="SemesterRowDeleting" msprop:Generator_RowEvArgName="SemesterRowChangeEvent" msprop:Generator_TablePropName="Semester" msprop:Generator_RowChangedName="SemesterRowChanged" msprop:Generator_UserTableName="Semester" msprop:Generator_RowChangingName="SemesterRowChanging" msprop:Generator_RowClassName="SemesterRow" msprop:Generator_TableClassName="SemesterDataTable" msprop:Generator_TableVarName="tableSemester">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="SemesterID" msprop:Generator_ColumnPropNameInRow="SemesterID" msprop:Generator_ColumnPropNameInTable="SemesterIDColumn" msprop:Generator_ColumnVarNameInTable="columnSemesterID" msprop:Generator_UserColumnName="SemesterID" type="xs:int" />
-              <xs:element name="Name" msprop:Generator_ColumnPropNameInRow="Name" msprop:Generator_ColumnPropNameInTable="NameColumn" msprop:Generator_ColumnVarNameInTable="columnName" msprop:Generator_UserColumnName="Name" minOccurs="0">
+              <xs:element name="SemesterID" msprop:Generator_ColumnPropNameInTable="SemesterIDColumn" msprop:Generator_ColumnPropNameInRow="SemesterID" msprop:Generator_UserColumnName="SemesterID" msprop:Generator_ColumnVarNameInTable="columnSemesterID" type="xs:int" />
+              <xs:element name="Name" msprop:Generator_ColumnPropNameInTable="NameColumn" msprop:Generator_ColumnPropNameInRow="Name" msprop:Generator_UserColumnName="Name" msprop:Generator_ColumnVarNameInTable="columnName" minOccurs="0">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="50" />
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
-              <xs:element name="AcademicYear" msprop:Generator_ColumnPropNameInRow="AcademicYear" msprop:Generator_ColumnPropNameInTable="AcademicYearColumn" msprop:Generator_ColumnVarNameInTable="columnAcademicYear" msprop:Generator_UserColumnName="AcademicYear" minOccurs="0">
+              <xs:element name="AcademicYear" msprop:Generator_ColumnPropNameInTable="AcademicYearColumn" msprop:Generator_ColumnPropNameInRow="AcademicYear" msprop:Generator_UserColumnName="AcademicYear" msprop:Generator_ColumnVarNameInTable="columnAcademicYear" minOccurs="0">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="20" />
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
-              <xs:element name="StartDate" msprop:Generator_ColumnPropNameInRow="StartDate" msprop:Generator_ColumnPropNameInTable="StartDateColumn" msprop:Generator_ColumnVarNameInTable="columnStartDate" msprop:Generator_UserColumnName="StartDate" type="xs:dateTime" minOccurs="0" />
-              <xs:element name="EndDate" msprop:Generator_ColumnPropNameInRow="EndDate" msprop:Generator_ColumnPropNameInTable="EndDateColumn" msprop:Generator_ColumnVarNameInTable="columnEndDate" msprop:Generator_UserColumnName="EndDate" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="StartDate" msprop:Generator_ColumnPropNameInTable="StartDateColumn" msprop:Generator_ColumnPropNameInRow="StartDate" msprop:Generator_UserColumnName="StartDate" msprop:Generator_ColumnVarNameInTable="columnStartDate" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="EndDate" msprop:Generator_ColumnPropNameInTable="EndDateColumn" msprop:Generator_ColumnPropNameInRow="EndDate" msprop:Generator_UserColumnName="EndDate" msprop:Generator_ColumnVarNameInTable="columnEndDate" type="xs:dateTime" minOccurs="0" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="Specialization" msprop:Generator_RowEvHandlerName="SpecializationRowChangeEventHandler" msprop:Generator_RowDeletedName="SpecializationRowDeleted" msprop:Generator_RowDeletingName="SpecializationRowDeleting" msprop:Generator_RowEvArgName="SpecializationRowChangeEvent" msprop:Generator_TablePropName="Specialization" msprop:Generator_RowChangedName="SpecializationRowChanged" msprop:Generator_RowChangingName="SpecializationRowChanging" msprop:Generator_TableClassName="SpecializationDataTable" msprop:Generator_RowClassName="SpecializationRow" msprop:Generator_TableVarName="tableSpecialization" msprop:Generator_UserTableName="Specialization">
+        <xs:element name="Specialization" msprop:Generator_RowEvHandlerName="SpecializationRowChangeEventHandler" msprop:Generator_RowDeletedName="SpecializationRowDeleted" msprop:Generator_RowDeletingName="SpecializationRowDeleting" msprop:Generator_RowEvArgName="SpecializationRowChangeEvent" msprop:Generator_TablePropName="Specialization" msprop:Generator_RowChangedName="SpecializationRowChanged" msprop:Generator_UserTableName="Specialization" msprop:Generator_RowChangingName="SpecializationRowChanging" msprop:Generator_RowClassName="SpecializationRow" msprop:Generator_TableClassName="SpecializationDataTable" msprop:Generator_TableVarName="tableSpecialization">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="SpecializationID" msprop:Generator_ColumnPropNameInRow="SpecializationID" msprop:Generator_ColumnPropNameInTable="SpecializationIDColumn" msprop:Generator_ColumnVarNameInTable="columnSpecializationID" msprop:Generator_UserColumnName="SpecializationID" type="xs:int" />
-              <xs:element name="Name" msprop:Generator_ColumnPropNameInRow="Name" msprop:Generator_ColumnPropNameInTable="NameColumn" msprop:Generator_ColumnVarNameInTable="columnName" msprop:Generator_UserColumnName="Name" minOccurs="0">
+              <xs:element name="SpecializationID" msprop:Generator_ColumnPropNameInTable="SpecializationIDColumn" msprop:Generator_ColumnPropNameInRow="SpecializationID" msprop:Generator_UserColumnName="SpecializationID" msprop:Generator_ColumnVarNameInTable="columnSpecializationID" type="xs:int" />
+              <xs:element name="Name" msprop:Generator_ColumnPropNameInTable="NameColumn" msprop:Generator_ColumnPropNameInRow="Name" msprop:Generator_UserColumnName="Name" msprop:Generator_ColumnVarNameInTable="columnName" minOccurs="0">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="120" />
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
-              <xs:element name="Description" msprop:Generator_ColumnPropNameInRow="Description" msprop:Generator_ColumnPropNameInTable="DescriptionColumn" msprop:Generator_ColumnVarNameInTable="columnDescription" msprop:Generator_UserColumnName="Description" minOccurs="0">
+              <xs:element name="Description" msprop:Generator_ColumnPropNameInTable="DescriptionColumn" msprop:Generator_ColumnPropNameInRow="Description" msprop:Generator_UserColumnName="Description" msprop:Generator_ColumnVarNameInTable="columnDescription" minOccurs="0">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="1500" />
@@ -1403,49 +1441,88 @@ SELECT UserID, FullName, Email, PasswordHash, IsActive FROM [User] WHERE (UserID
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="SpecializationCourse" msprop:Generator_RowEvHandlerName="SpecializationCourseRowChangeEventHandler" msprop:Generator_RowDeletedName="SpecializationCourseRowDeleted" msprop:Generator_RowDeletingName="SpecializationCourseRowDeleting" msprop:Generator_RowEvArgName="SpecializationCourseRowChangeEvent" msprop:Generator_TablePropName="SpecializationCourse" msprop:Generator_RowChangedName="SpecializationCourseRowChanged" msprop:Generator_RowChangingName="SpecializationCourseRowChanging" msprop:Generator_TableClassName="SpecializationCourseDataTable" msprop:Generator_RowClassName="SpecializationCourseRow" msprop:Generator_TableVarName="tableSpecializationCourse" msprop:Generator_UserTableName="SpecializationCourse">
+        <xs:element name="SpecializationCourse" msprop:Generator_RowEvHandlerName="SpecializationCourseRowChangeEventHandler" msprop:Generator_RowDeletedName="SpecializationCourseRowDeleted" msprop:Generator_RowDeletingName="SpecializationCourseRowDeleting" msprop:Generator_RowEvArgName="SpecializationCourseRowChangeEvent" msprop:Generator_TablePropName="SpecializationCourse" msprop:Generator_RowChangedName="SpecializationCourseRowChanged" msprop:Generator_UserTableName="SpecializationCourse" msprop:Generator_RowChangingName="SpecializationCourseRowChanging" msprop:Generator_RowClassName="SpecializationCourseRow" msprop:Generator_TableClassName="SpecializationCourseDataTable" msprop:Generator_TableVarName="tableSpecializationCourse">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="SpecializationID" msprop:Generator_ColumnPropNameInRow="SpecializationID" msprop:Generator_ColumnPropNameInTable="SpecializationIDColumn" msprop:Generator_ColumnVarNameInTable="columnSpecializationID" msprop:Generator_UserColumnName="SpecializationID" type="xs:int" />
-              <xs:element name="CourseID" msprop:Generator_ColumnPropNameInRow="CourseID" msprop:Generator_ColumnPropNameInTable="CourseIDColumn" msprop:Generator_ColumnVarNameInTable="columnCourseID" msprop:Generator_UserColumnName="CourseID" type="xs:int" />
+              <xs:element name="SpecializationID" msprop:Generator_ColumnPropNameInTable="SpecializationIDColumn" msprop:Generator_ColumnPropNameInRow="SpecializationID" msprop:Generator_UserColumnName="SpecializationID" msprop:Generator_ColumnVarNameInTable="columnSpecializationID" type="xs:int" />
+              <xs:element name="CourseID" msprop:Generator_ColumnPropNameInTable="CourseIDColumn" msprop:Generator_ColumnPropNameInRow="CourseID" msprop:Generator_UserColumnName="CourseID" msprop:Generator_ColumnVarNameInTable="columnCourseID" type="xs:int" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="Student" msprop:Generator_RowEvHandlerName="StudentRowChangeEventHandler" msprop:Generator_RowDeletedName="StudentRowDeleted" msprop:Generator_RowDeletingName="StudentRowDeleting" msprop:Generator_RowEvArgName="StudentRowChangeEvent" msprop:Generator_TablePropName="Student" msprop:Generator_RowChangedName="StudentRowChanged" msprop:Generator_RowChangingName="StudentRowChanging" msprop:Generator_TableClassName="StudentDataTable" msprop:Generator_RowClassName="StudentRow" msprop:Generator_TableVarName="tableStudent" msprop:Generator_UserTableName="Student">
+        <xs:element name="Student" msprop:Generator_RowEvHandlerName="StudentRowChangeEventHandler" msprop:Generator_RowDeletedName="StudentRowDeleted" msprop:Generator_RowDeletingName="StudentRowDeleting" msprop:Generator_RowEvArgName="StudentRowChangeEvent" msprop:Generator_TablePropName="Student" msprop:Generator_RowChangedName="StudentRowChanged" msprop:Generator_UserTableName="Student" msprop:Generator_RowChangingName="StudentRowChanging" msprop:Generator_RowClassName="StudentRow" msprop:Generator_TableClassName="StudentDataTable" msprop:Generator_TableVarName="tableStudent">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="StudentID" msprop:Generator_ColumnPropNameInRow="StudentID" msprop:Generator_ColumnPropNameInTable="StudentIDColumn" msprop:Generator_ColumnVarNameInTable="columnStudentID" msprop:Generator_UserColumnName="StudentID" type="xs:int" />
-              <xs:element name="AdviserID" msprop:Generator_ColumnPropNameInRow="AdviserID" msprop:Generator_ColumnPropNameInTable="AdviserIDColumn" msprop:Generator_ColumnVarNameInTable="columnAdviserID" msprop:Generator_UserColumnName="AdviserID" type="xs:int" minOccurs="0" />
-              <xs:element name="SpecializationID" msprop:Generator_ColumnPropNameInRow="SpecializationID" msprop:Generator_ColumnPropNameInTable="SpecializationIDColumn" msprop:Generator_ColumnVarNameInTable="columnSpecializationID" msprop:Generator_UserColumnName="SpecializationID" type="xs:int" />
+              <xs:element name="StudentID" msprop:Generator_ColumnPropNameInTable="StudentIDColumn" msprop:Generator_ColumnPropNameInRow="StudentID" msprop:Generator_UserColumnName="StudentID" msprop:Generator_ColumnVarNameInTable="columnStudentID" type="xs:int" />
+              <xs:element name="AdviserID" msprop:Generator_ColumnPropNameInTable="AdviserIDColumn" msprop:Generator_ColumnPropNameInRow="AdviserID" msprop:Generator_UserColumnName="AdviserID" msprop:Generator_ColumnVarNameInTable="columnAdviserID" type="xs:int" minOccurs="0" />
+              <xs:element name="SpecializationID" msprop:Generator_ColumnPropNameInTable="SpecializationIDColumn" msprop:Generator_ColumnPropNameInRow="SpecializationID" msprop:Generator_UserColumnName="SpecializationID" msprop:Generator_ColumnVarNameInTable="columnSpecializationID" type="xs:int" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="User" msprop:Generator_RowEvHandlerName="UserRowChangeEventHandler" msprop:Generator_RowDeletedName="UserRowDeleted" msprop:Generator_RowDeletingName="UserRowDeleting" msprop:Generator_RowEvArgName="UserRowChangeEvent" msprop:Generator_TablePropName="User" msprop:Generator_RowChangedName="UserRowChanged" msprop:Generator_RowChangingName="UserRowChanging" msprop:Generator_TableClassName="UserDataTable" msprop:Generator_RowClassName="UserRow" msprop:Generator_TableVarName="tableUser" msprop:Generator_UserTableName="User">
+        <xs:element name="User" msprop:Generator_RowEvHandlerName="UserRowChangeEventHandler" msprop:Generator_RowDeletedName="UserRowDeleted" msprop:Generator_RowDeletingName="UserRowDeleting" msprop:Generator_RowEvArgName="UserRowChangeEvent" msprop:Generator_TablePropName="User" msprop:Generator_RowChangedName="UserRowChanged" msprop:Generator_UserTableName="User" msprop:Generator_RowChangingName="UserRowChanging" msprop:Generator_RowClassName="UserRow" msprop:Generator_TableClassName="UserDataTable" msprop:Generator_TableVarName="tableUser">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="UserID" msprop:Generator_ColumnPropNameInRow="UserID" msprop:Generator_ColumnPropNameInTable="UserIDColumn" msprop:Generator_ColumnVarNameInTable="columnUserID" msprop:Generator_UserColumnName="UserID" type="xs:int" />
-              <xs:element name="FullName" msprop:Generator_ColumnPropNameInRow="FullName" msprop:Generator_ColumnPropNameInTable="FullNameColumn" msprop:Generator_ColumnVarNameInTable="columnFullName" msprop:Generator_UserColumnName="FullName">
+              <xs:element name="UserID" msprop:Generator_ColumnPropNameInTable="UserIDColumn" msprop:Generator_ColumnPropNameInRow="UserID" msprop:Generator_UserColumnName="UserID" msprop:Generator_ColumnVarNameInTable="columnUserID" type="xs:int" />
+              <xs:element name="FullName" msprop:Generator_ColumnPropNameInTable="FullNameColumn" msprop:Generator_ColumnPropNameInRow="FullName" msprop:Generator_UserColumnName="FullName" msprop:Generator_ColumnVarNameInTable="columnFullName">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="160" />
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
-              <xs:element name="Email" msprop:Generator_ColumnPropNameInRow="Email" msprop:Generator_ColumnPropNameInTable="EmailColumn" msprop:Generator_ColumnVarNameInTable="columnEmail" msprop:Generator_UserColumnName="Email">
+              <xs:element name="Email" msprop:Generator_ColumnPropNameInTable="EmailColumn" msprop:Generator_ColumnPropNameInRow="Email" msprop:Generator_UserColumnName="Email" msprop:Generator_ColumnVarNameInTable="columnEmail">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="254" />
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
-              <xs:element name="PasswordHash" msprop:Generator_ColumnPropNameInRow="PasswordHash" msprop:Generator_ColumnPropNameInTable="PasswordHashColumn" msprop:Generator_ColumnVarNameInTable="columnPasswordHash" msprop:Generator_UserColumnName="PasswordHash">
+              <xs:element name="PasswordHash" msprop:Generator_ColumnPropNameInTable="PasswordHashColumn" msprop:Generator_ColumnPropNameInRow="PasswordHash" msprop:Generator_UserColumnName="PasswordHash" msprop:Generator_ColumnVarNameInTable="columnPasswordHash">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
                     <xs:maxLength value="255" />
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
-              <xs:element name="IsActive" msprop:Generator_ColumnPropNameInRow="IsActive" msprop:Generator_ColumnPropNameInTable="IsActiveColumn" msprop:Generator_ColumnVarNameInTable="columnIsActive" msprop:Generator_UserColumnName="IsActive" type="xs:boolean" />
+              <xs:element name="IsActive" msprop:Generator_ColumnPropNameInTable="IsActiveColumn" msprop:Generator_ColumnPropNameInRow="IsActive" msprop:Generator_UserColumnName="IsActive" msprop:Generator_ColumnVarNameInTable="columnIsActive" type="xs:boolean" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="vw_StudentCurriculumProgress" msprop:Generator_RowClassName="vw_StudentCurriculumProgressRow" msprop:Generator_RowEvHandlerName="vw_StudentCurriculumProgressRowChangeEventHandler" msprop:Generator_RowDeletedName="vw_StudentCurriculumProgressRowDeleted" msprop:Generator_RowDeletingName="vw_StudentCurriculumProgressRowDeleting" msprop:Generator_RowEvArgName="vw_StudentCurriculumProgressRowChangeEvent" msprop:Generator_TablePropName="vw_StudentCurriculumProgress" msprop:Generator_RowChangedName="vw_StudentCurriculumProgressRowChanged" msprop:Generator_UserTableName="vw_StudentCurriculumProgress" msprop:Generator_RowChangingName="vw_StudentCurriculumProgressRowChanging" msprop:Generator_TableClassName="vw_StudentCurriculumProgressDataTable" msprop:Generator_TableVarName="tablevw_StudentCurriculumProgress">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="StudentID" msprop:Generator_UserColumnName="StudentID" msprop:Generator_ColumnPropNameInTable="StudentIDColumn" msprop:Generator_ColumnPropNameInRow="StudentID" msprop:Generator_ColumnVarNameInTable="columnStudentID" type="xs:int" />
+              <xs:element name="CourseID" msprop:Generator_UserColumnName="CourseID" msprop:Generator_ColumnPropNameInTable="CourseIDColumn" msprop:Generator_ColumnPropNameInRow="CourseID" msprop:Generator_ColumnVarNameInTable="columnCourseID" type="xs:int" />
+              <xs:element name="CourseCode" msprop:Generator_UserColumnName="CourseCode" msprop:Generator_ColumnPropNameInTable="CourseCodeColumn" msprop:Generator_ColumnPropNameInRow="CourseCode" msprop:Generator_ColumnVarNameInTable="columnCourseCode">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="30" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="Title" msprop:Generator_UserColumnName="Title" msprop:Generator_ColumnPropNameInTable="TitleColumn" msprop:Generator_ColumnPropNameInRow="Title" msprop:Generator_ColumnVarNameInTable="columnTitle" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="160" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="Credits" msprop:Generator_UserColumnName="Credits" msprop:Generator_ColumnPropNameInTable="CreditsColumn" msprop:Generator_ColumnPropNameInRow="Credits" msprop:Generator_ColumnVarNameInTable="columnCredits" type="xs:int" minOccurs="0" />
+              <xs:element name="Status" msdata:ReadOnly="true" msprop:Generator_UserColumnName="Status" msprop:Generator_ColumnPropNameInTable="StatusColumn" msprop:Generator_ColumnPropNameInRow="Status" msprop:Generator_ColumnVarNameInTable="columnStatus" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="30" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="Term" msdata:ReadOnly="true" msprop:Generator_UserColumnName="Term" msprop:Generator_ColumnPropNameInTable="TermColumn" msprop:Generator_ColumnPropNameInRow="Term" msprop:Generator_ColumnVarNameInTable="columnTerm" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="73" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="SemesterStartDate" msprop:Generator_UserColumnName="SemesterStartDate" msprop:Generator_ColumnPropNameInTable="SemesterStartDateColumn" msprop:Generator_ColumnPropNameInRow="SemesterStartDate" msprop:Generator_ColumnVarNameInTable="columnSemesterStartDate" type="xs:dateTime" minOccurs="0" />
+              <xs:element name="FinalMark" msprop:Generator_UserColumnName="FinalMark" msprop:Generator_ColumnPropNameInTable="FinalMarkColumn" msprop:Generator_ColumnPropNameInRow="FinalMark" msprop:Generator_ColumnVarNameInTable="columnFinalMark" type="xs:decimal" minOccurs="0" />
             </xs:sequence>
           </xs:complexType>
         </xs:element>
@@ -1539,35 +1616,35 @@ SELECT UserID, FullName, Email, PasswordHash, IsActive FROM [User] WHERE (UserID
   </xs:element>
   <xs:annotation>
     <xs:appinfo>
-      <msdata:Relationship name="FK_Administrator_User" msdata:parent="User" msdata:child="Administrator" msdata:parentkey="UserID" msdata:childkey="AdministratorID" msprop:Generator_UserParentTable="User" msprop:Generator_UserChildTable="Administrator" msprop:Generator_RelationVarName="relationFK_Administrator_User" msprop:Generator_UserRelationName="FK_Administrator_User" msprop:Generator_ChildPropName="GetAdministratorRows" msprop:Generator_ParentPropName="UserRow" />
-      <msdata:Relationship name="FK_Adviser_User" msdata:parent="User" msdata:child="Adviser" msdata:parentkey="UserID" msdata:childkey="AdviserID" msprop:Generator_UserParentTable="User" msprop:Generator_UserChildTable="Adviser" msprop:Generator_RelationVarName="relationFK_Adviser_User" msprop:Generator_UserRelationName="FK_Adviser_User" msprop:Generator_ChildPropName="GetAdviserRows" msprop:Generator_ParentPropName="UserRow" />
-      <msdata:Relationship name="FK_AdvisingReportCourse_Course" msdata:parent="Course" msdata:child="AdvisingReportCourse" msdata:parentkey="CourseID" msdata:childkey="CourseID" msprop:Generator_UserParentTable="Course" msprop:Generator_UserChildTable="AdvisingReportCourse" msprop:Generator_RelationVarName="relationFK_AdvisingReportCourse_Course" msprop:Generator_UserRelationName="FK_AdvisingReportCourse_Course" msprop:Generator_ChildPropName="GetAdvisingReportCourseRows" msprop:Generator_ParentPropName="CourseRow" />
-      <msdata:Relationship name="FK_AdvisingReportCourse_CourseAdvisingReport" msdata:parent="CourseAdvisingReport" msdata:child="AdvisingReportCourse" msdata:parentkey="ReportID" msdata:childkey="ReportID" msprop:Generator_UserParentTable="CourseAdvisingReport" msprop:Generator_UserChildTable="AdvisingReportCourse" msprop:Generator_RelationVarName="relationFK_AdvisingReportCourse_CourseAdvisingReport" msprop:Generator_UserRelationName="FK_AdvisingReportCourse_CourseAdvisingReport" msprop:Generator_ChildPropName="GetAdvisingReportCourseRows" msprop:Generator_ParentPropName="CourseAdvisingReportRow" />
-      <msdata:Relationship name="FK_CourseAdvisingReport_Report" msdata:parent="Report" msdata:child="CourseAdvisingReport" msdata:parentkey="ReportID" msdata:childkey="ReportID" msprop:Generator_UserParentTable="Report" msprop:Generator_UserChildTable="CourseAdvisingReport" msprop:Generator_RelationVarName="relationFK_CourseAdvisingReport_Report" msprop:Generator_UserRelationName="FK_CourseAdvisingReport_Report" msprop:Generator_ChildPropName="GetCourseAdvisingReportRows" msprop:Generator_ParentPropName="ReportRow" />
+      <msdata:Relationship name="FK_Administrator_User" msdata:parent="User" msdata:child="Administrator" msdata:parentkey="UserID" msdata:childkey="AdministratorID" msprop:Generator_UserParentTable="User" msprop:Generator_UserChildTable="Administrator" msprop:Generator_RelationVarName="relationFK_Administrator_User" msprop:Generator_ChildPropName="GetAdministratorRows" msprop:Generator_UserRelationName="FK_Administrator_User" msprop:Generator_ParentPropName="UserRow" />
+      <msdata:Relationship name="FK_Adviser_User" msdata:parent="User" msdata:child="Adviser" msdata:parentkey="UserID" msdata:childkey="AdviserID" msprop:Generator_UserParentTable="User" msprop:Generator_UserChildTable="Adviser" msprop:Generator_RelationVarName="relationFK_Adviser_User" msprop:Generator_ChildPropName="GetAdviserRows" msprop:Generator_UserRelationName="FK_Adviser_User" msprop:Generator_ParentPropName="UserRow" />
+      <msdata:Relationship name="FK_AdvisingReportCourse_Course" msdata:parent="Course" msdata:child="AdvisingReportCourse" msdata:parentkey="CourseID" msdata:childkey="CourseID" msprop:Generator_UserParentTable="Course" msprop:Generator_UserChildTable="AdvisingReportCourse" msprop:Generator_RelationVarName="relationFK_AdvisingReportCourse_Course" msprop:Generator_ChildPropName="GetAdvisingReportCourseRows" msprop:Generator_UserRelationName="FK_AdvisingReportCourse_Course" msprop:Generator_ParentPropName="CourseRow" />
+      <msdata:Relationship name="FK_AdvisingReportCourse_CourseAdvisingReport" msdata:parent="CourseAdvisingReport" msdata:child="AdvisingReportCourse" msdata:parentkey="ReportID" msdata:childkey="ReportID" msprop:Generator_UserParentTable="CourseAdvisingReport" msprop:Generator_UserChildTable="AdvisingReportCourse" msprop:Generator_RelationVarName="relationFK_AdvisingReportCourse_CourseAdvisingReport" msprop:Generator_ChildPropName="GetAdvisingReportCourseRows" msprop:Generator_UserRelationName="FK_AdvisingReportCourse_CourseAdvisingReport" msprop:Generator_ParentPropName="CourseAdvisingReportRow" />
+      <msdata:Relationship name="FK_CourseAdvisingReport_Report" msdata:parent="Report" msdata:child="CourseAdvisingReport" msdata:parentkey="ReportID" msdata:childkey="ReportID" msprop:Generator_UserParentTable="Report" msprop:Generator_UserChildTable="CourseAdvisingReport" msprop:Generator_RelationVarName="relationFK_CourseAdvisingReport_Report" msprop:Generator_ChildPropName="GetCourseAdvisingReportRows" msprop:Generator_UserRelationName="FK_CourseAdvisingReport_Report" msprop:Generator_ParentPropName="ReportRow" />
       <msdata:Relationship name="FK_CourseOffering_Course" msdata:parent="Course" msdata:child="CourseOffering" msdata:parentkey="CourseID" msdata:childkey="CourseID" msprop:Generator_UserParentTable="Course" msprop:Generator_UserChildTable="CourseOffering" msprop:Generator_RelationVarName="relationFK_CourseOffering_Course" msprop:Generator_ChildPropName="GetCourseOfferingRows" msprop:Generator_ParentPropName="CourseRow" msprop:Generator_UserRelationName="FK_CourseOffering_Course" />
-      <msdata:Relationship name="FK_CourseOffering_Semester" msdata:parent="Semester" msdata:child="CourseOffering" msdata:parentkey="SemesterID" msdata:childkey="SemesterID" msprop:Generator_UserParentTable="Semester" msprop:Generator_UserChildTable="CourseOffering" msprop:Generator_RelationVarName="relationFK_CourseOffering_Semester" msprop:Generator_UserRelationName="FK_CourseOffering_Semester" msprop:Generator_ChildPropName="GetCourseOfferingRows" msprop:Generator_ParentPropName="SemesterRow" />
+      <msdata:Relationship name="FK_CourseOffering_Semester" msdata:parent="Semester" msdata:child="CourseOffering" msdata:parentkey="SemesterID" msdata:childkey="SemesterID" msprop:Generator_UserParentTable="Semester" msprop:Generator_UserChildTable="CourseOffering" msprop:Generator_RelationVarName="relationFK_CourseOffering_Semester" msprop:Generator_ChildPropName="GetCourseOfferingRows" msprop:Generator_UserRelationName="FK_CourseOffering_Semester" msprop:Generator_ParentPropName="SemesterRow" />
       <msdata:Relationship name="FK_CoursePlan_Adviser" msdata:parent="Adviser" msdata:child="CoursePlan" msdata:parentkey="AdviserID" msdata:childkey="AdviserID" msprop:Generator_UserParentTable="Adviser" msprop:Generator_UserChildTable="CoursePlan" msprop:Generator_RelationVarName="relationFK_CoursePlan_Adviser" msprop:Generator_ChildPropName="GetCoursePlanRows" msprop:Generator_ParentPropName="AdviserRow" msprop:Generator_UserRelationName="FK_CoursePlan_Adviser" />
-      <msdata:Relationship name="FK_CoursePlan_Semester" msdata:parent="Semester" msdata:child="CoursePlan" msdata:parentkey="SemesterID" msdata:childkey="SemesterID" msprop:Generator_UserParentTable="Semester" msprop:Generator_UserChildTable="CoursePlan" msprop:Generator_RelationVarName="relationFK_CoursePlan_Semester" msprop:Generator_UserRelationName="FK_CoursePlan_Semester" msprop:Generator_ChildPropName="GetCoursePlanRows" msprop:Generator_ParentPropName="SemesterRow" />
-      <msdata:Relationship name="FK_CoursePlan_Student" msdata:parent="Student" msdata:child="CoursePlan" msdata:parentkey="StudentID" msdata:childkey="StudentID" msprop:Generator_UserParentTable="Student" msprop:Generator_UserChildTable="CoursePlan" msprop:Generator_RelationVarName="relationFK_CoursePlan_Student" msprop:Generator_UserRelationName="FK_CoursePlan_Student" msprop:Generator_ChildPropName="GetCoursePlanRows" msprop:Generator_ParentPropName="StudentRow" />
+      <msdata:Relationship name="FK_CoursePlan_Semester" msdata:parent="Semester" msdata:child="CoursePlan" msdata:parentkey="SemesterID" msdata:childkey="SemesterID" msprop:Generator_UserParentTable="Semester" msprop:Generator_UserChildTable="CoursePlan" msprop:Generator_RelationVarName="relationFK_CoursePlan_Semester" msprop:Generator_ChildPropName="GetCoursePlanRows" msprop:Generator_UserRelationName="FK_CoursePlan_Semester" msprop:Generator_ParentPropName="SemesterRow" />
+      <msdata:Relationship name="FK_CoursePlan_Student" msdata:parent="Student" msdata:child="CoursePlan" msdata:parentkey="StudentID" msdata:childkey="StudentID" msprop:Generator_UserParentTable="Student" msprop:Generator_UserChildTable="CoursePlan" msprop:Generator_RelationVarName="relationFK_CoursePlan_Student" msprop:Generator_ChildPropName="GetCoursePlanRows" msprop:Generator_UserRelationName="FK_CoursePlan_Student" msprop:Generator_ParentPropName="StudentRow" />
       <msdata:Relationship name="FK_CoursePlanCourseOffering_CourseOffering" msdata:parent="CourseOffering" msdata:child="CoursePlanCourseOffering" msdata:parentkey="CourseOfferingID" msdata:childkey="CourseOfferingID" msprop:Generator_UserParentTable="CourseOffering" msprop:Generator_UserChildTable="CoursePlanCourseOffering" msprop:Generator_RelationVarName="relationFK_CoursePlanCourseOffering_CourseOffering" msprop:Generator_ChildPropName="GetCoursePlanCourseOfferingRows" msprop:Generator_ParentPropName="CourseOfferingRow" msprop:Generator_UserRelationName="FK_CoursePlanCourseOffering_CourseOffering" />
       <msdata:Relationship name="FK_CoursePlanCourseOffering_CoursePlan" msdata:parent="CoursePlan" msdata:child="CoursePlanCourseOffering" msdata:parentkey="CoursePlanID" msdata:childkey="CoursePlanID" msprop:Generator_UserParentTable="CoursePlan" msprop:Generator_UserChildTable="CoursePlanCourseOffering" msprop:Generator_RelationVarName="relationFK_CoursePlanCourseOffering_CoursePlan" msprop:Generator_ChildPropName="GetCoursePlanCourseOfferingRows" msprop:Generator_ParentPropName="CoursePlanRow" msprop:Generator_UserRelationName="FK_CoursePlanCourseOffering_CoursePlan" />
       <msdata:Relationship name="FK_CourseRequirement_Course" msdata:parent="Course" msdata:child="CourseRequirement" msdata:parentkey="CourseID" msdata:childkey="CourseID" msprop:Generator_UserParentTable="Course" msprop:Generator_UserChildTable="CourseRequirement" msprop:Generator_RelationVarName="relationFK_CourseRequirement_Course" msprop:Generator_ChildPropName="GetCourseRequirementRowsByFK_CourseRequirement_Course" msprop:Generator_ParentPropName="CourseRowByFK_CourseRequirement_Course" msprop:Generator_UserRelationName="FK_CourseRequirement_Course" />
       <msdata:Relationship name="FK_CourseRequirement_RelatedCourse" msdata:parent="Course" msdata:child="CourseRequirement" msdata:parentkey="CourseID" msdata:childkey="RelatedCourseID" msprop:Generator_UserParentTable="Course" msprop:Generator_UserChildTable="CourseRequirement" msprop:Generator_RelationVarName="relationFK_CourseRequirement_RelatedCourse" msprop:Generator_ChildPropName="GetCourseRequirementRowsByFK_CourseRequirement_RelatedCourse" msprop:Generator_ParentPropName="CourseRowByFK_CourseRequirement_RelatedCourse" msprop:Generator_UserRelationName="FK_CourseRequirement_RelatedCourse" />
-      <msdata:Relationship name="FK_Curriculum_Specialization" msdata:parent="Specialization" msdata:child="Curriculum" msdata:parentkey="SpecializationID" msdata:childkey="SpecializationID" msprop:Generator_UserParentTable="Specialization" msprop:Generator_UserChildTable="Curriculum" msprop:Generator_RelationVarName="relationFK_Curriculum_Specialization" msprop:Generator_UserRelationName="FK_Curriculum_Specialization" msprop:Generator_ChildPropName="GetCurriculumRows" msprop:Generator_ParentPropName="SpecializationRow" />
+      <msdata:Relationship name="FK_Curriculum_Specialization" msdata:parent="Specialization" msdata:child="Curriculum" msdata:parentkey="SpecializationID" msdata:childkey="SpecializationID" msprop:Generator_UserParentTable="Specialization" msprop:Generator_UserChildTable="Curriculum" msprop:Generator_RelationVarName="relationFK_Curriculum_Specialization" msprop:Generator_ChildPropName="GetCurriculumRows" msprop:Generator_UserRelationName="FK_Curriculum_Specialization" msprop:Generator_ParentPropName="SpecializationRow" />
       <msdata:Relationship name="FK_CurriculumCourse_Course" msdata:parent="Course" msdata:child="CurriculumCourse" msdata:parentkey="CourseID" msdata:childkey="CourseID" msprop:Generator_UserParentTable="Course" msprop:Generator_UserChildTable="CurriculumCourse" msprop:Generator_RelationVarName="relationFK_CurriculumCourse_Course" msprop:Generator_ChildPropName="GetCurriculumCourseRows" msprop:Generator_ParentPropName="CourseRow" msprop:Generator_UserRelationName="FK_CurriculumCourse_Course" />
       <msdata:Relationship name="FK_CurriculumCourse_Curriculum" msdata:parent="Curriculum" msdata:child="CurriculumCourse" msdata:parentkey="CurriculumID" msdata:childkey="CurriculumID" msprop:Generator_UserParentTable="Curriculum" msprop:Generator_UserChildTable="CurriculumCourse" msprop:Generator_RelationVarName="relationFK_CurriculumCourse_Curriculum" msprop:Generator_ChildPropName="GetCurriculumCourseRows" msprop:Generator_ParentPropName="CurriculumRow" msprop:Generator_UserRelationName="FK_CurriculumCourse_Curriculum" />
       <msdata:Relationship name="FK_Enrollment_CourseOffering" msdata:parent="CourseOffering" msdata:child="Enrollment" msdata:parentkey="CourseOfferingID" msdata:childkey="CourseOfferingID" msprop:Generator_UserParentTable="CourseOffering" msprop:Generator_UserChildTable="Enrollment" msprop:Generator_RelationVarName="relationFK_Enrollment_CourseOffering" msprop:Generator_ChildPropName="GetEnrollmentRows" msprop:Generator_ParentPropName="CourseOfferingRow" msprop:Generator_UserRelationName="FK_Enrollment_CourseOffering" />
-      <msdata:Relationship name="FK_Enrollment_Student" msdata:parent="Student" msdata:child="Enrollment" msdata:parentkey="StudentID" msdata:childkey="StudentID" msprop:Generator_UserParentTable="Student" msprop:Generator_UserChildTable="Enrollment" msprop:Generator_RelationVarName="relationFK_Enrollment_Student" msprop:Generator_UserRelationName="FK_Enrollment_Student" msprop:Generator_ChildPropName="GetEnrollmentRows" msprop:Generator_ParentPropName="StudentRow" />
-      <msdata:Relationship name="FK_ProgressReport_Report" msdata:parent="Report" msdata:child="ProgressReport" msdata:parentkey="ReportID" msdata:childkey="ReportID" msprop:Generator_UserParentTable="Report" msprop:Generator_UserChildTable="ProgressReport" msprop:Generator_RelationVarName="relationFK_ProgressReport_Report" msprop:Generator_UserRelationName="FK_ProgressReport_Report" msprop:Generator_ChildPropName="GetProgressReportRows" msprop:Generator_ParentPropName="ReportRow" />
+      <msdata:Relationship name="FK_Enrollment_Student" msdata:parent="Student" msdata:child="Enrollment" msdata:parentkey="StudentID" msdata:childkey="StudentID" msprop:Generator_UserParentTable="Student" msprop:Generator_UserChildTable="Enrollment" msprop:Generator_RelationVarName="relationFK_Enrollment_Student" msprop:Generator_ChildPropName="GetEnrollmentRows" msprop:Generator_UserRelationName="FK_Enrollment_Student" msprop:Generator_ParentPropName="StudentRow" />
+      <msdata:Relationship name="FK_ProgressReport_Report" msdata:parent="Report" msdata:child="ProgressReport" msdata:parentkey="ReportID" msdata:childkey="ReportID" msprop:Generator_UserParentTable="Report" msprop:Generator_UserChildTable="ProgressReport" msprop:Generator_RelationVarName="relationFK_ProgressReport_Report" msprop:Generator_ChildPropName="GetProgressReportRows" msprop:Generator_UserRelationName="FK_ProgressReport_Report" msprop:Generator_ParentPropName="ReportRow" />
       <msdata:Relationship name="FK_ProgressReportCourse_Course" msdata:parent="Course" msdata:child="ProgressReportCourse" msdata:parentkey="CourseID" msdata:childkey="CourseID" msprop:Generator_UserParentTable="Course" msprop:Generator_UserChildTable="ProgressReportCourse" msprop:Generator_RelationVarName="relationFK_ProgressReportCourse_Course" msprop:Generator_ChildPropName="GetProgressReportCourseRows" msprop:Generator_ParentPropName="CourseRow" msprop:Generator_UserRelationName="FK_ProgressReportCourse_Course" />
       <msdata:Relationship name="FK_ProgressReportCourse_ProgressReport" msdata:parent="ProgressReport" msdata:child="ProgressReportCourse" msdata:parentkey="ReportID" msdata:childkey="ReportID" msprop:Generator_UserParentTable="ProgressReport" msprop:Generator_UserChildTable="ProgressReportCourse" msprop:Generator_RelationVarName="relationFK_ProgressReportCourse_ProgressReport" msprop:Generator_ChildPropName="GetProgressReportCourseRows" msprop:Generator_ParentPropName="ProgressReportRow" msprop:Generator_UserRelationName="FK_ProgressReportCourse_ProgressReport" />
       <msdata:Relationship name="FK_Report_Adviser" msdata:parent="Adviser" msdata:child="Report" msdata:parentkey="AdviserID" msdata:childkey="AdviserID" msprop:Generator_UserParentTable="Adviser" msprop:Generator_UserChildTable="Report" msprop:Generator_RelationVarName="relationFK_Report_Adviser" msprop:Generator_ChildPropName="GetReportRows" msprop:Generator_ParentPropName="AdviserRow" msprop:Generator_UserRelationName="FK_Report_Adviser" />
-      <msdata:Relationship name="FK_Report_Student" msdata:parent="Student" msdata:child="Report" msdata:parentkey="StudentID" msdata:childkey="StudentID" msprop:Generator_UserParentTable="Student" msprop:Generator_UserChildTable="Report" msprop:Generator_RelationVarName="relationFK_Report_Student" msprop:Generator_UserRelationName="FK_Report_Student" msprop:Generator_ChildPropName="GetReportRows" msprop:Generator_ParentPropName="StudentRow" />
+      <msdata:Relationship name="FK_Report_Student" msdata:parent="Student" msdata:child="Report" msdata:parentkey="StudentID" msdata:childkey="StudentID" msprop:Generator_UserParentTable="Student" msprop:Generator_UserChildTable="Report" msprop:Generator_RelationVarName="relationFK_Report_Student" msprop:Generator_ChildPropName="GetReportRows" msprop:Generator_UserRelationName="FK_Report_Student" msprop:Generator_ParentPropName="StudentRow" />
       <msdata:Relationship name="FK_SpecializationCourse_Course" msdata:parent="Course" msdata:child="SpecializationCourse" msdata:parentkey="CourseID" msdata:childkey="CourseID" msprop:Generator_UserParentTable="Course" msprop:Generator_UserChildTable="SpecializationCourse" msprop:Generator_RelationVarName="relationFK_SpecializationCourse_Course" msprop:Generator_ChildPropName="GetSpecializationCourseRows" msprop:Generator_ParentPropName="CourseRow" msprop:Generator_UserRelationName="FK_SpecializationCourse_Course" />
       <msdata:Relationship name="FK_SpecializationCourse_Specialization" msdata:parent="Specialization" msdata:child="SpecializationCourse" msdata:parentkey="SpecializationID" msdata:childkey="SpecializationID" msprop:Generator_UserParentTable="Specialization" msprop:Generator_UserChildTable="SpecializationCourse" msprop:Generator_RelationVarName="relationFK_SpecializationCourse_Specialization" msprop:Generator_ChildPropName="GetSpecializationCourseRows" msprop:Generator_ParentPropName="SpecializationRow" msprop:Generator_UserRelationName="FK_SpecializationCourse_Specialization" />
       <msdata:Relationship name="FK_Student_Adviser" msdata:parent="Adviser" msdata:child="Student" msdata:parentkey="AdviserID" msdata:childkey="AdviserID" msprop:Generator_UserParentTable="Adviser" msprop:Generator_UserChildTable="Student" msprop:Generator_RelationVarName="relationFK_Student_Adviser" msprop:Generator_ChildPropName="GetStudentRows" msprop:Generator_ParentPropName="AdviserRow" msprop:Generator_UserRelationName="FK_Student_Adviser" />
       <msdata:Relationship name="FK_Student_Specialization" msdata:parent="Specialization" msdata:child="Student" msdata:parentkey="SpecializationID" msdata:childkey="SpecializationID" msprop:Generator_UserParentTable="Specialization" msprop:Generator_UserChildTable="Student" msprop:Generator_RelationVarName="relationFK_Student_Specialization" msprop:Generator_ChildPropName="GetStudentRows" msprop:Generator_ParentPropName="SpecializationRow" msprop:Generator_UserRelationName="FK_Student_Specialization" />
-      <msdata:Relationship name="FK_Student_User" msdata:parent="User" msdata:child="Student" msdata:parentkey="UserID" msdata:childkey="StudentID" msprop:Generator_UserParentTable="User" msprop:Generator_UserChildTable="Student" msprop:Generator_RelationVarName="relationFK_Student_User" msprop:Generator_UserRelationName="FK_Student_User" msprop:Generator_ChildPropName="GetStudentRows" msprop:Generator_ParentPropName="UserRow" />
+      <msdata:Relationship name="FK_Student_User" msdata:parent="User" msdata:child="Student" msdata:parentkey="UserID" msdata:childkey="StudentID" msprop:Generator_UserParentTable="User" msprop:Generator_UserChildTable="Student" msprop:Generator_RelationVarName="relationFK_Student_User" msprop:Generator_ChildPropName="GetStudentRows" msprop:Generator_UserRelationName="FK_Student_User" msprop:Generator_ParentPropName="UserRow" />
     </xs:appinfo>
   </xs:annotation>
 </xs:schema>

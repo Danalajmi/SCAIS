@@ -228,7 +228,7 @@
             this.tableAdapterManager.SpecializationCourseTableAdapter = null;
             this.tableAdapterManager.SpecializationTableAdapter = null;
             this.tableAdapterManager.StudentTableAdapter = null;
-            this.tableAdapterManager.UpdateOrder = SCAIS.SCAISDBDataSetTableAdapters.TableAdapterManager.UpdateOrderOption.InsertUpdateDelete;
+            this.tableAdapterManager.UpdateOrder = SCAIS.SCAISDataSetTableAdapters.TableAdapterManager.UpdateOrderOption.InsertUpdateDelete;
             this.tableAdapterManager.UserTableAdapter = null;
             // 
             // pnlContent
@@ -345,10 +345,10 @@
         private System.Windows.Forms.Label lblBreadcrumb;
         private System.Windows.Forms.Label lblSemester;
         private System.Windows.Forms.Button btnSignOut;
-        private SCAISDBDataSet sCAISDBDataSet;
+        private SCAISDataSet sCAISDBDataSet;
         private System.Windows.Forms.BindingSource enrollmentBindingSource;
-        private SCAISDBDataSetTableAdapters.EnrollmentTableAdapter enrollmentTableAdapter;
-        private SCAISDBDataSetTableAdapters.TableAdapterManager tableAdapterManager;
+        private SCAISDataSetTableAdapters.EnrollmentTableAdapter enrollmentTableAdapter;
+        private SCAISDataSetTableAdapters.TableAdapterManager tableAdapterManager;
         private System.Windows.Forms.Panel pnlContent;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Panel pnlAdviser;
