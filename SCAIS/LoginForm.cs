@@ -69,7 +69,7 @@ namespace SCAIS
                     else if (result.Role == UserRole.Student)
                     {
                         
-                        StudentDashboardForm form = new StudentDashboardForm();
+                        StudentDashboardForm form = new StudentDashboardForm(result.UserId);
 
                         this.Hide();
                         form.ShowDialog(this);
