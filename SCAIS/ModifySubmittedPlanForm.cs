@@ -9,12 +9,21 @@ namespace SCAIS
     {
         private int coursePlanId;
         private CoursePlanService coursePlanService;
+        private readonly Dictionary<int, string> initialDecisions =
+            new Dictionary<int, string>();
+        private string initialAdviserRemarks = string.Empty;
+        private bool approvalCompleted;
+
+        public AdviserNavigationTarget NavigationTarget { get; private set; }
 
         public ModifySubmittedPlanForm()
         {
             InitializeComponent();
 
             btnApproveRevisedPlan.Enabled = false;
+            btnNavDashboard.Click += btnNavDashboard_Click;
+            btnAdviseeReview.Click += btnAdviseeReview_Click;
+            FormClosing += ModifySubmittedPlanForm_FormClosing;
         }
 
         public ModifySubmittedPlanForm(
@@ -58,6 +67,7 @@ namespace SCAIS
 
             lblStudentDetails.Text = studentDetails;
             txtAdviserRemarks.Text = remarks;
+            initialAdviserRemarks = remarks ?? string.Empty;
 
             // Copy the original courses for temporary editing
             DataTable dt = courses.Copy();
@@ -70,6 +80,10 @@ namespace SCAIS
                 {
                     row["Decision"] = "Keep in plan";
                 }
+
+                initialDecisions[
+                    Convert.ToInt32(row["CourseOfferingID"])] =
+                    Convert.ToString(row["Decision"]);
             }
 
             // Bind the DataGridView columns
@@ -108,6 +122,89 @@ namespace SCAIS
         private void btnCancel_Click(object sender, EventArgs e)
         {
             this.Close();
+        }
+
+        private void btnNavDashboard_Click(object sender, EventArgs e)
+        {
+            NavigationTarget = AdviserNavigationTarget.Dashboard;
+            this.Close();
+        }
+
+        private void btnAdviseeReview_Click(object sender, EventArgs e)
+        {
+            NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
+            this.Close();
+        }
+
+        private void ModifySubmittedPlanForm_FormClosing(
+            object sender,
+            FormClosingEventArgs e)
+        {
+            if (approvalCompleted || !HasUnsavedChanges())
+            {
+                return;
+            }
+
+            DialogResult answer = MessageBox.Show(
+                "Leave this revised plan? Your recommendations and changes " +
+                "have not been approved and will be discarded.",
+                "Discard revised plan",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (answer != DialogResult.Yes)
+            {
+                e.Cancel = true;
+                NavigationTarget = AdviserNavigationTarget.None;
+                this.DialogResult =
+                    System.Windows.Forms.DialogResult.None;
+            }
+        }
+
+        private bool HasUnsavedChanges()
+        {
+            dgvModifiedCourses.EndEdit();
+
+            DataTable currentCourses =
+                dgvModifiedCourses.DataSource as DataTable;
+            if (currentCourses == null)
+            {
+                return false;
+            }
+
+            if (!string.Equals(
+                txtAdviserRemarks.Text,
+                initialAdviserRemarks,
+                StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            if (currentCourses.Rows.Count != initialDecisions.Count)
+            {
+                return true;
+            }
+
+            foreach (DataRow row in currentCourses.Rows)
+            {
+                int offeringId =
+                    Convert.ToInt32(row["CourseOfferingID"]);
+                string decision = Convert.ToString(row["Decision"]);
+                string initialDecision;
+
+                if (!initialDecisions.TryGetValue(
+                        offeringId,
+                        out initialDecision) ||
+                    !string.Equals(
+                        decision,
+                        initialDecision,
+                        StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void btnApproveRevisedPlan_Click(object sender, EventArgs e)
@@ -173,6 +270,7 @@ namespace SCAIS
                     return;
                 }
 
+                approvalCompleted = true;
                 using (CoursePlanApprovedForm approvedForm =
                     new CoursePlanApprovedForm())
                 {

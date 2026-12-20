@@ -12,6 +12,13 @@ using System.Windows.Forms;
 
 namespace SCAIS
 {
+    public enum AdviserNavigationTarget
+    {
+        None,
+        Dashboard,
+        AssignedAdvisees
+    }
+
     public partial class AdviserDashboardForm : Form
     {
         // Temporary until login is integrated
@@ -205,8 +212,23 @@ namespace SCAIS
                         coursePlanService);
 
                 this.Hide();
-                DialogResult result = form.ShowDialog();
+                DialogResult result = form.ShowDialog(this);
                 this.Show();
+
+                if (form.NavigationTarget ==
+                    AdviserNavigationTarget.AssignedAdvisees)
+                {
+                    OpenAssignedAdvisees();
+                    return;
+                }
+
+                if (form.NavigationTarget ==
+                    AdviserNavigationTarget.Dashboard)
+                {
+                    RefreshDashboard();
+                    return;
+                }
+
                 if (result != DialogResult.OK)
                 {
                     RefreshDashboard();
@@ -226,10 +248,15 @@ namespace SCAIS
 
         private void btnViewAdvisees_Click(object sender, EventArgs e)
         {
+            OpenAssignedAdvisees();
+        }
+
+        private void OpenAssignedAdvisees()
+        {
             AssignedAdviseesForm form =
                 new AssignedAdviseesForm(coursePlanService);
-            this.Hide();   
-            form.ShowDialog();
+            this.Hide();
+            form.ShowDialog(this);
             this.Show();
         }
 
@@ -240,7 +267,7 @@ namespace SCAIS
 
         private void btnNavDashboard_Click(object sender, EventArgs e)
         {
-            this.Close();
+            this.Activate();
         }
     }
 }

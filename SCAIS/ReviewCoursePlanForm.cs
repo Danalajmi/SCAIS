@@ -12,6 +12,8 @@ namespace SCAIS
         private bool submittedCoursesEligible;
         private CoursePlanService coursePlanService;
 
+        public AdviserNavigationTarget NavigationTarget { get; private set; }
+
         public ReviewCoursePlanForm()
         {
             InitializeComponent();
@@ -20,6 +22,8 @@ namespace SCAIS
             btnModifyPlan.Enabled = false;
             btnRecommendCourses.Enabled = false;
             btnApprovePlan.Click += btnApprovePlan_Click;
+            btnNavDashboard.Click += btnNavDashboard_Click;
+            btnAdviseeReview.Click += btnAdviseeReview_Click;
         }
 
         public ReviewCoursePlanForm(int coursePlanId)
@@ -312,13 +316,22 @@ namespace SCAIS
                     coursePlanService);
 
             this.Hide();
-            DialogResult result = form.ShowDialog();
-            this.Show();
+            DialogResult result = form.ShowDialog(this);
+            if (form.NavigationTarget != AdviserNavigationTarget.None)
+            {
+                NavigationTarget = form.NavigationTarget;
+                this.Close();
+                return;
+            }
+
             if (result == DialogResult.OK)
             {
                 this.DialogResult = DialogResult.OK;
                 this.Close();
+                return;
             }
+
+            this.Show();
         }
 
         // Return to the previous form
@@ -352,13 +365,22 @@ namespace SCAIS
                 txtAdviserRemarks.Text,
                 coursePlanService);
             this.Hide();
-            DialogResult result = form.ShowDialog();
-            this.Show();
+            DialogResult result = form.ShowDialog(this);
+            if (form.NavigationTarget != AdviserNavigationTarget.None)
+            {
+                NavigationTarget = form.NavigationTarget;
+                this.Close();
+                return;
+            }
+
             if (result == DialogResult.OK)
             {
                 this.DialogResult = DialogResult.OK;
                 this.Close();
+                return;
             }
+
+            this.Show();
         }
 
         private void btnApprovePlan_Click(object sender, EventArgs e)
@@ -407,6 +429,18 @@ namespace SCAIS
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
+        }
+
+        private void btnNavDashboard_Click(object sender, EventArgs e)
+        {
+            NavigationTarget = AdviserNavigationTarget.Dashboard;
+            this.Close();
+        }
+
+        private void btnAdviseeReview_Click(object sender, EventArgs e)
+        {
+            NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
+            this.Close();
         }
     }
 }

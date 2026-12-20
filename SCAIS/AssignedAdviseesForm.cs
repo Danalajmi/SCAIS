@@ -18,6 +18,8 @@ namespace SCAIS
         private int semesterId = 1;
         private readonly CoursePlanService coursePlanService;
 
+        public AdviserNavigationTarget NavigationTarget { get; private set; }
+
         public AssignedAdviseesForm()
             : this(null)
         {
@@ -27,6 +29,7 @@ namespace SCAIS
         {
             InitializeComponent();
             this.coursePlanService = coursePlanService;
+            btnAdviseeReview.Click += btnAdviseeReview_Click;
         }
 
         private void LoadAdvisees()
@@ -130,9 +133,18 @@ namespace SCAIS
                             coursePlanService);
 
                     this.Hide();
-                    form.ShowDialog();
-                    this.Show();
+                    form.ShowDialog(this);
 
+                    if (form.NavigationTarget ==
+                        AdviserNavigationTarget.Dashboard)
+                    {
+                        NavigationTarget =
+                            AdviserNavigationTarget.Dashboard;
+                        this.Close();
+                        return;
+                    }
+
+                    this.Show();
                     LoadAdvisees();
                 }
             }
@@ -140,7 +152,14 @@ namespace SCAIS
 
         private void btnNavDashboard_Click(object sender, EventArgs e)
         {
+            NavigationTarget = AdviserNavigationTarget.Dashboard;
             this.Close();
+        }
+
+        private void btnAdviseeReview_Click(object sender, EventArgs e)
+        {
+            LoadAdvisees();
+            this.Activate();
         }
 
         private void AssignedAdviseesForm_Load_1(object sender, EventArgs e)

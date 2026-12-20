@@ -16,12 +16,19 @@ namespace SCAIS
         private readonly Dictionary<int, decimal> selectedRecommendationCredits =
             new Dictionary<int, decimal>();
         private bool canModifyPlan;
+        private bool approvalCompleted;
+        private bool closeCancelled;
+
+        public AdviserNavigationTarget NavigationTarget { get; private set; }
 
         public RecommendCoursesForm()
         {
             InitializeComponent();
             dgvRecommendedCourses.CellContentClick +=
                 dgvRecommendedCourses_CellContentClick;
+            btnNavDashboard.Click += btnNavDashboard_Click;
+            btnAdviseeReview.Click += btnAdviseeReview_Click;
+            FormClosing += RecommendCoursesForm_FormClosing;
         }
 
         public RecommendCoursesForm(
@@ -370,23 +377,34 @@ namespace SCAIS
                     revisedCourses.Rows.Add(recommendation);
                 }
 
-                ModifySubmittedPlanForm form =
+                using (ModifySubmittedPlanForm form =
                     new ModifySubmittedPlanForm(
                         coursePlanId,
                         lblStudentDetails.Text,
                         adviserRemarks,
                         revisedCourses,
-                        coursePlanService);
-
-                this.Hide();
-                DialogResult result = form.ShowDialog();
-                if (result == DialogResult.OK)
+                        coursePlanService))
                 {
-                    this.DialogResult = DialogResult.OK;
-                    this.Close();
-                    return;
+                    this.Hide();
+                    DialogResult result = form.ShowDialog(this);
+
+                    if (form.NavigationTarget !=
+                        AdviserNavigationTarget.None)
+                    {
+                        RequestNavigation(form.NavigationTarget);
+                        return;
+                    }
+
+                    if (result == DialogResult.OK)
+                    {
+                        approvalCompleted = true;
+                        this.DialogResult = DialogResult.OK;
+                        this.Close();
+                        return;
+                    }
+
+                    this.Show();
                 }
-                this.Show();
             }
             catch (Exception ex)
             {
@@ -457,6 +475,54 @@ namespace SCAIS
         {
             this.Close();
 
+        }
+
+        private void btnNavDashboard_Click(object sender, EventArgs e)
+        {
+            RequestNavigation(AdviserNavigationTarget.Dashboard);
+        }
+
+        private void btnAdviseeReview_Click(object sender, EventArgs e)
+        {
+            RequestNavigation(AdviserNavigationTarget.AssignedAdvisees);
+        }
+
+        private void RequestNavigation(AdviserNavigationTarget target)
+        {
+            closeCancelled = false;
+            NavigationTarget = target;
+            this.Close();
+
+            if (closeCancelled)
+            {
+                this.Show();
+            }
+        }
+
+        private void RecommendCoursesForm_FormClosing(
+            object sender,
+            FormClosingEventArgs e)
+        {
+            if (approvalCompleted || selectedRecommendationIds.Count == 0)
+            {
+                return;
+            }
+
+            DialogResult answer = MessageBox.Show(
+                "Leave course recommendations? Your selected courses have " +
+                "not been approved and will be discarded.",
+                "Discard recommendations",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (answer != DialogResult.Yes)
+            {
+                e.Cancel = true;
+                closeCancelled = true;
+                NavigationTarget = AdviserNavigationTarget.None;
+                this.DialogResult =
+                    System.Windows.Forms.DialogResult.None;
+            }
         }
     }
 }
