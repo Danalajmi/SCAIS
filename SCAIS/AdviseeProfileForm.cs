@@ -17,7 +17,7 @@ namespace SCAIS
             InitializeComponent();
             Round(btnNavDashboard, 6);
             Round(btnNavReview, 6);
-            Round(btnNavReport, 6);
+            
             Round(lblSemester, 6);
             Round(btnSignOut, 7);
             Round(btnGenerate, 7);
@@ -30,12 +30,12 @@ namespace SCAIS
             Round(lblState, 6);
             Round(pnlTable, 9);
             StartPosition = FormStartPosition.CenterScreen;
-            btnReview.Enabled = btnGenerate.Enabled = btnNavReport.Enabled = false;
+            btnReview.Enabled = btnGenerate.Enabled = false;
             btnBack.Click += delegate { Close(); };
             btnNavReview.Click += delegate { Close(); };
             btnNavDashboard.Click += delegate { Navigate("Dashboard"); };
             btnSignOut.Click += delegate { Navigate("SignOut"); };
-            btnNavReport.Click += delegate { Navigate("Reports"); };
+      
             btnGenerate.Click += async delegate { await LoadStudent(true); };
             btnReview.Click += async delegate
             {
@@ -127,7 +127,7 @@ WHERE e.StudentID=@student ORDER BY s.StartDate DESC,e.EnrollmentID DESC;";
 
         private async Task LoadStudent(bool generate)
         {
-            btnReview.Enabled = btnGenerate.Enabled = btnNavReport.Enabled = false;
+            btnReview.Enabled = btnGenerate.Enabled = false;
             UseWaitCursor = true;
             try
             {
@@ -162,7 +162,7 @@ WHERE e.StudentID=@student ORDER BY s.StartDate DESC,e.EnrollmentID DESC;";
                 if (!IsDisposed)
                 {
                     UseWaitCursor = false;
-                    btnGenerate.Enabled = btnNavReport.Enabled = true;
+                    btnGenerate.Enabled = true;
                     btnReview.Enabled = planId != 0;
                 }
             }

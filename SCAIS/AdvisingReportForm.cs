@@ -58,11 +58,13 @@ namespace SCAIS
             {
                 try
                 {
-                    var data = await Task.Run(() => Read(studentID, semesterID));
+                    var director = new ReportDirector();
+                    director.SetBuilder(new CourseAdvisingReportBuilder(semesterID));
+                    var saved = await Task.Run(() => director.ConstructReport(studentID).Snapshot);
                     if (!IsDisposed && Visible)
                     {
-                        Display(data);
-                        if (Generated != null) Generated(captured);
+                        Display(saved);
+                        if (Generated != null) Generated(saved);
                     }
                 }
                 catch (Exception ex)
@@ -73,77 +75,7 @@ namespace SCAIS
             };
         }
 
-        private sealed class Snapshot
-        {
-            public DataSet Tables = new DataSet();
-            public Dictionary<int,string> Checks = new Dictionary<int,string>();
-            public DataTable Candidates = new DataTable();
-        }
-
-        private static Snapshot Read(int student, int? semester)
-        {
-            const string sql = @"
-DECLARE @plan int;
-SELECT TOP (1) @plan = cp.CoursePlanID
-FROM dbo.CoursePlan cp JOIN dbo.Semester s ON s.SemesterID=cp.SemesterID
-WHERE cp.StudentID=@student AND (@semester IS NULL OR cp.SemesterID=@semester)
-ORDER BY s.StartDate DESC, cp.SubmittedDate DESC, cp.CoursePlanID DESC;
-
-SELECT st.StudentID, u.FullName, sp.Name AS Major, a.FullName AS Adviser,
-       COALESCE(cp.AdviserID, st.AdviserID) AS ReportAdviserID, cp.CoursePlanID, sm.Name AS Term, sm.AcademicYear,
-       cp.AdviserRemarks AS StudentNotes
-FROM dbo.Student st
-JOIN dbo.[User] u ON u.UserID=st.StudentID
-JOIN dbo.Specialization sp ON sp.SpecializationID=st.SpecializationID
-LEFT JOIN dbo.CoursePlan cp ON cp.CoursePlanID=@plan AND cp.StudentID=st.StudentID
-LEFT JOIN dbo.[User] a ON a.UserID=COALESCE(cp.AdviserID,st.AdviserID)
-LEFT JOIN dbo.Semester sm ON sm.SemesterID=COALESCE(cp.SemesterID,@semester)
-WHERE st.StudentID=@student;
-
-SELECT DISTINCT CourseID, CourseCode, Title, Credits, Status, FinalMark
-FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY CourseCode;
-
-SELECT co.CourseOfferingID, c.CourseID, c.CourseCode, c.Title
-FROM dbo.CoursePlanCourseOffering link
-JOIN dbo.CourseOffering co ON co.CourseOfferingID=link.CourseOfferingID
-JOIN dbo.Course c ON c.CourseID=co.CourseID
-WHERE link.CoursePlanID=@plan ORDER BY c.CourseCode;";
-            var data = new Snapshot();
-            using (var connection = new SqlConnection(Properties.Settings.Default.SCAISConnectionString))
-            using (var command = new SqlCommand(sql, connection))
-            using (var adapter = new SqlDataAdapter(command))
-            {
-                command.Parameters.Add("@student", SqlDbType.Int).Value = student;
-                command.Parameters.Add("@semester", SqlDbType.Int).Value = (object)semester ?? DBNull.Value;
-                adapter.Fill(data.Tables);
-            }
-            if (data.Tables.Tables[0].Rows.Count == 0)
-                throw new InvalidOperationException("Student not found.");
-            object plan = data.Tables.Tables[0].Rows[0]["CoursePlanID"];
-            if (plan != DBNull.Value)
-            {
-                var service = new EligibilityService();
-                data.Checks = service.GetPlanValidationResults((int)plan);
-                data.Candidates = service.GetRecommendationResults((int)plan);
-            }
-            return data;
-        }
-
-        private static decimal GradePoints(decimal mark)
-        {
-            if (mark >= 95) return 4m;
-            if (mark >= 90) return 3.75m;
-            if (mark >= 85) return 3.5m;
-            if (mark >= 80) return 3.25m;
-            if (mark >= 75) return 3m;
-            if (mark >= 70) return 2.75m;
-            if (mark >= 65) return 2.5m;
-            if (mark >= 60) return 2.25m;
-            return 0m;
-        }
-
         internal event Action<ReportSnapshot> Generated;
-        private ReportSnapshot captured;
 
         private void ShowNotes()
         {
@@ -158,6 +90,11 @@ WHERE link.CoursePlanID=@plan ORDER BY c.CourseCode;";
         }
 
         internal AdvisingReportForm(ReportSnapshot saved) : this()
+        {
+            Display(saved);
+        }
+
+        private void Display(ReportSnapshot saved)
         {
             lblSubtitle.Text = saved.Get("Subtitle");
             lblPrepared.Text = saved.Get("Prepared");
@@ -177,84 +114,10 @@ WHERE link.CoursePlanID=@plan ORDER BY c.CourseCode;";
             btnDownload.Enabled = btnPrint.Enabled = true;
         }
 
-        private void Display(Snapshot data)
-        {
-            var tables = data.Tables.Tables;
-            DataRow info = tables[0].Rows[0];
-            bool hasPlan = !info.IsNull("CoursePlanID");
-            string term = (info["Term"] + " · " + info["AcademicYear"]).Trim(' ', '·');
-            lblSemester.Text = term == "" ? "No plan" : term;
-            lblTerm.Text = "ACADEMIC ADVISING  /  " + lblSemester.Text.ToUpperInvariant();
-            lblSubtitle.Text = info["FullName"] + " · Student " + info["StudentID"] + " · " + info["Major"];
-            lblPrepared.Text = "Prepared for " + info["FullName"] + " · " + info["Major"] +
-                " · Adviser: " + (info.IsNull("Adviser") ? "Unassigned" : info["Adviser"].ToString());
-            lblAdvice.Text = string.IsNullOrWhiteSpace(info["StudentNotes"].ToString())
-                ? "No student-facing notes available." : info["StudentNotes"].ToString();
-            ShowNotes();
-            int gradedCredits = 0;
-            decimal weightedPoints = 0m;
-
-            int earned = 0, total = 0;
-            var pending = new Dictionary<int,DataRow>();
-            foreach (DataRow r in tables[1].Rows)
-            {
-                int credits = r.IsNull("Credits") ? 0 : (int)r["Credits"];
-                total += credits;
-                string status = r["Status"].ToString().Trim().ToLowerInvariant();
-                if ((status == "completed" || status == "failed") && !r.IsNull("FinalMark"))
-                {
-                    decimal mark = Convert.ToDecimal(r["FinalMark"]);
-                    if (mark < 0 || mark > 100) throw new DataException("Invalid final mark.");
-                    gradedCredits += credits;
-                    weightedPoints += GradePoints(mark) * credits;
-                    if (status == "completed" && mark >= 60) earned += credits;
-                    else pending[(int)r["CourseID"]] = r;
-                }
-                else if (status == "pending" || status == "failed" || status == "withdrawn")
-                    pending[(int)r["CourseID"]] = r;
-            }
-            lblGpa.Text = gradedCredits == 0 ? "—" :
-                Math.Round(weightedPoints / gradedCredits, 2, MidpointRounding.AwayFromZero).ToString("0.00");
-            lblCredits.Text = earned + " / " + total;
-            lblCompletion.Text = total == 0 ? "—" : Math.Round(100m * earned / total) + "%";
-
-            captured = new ReportSnapshot((int)info["StudentID"], "Advising");
-            captured.Adviser = info.IsNull("ReportAdviserID") ? (int?)null : (int)info["ReportAdviserID"];
-            captured.Notes = info.IsNull("StudentNotes") ? null : info["StudentNotes"].ToString();
-            captured.Set("Subtitle", lblSubtitle.Text);
-            captured.Set("Prepared", lblPrepared.Text);
-            captured.Set("Term", lblTerm.Text);
-            captured.Set("Semester", lblSemester.Text);
-            captured.Set("Credits", lblCredits.Text);
-            captured.Set("Gpa", lblGpa.Text);
-            captured.Set("Completion", lblCompletion.Text);
-            captured.Set("Advice", lblAdvice.Text);
-            foreach (DataRow r in tables[2].Rows)
-            {
-                string check;
-                if (!data.Checks.TryGetValue((int)r["CourseOfferingID"], out check)) check = "Not validated";
-                AddLine(r, check == "Passed" ? "Planned" : "Planned · " + check, false);
-                pending.Remove((int)r["CourseID"]);
-            }
-            foreach (DataRow r in data.Candidates.Rows)
-            {
-                DataRow course;
-                int id = (int)r["CourseID"];
-                if (r["Validation"].ToString() != "Passed" || !pending.TryGetValue(id, out course)) continue;
-                AddLine(course, "Eligible", true);
-                pending.Remove(id);
-            }
-            if (reportRows.Count == 0)
-                AddLine(null, hasPlan ? "No planned or eligible courses for this term." :
-                    "No course plan found. Create a plan to check eligibility.", false);
-            btnDownload.Enabled = btnPrint.Enabled = true;
-        }
-
         private void AddLine(DataRow course, string status, bool eligible)
         {
             string code = course == null ? "" : course["CourseCode"].ToString();
             string title = course == null ? "" : course["Title"].ToString();
-            if (captured != null) captured.Add(course == null ? "" : course["CourseID"].ToString(),code, title, status, "", "");
             reportRows.Add((code + "  " + title + "  " + status).Trim());
             int w = list.Width - SystemInformation.VerticalScrollBarWidth - 4;
             var row = new Panel { Width=w, Height=50, Margin=Padding.Empty };
