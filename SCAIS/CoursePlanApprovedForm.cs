@@ -137,5 +137,10 @@ namespace SCAIS
                     "The advising report was displayed but could not be saved to adviser report history.");
             }
         }
+
+        private void lblSemester_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

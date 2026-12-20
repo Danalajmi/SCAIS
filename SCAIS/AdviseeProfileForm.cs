@@ -348,7 +348,7 @@ WHERE e.StudentID=@student ORDER BY s.StartDate DESC,e.EnrollmentID DESC;";
             using (DataGridView grid = new DataGridView
             {
                 Dock = DockStyle.Fill,
-                AutoGenerateColumns = true,
+                AutoGenerateColumns = false,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 AllowUserToAddRows = false,
                 AllowUserToDeleteRows = false,
@@ -387,20 +387,31 @@ WHERE e.StudentID=@student ORDER BY s.StartDate DESC,e.EnrollmentID DESC;";
                 grid.AlternatingRowsDefaultCellStyle.BackColor =
                     Color.FromArgb(248, 250, 252);
 
+                // Create columns explicitly before setting DataSource
+                var columnMappings = new[] {
+                    new { DataPropertyName = "CourseCode", HeaderText = "Course", FillWeight = 18 },
+                    new { DataPropertyName = "Title", HeaderText = "Title", FillWeight = 30 },
+                    new { DataPropertyName = "Credits", HeaderText = "Credits", FillWeight = 10 },
+                    new { DataPropertyName = "Status", HeaderText = "Status", FillWeight = 14 },
+                    new { DataPropertyName = "FinalMark", HeaderText = "Final mark", FillWeight = 12 },
+                    new { DataPropertyName = "Term", HeaderText = "Term", FillWeight = 24 }
+                };
+
+                foreach (var mapping in columnMappings)
+                {
+                    if (records.Columns.Contains(mapping.DataPropertyName))
+                    {
+                        var column = new DataGridViewTextBoxColumn
+                        {
+                            DataPropertyName = mapping.DataPropertyName,
+                            HeaderText = mapping.HeaderText,
+                            FillWeight = mapping.FillWeight
+                        };
+                        grid.Columns.Add(column);
+                    }
+                }
+
                 grid.DataSource = records;
-                grid.Columns["CourseCode"].HeaderText = "Course";
-                grid.Columns["Title"].HeaderText = "Title";
-                grid.Columns["Credits"].HeaderText = "Credits";
-                grid.Columns["Status"].HeaderText = "Status";
-                grid.Columns["FinalMark"].HeaderText = "Final mark";
-                grid.Columns["Term"].HeaderText = "Term";
-                grid.Columns["CourseCode"].FillWeight = 18;
-                grid.Columns["Title"].FillWeight = 30;
-                grid.Columns["Credits"].FillWeight = 10;
-                grid.Columns["Status"].FillWeight = 14;
-                grid.Columns["FinalMark"].FillWeight = 12;
-                grid.Columns["Term"].FillWeight = 24;
-                dialog.Controls.Add(grid);
                 dialog.ShowDialog(this);
             }
         }
