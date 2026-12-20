@@ -142,7 +142,8 @@ namespace SCAIS
 
         private void btnSignOut_Click(object sender, EventArgs e)
         {
-
+            DialogResult = DialogResult.Cancel;
+            Close();
         }
 
         private void pnlSidebar_Paint(object sender, PaintEventArgs e)
