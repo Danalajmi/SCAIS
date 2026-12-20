@@ -50,7 +50,33 @@ namespace SCAIS
                 {
                     Result = result;
                     DialogResult = DialogResult.OK;
-                    Close();
+                    if (result.Role == UserRole.Adviser)
+                    {
+                        AdviserDashboardForm form = new AdviserDashboardForm();
+
+                        this.Hide();
+                        form.ShowDialog(this);
+                        this.Show();
+                    }
+                    else if (result.Role == UserRole.Administrator)
+                    {
+                        ManageUsersForm form = new ManageUsersForm(result.UserId);
+
+                        this.Hide();
+                        form.ShowDialog(this);
+                        this.Show();
+                    }
+                    else if (result.Role == UserRole.Student)
+                    {
+                        // change to student Dashboard
+                        ManageUsersForm form = new ManageUsersForm(result.UserId);
+
+                        this.Hide();
+                        form.ShowDialog(this);
+                        this.Show();
+                    }
+
+
                 }
                 else
                 {
@@ -108,6 +134,11 @@ namespace SCAIS
             errorProvider1.SetError(txtEmail, string.Empty);
             errorProvider1.SetError(txtPassword, string.Empty);
             lblError.Text = string.Empty;
+        }
+
+        private void btnSignIn_Click_1(object sender, EventArgs e)
+        {
+
         }
     }
 }
