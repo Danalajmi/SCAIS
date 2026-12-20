@@ -533,11 +533,24 @@ public class EligibilityService
 		int adviserId,
 		int semesterId)
 	{
+		ValidateAdviserContext(adviserId, semesterId);
+		return GetMissingCorequisiteRequirements(
+			planId,
+			offeringIds,
+			(int?)adviserId,
+			(int?)semesterId);
+	}
+
+	private DataTable GetMissingCorequisiteRequirements(
+		int planId,
+		IList<int> offeringIds,
+		int? adviserId,
+		int? semesterId)
+	{
 		if (offeringIds == null)
 		{
 			throw new ArgumentNullException("offeringIds");
 		}
-		ValidateAdviserContext(adviserId, semesterId);
 
 		StringBuilder requestedOfferings = new StringBuilder();
 		if (offeringIds.Count == 0)
@@ -567,9 +580,10 @@ public class EligibilityService
                 INNER JOIN Student assignedStudent
                     ON assignedStudent.StudentID = cp.StudentID
                 WHERE cp.CoursePlanID = @CoursePlanID
-                AND cp.AdviserID = @AdviserID
-                AND assignedStudent.AdviserID = @AdviserID
-                AND cp.SemesterID = @SemesterID
+                AND (@AdviserID IS NULL
+                    OR (cp.AdviserID = @AdviserID
+                        AND assignedStudent.AdviserID = @AdviserID))
+                AND (@SemesterID IS NULL OR cp.SemesterID = @SemesterID)
             ),
             RequestedOfferings AS
             (
@@ -619,9 +633,9 @@ public class EligibilityService
 			command.Parameters.Add("@CoursePlanID", SqlDbType.Int).Value =
 				planId;
 			command.Parameters.Add("@AdviserID", SqlDbType.Int).Value =
-				adviserId;
+				adviserId.HasValue ? (object)adviserId.Value : DBNull.Value;
 			command.Parameters.Add("@SemesterID", SqlDbType.Int).Value =
-				semesterId;
+				semesterId.HasValue ? (object)semesterId.Value : DBNull.Value;
 			for (int index = 0; index < offeringIds.Count; index++)
 			{
 				command.Parameters.Add(
