@@ -21,6 +21,12 @@ public abstract class User {
 	private string passwordHash;
 	private int userId;
 
+	public string FullName
+	{
+		get { return fullName; }
+		set { fullName = value; }
+	}
+
 	public User(){
 
 	}

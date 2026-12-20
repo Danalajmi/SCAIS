@@ -421,3 +421,8 @@ GO
 ALTER TABLE [Student] ADD CONSTRAINT [FK_Student_Specialization]
 	FOREIGN KEY ([SpecializationID]) REFERENCES [Specialization] ([SpecializationID]) ON DELETE No Action ON UPDATE No Action
 GO
+
+ALTER TABLE [CoursePlan]
+ADD CONSTRAINT [UQ_CoursePlan_Student_Semester]
+UNIQUE ([StudentID], [SemesterID]);
+GO

@@ -21,6 +21,7 @@ public class CoursePlan {
 	private PlanStatus status;
 	private DateTime submittedDate;
     private CourseOffering courseOffering;
+	private List<CourseOffering> proposedOfferings;
 
     public string AdviserRemarks { get => adviserRemarks; set => adviserRemarks = value; }
     public int PlanId { get => planId; set => planId = value; }
@@ -28,6 +29,10 @@ public class CoursePlan {
     public PlanStatus Status { get => status; set => status = value; }
     public DateTime SubmittedDate { get => submittedDate; set => submittedDate = value; }
     public CourseOffering CourseOffering { get => courseOffering; set => courseOffering = value; }
+	public List<CourseOffering> ProposedOfferings
+	{
+		get { return proposedOfferings; }
+	}
 
     public CoursePlan(){
 
@@ -47,7 +52,13 @@ public class CoursePlan {
 	/// <param name="offerings"></param>
 	public bool Modify(List<CourseOffering> offerings){
 
-		return false;
+		if (offerings == null)
+		{
+			return false;
+		}
+
+		proposedOfferings = new List<CourseOffering>(offerings);
+		return true;
 	}
 
 	/// 

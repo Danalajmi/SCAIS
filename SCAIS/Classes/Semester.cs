@@ -13,7 +13,8 @@ using System.IO;
 
 
 
-public class Semester {
+public class Semester
+{
 
 	private string academicYear;
 	private DateTime endDate;
@@ -23,11 +24,18 @@ public class Semester {
 	public CourseOffering m_CourseOffering;
 	public CoursePlan m_CoursePlan;
 
-	public Semester(){
+	public int SemesterId
+	{
+		get { return semesterId; }
+		set { semesterId = value; }
+	}
+	public Semester()
+	{
 
 	}
 
-	~Semester(){
+	~Semester()
+	{
 
 	}
 
