@@ -7,19 +7,77 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Data.SqlClient;
 
 namespace SCAIS
 {
     public partial class StudentDashboardForm : Form
     {
-        public StudentDashboardForm()
+        // Temporary until login is integrated (24017 = Maya Hassan in the seed data).
+        private const int DefaultStudentId = 24017;
+
+        private readonly int studentId;
+        private readonly StudentDashboardService dashboardService =
+            new StudentDashboardService();
+
+        // The designer needs a parameterless constructor to open this form.
+        public StudentDashboardForm() : this(DefaultStudentId)
         {
+        }
+
+        public StudentDashboardForm(int studentId)
+        {
+            this.studentId = studentId;
             InitializeComponent();
+            Load += StudentDashboard_Load;
         }
 
         private void StudentDashboard_Load(object sender, EventArgs e)
         {
+            RefreshDashboard();
+        }
 
+        private void RefreshDashboard()
+        {
+            lblCard1Caption.Text = "Completed courses";
+            lblCard2Caption.Text = "In progress";
+            lblCard3Caption.Text = "Pending";
+
+            StudentDashboardData data;
+            try
+            {
+                data = dashboardService.Load(studentId);
+            }
+            catch (SqlException)
+            {
+                MessageBox.Show(
+                    "Cannot reach the database. Please try again.",
+                    "Dashboard",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (data == null)
+            {
+                MessageBox.Show(
+                    "Student record was not found.",
+                    "Dashboard",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            lblSubtitle.Text = data.FullName + " \u00B7 " +
+                data.SpecializationName + " \u00B7 " + data.StudentId;
+            lblSemester.Text = data.SemesterLabel;
+
+            lblCard1Value.Text = data.CompletedCourses.ToString();
+            lblCard2Value.Text = data.InProgressCourses.ToString();
+            lblCard3Value.Text = data.PendingCourses.ToString();
+
+            lblAdviserName.Text = data.AdviserName ?? "Not assigned yet";
+            lblAdviserEmail.Text = data.AdviserEmail ?? "-";
         }
 
         private void label1_Click(object sender, EventArgs e)
@@ -84,7 +142,8 @@ namespace SCAIS
 
         private void btnSignOut_Click(object sender, EventArgs e)
         {
-
+            DialogResult = DialogResult.Cancel;
+            Close();
         }
 
         private void pnlSidebar_Paint(object sender, PaintEventArgs e)
