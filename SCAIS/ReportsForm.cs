@@ -72,18 +72,18 @@ namespace SCAIS
         {
         }
 
-        private void btnGenerateAdvising_Click(object sender, EventArgs e)
+
+
+        private void btnGenerateAdvising_Click_1(object sender, EventArgs e)
         {
             AdvisingReportForm advising = new AdvisingReportForm();
             advising.Show();
             this.Hide();
         }
 
-
-
-        private void btnGenerateProgression_Click_1(object sender, EventArgs e)
+        private void btnGenerateProgression_Click(object sender, EventArgs e)
         {
-            ProgressReportForm progress = new ProgressReportForm();
+            ProgressReportForm progress = new ProgressReportForm(2417);
             progress.Show();
             this.Hide();
         }

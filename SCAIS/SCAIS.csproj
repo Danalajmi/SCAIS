@@ -68,6 +68,12 @@
     <Compile Include="AdviserDashboardForm.Designer.cs">
       <DependentUpon>AdviserDashboardForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="AdvisingReportForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AdvisingReportForm.Designer.cs">
+      <DependentUpon>AdvisingReportForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Classes\Administrator.cs" />
     <Compile Include="Classes\AdminstrationService.cs" />
     <Compile Include="Classes\AdminstratorFactory.cs" />
@@ -117,7 +123,28 @@
       <DependentUpon>LoginForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Classes\Program.cs" />
+    <Compile Include="ProgressForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ProgressForm.Designer.cs">
+      <DependentUpon>ProgressForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ProgressReportForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ProgressReportForm.Designer.cs">
+      <DependentUpon>ProgressReportForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ReportsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ReportsForm.Designer.cs">
+      <DependentUpon>ReportsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SCAISDataSet1.cs">
+      <DependentUpon>SCAISDataSet1.xsd</DependentUpon>
+    </Compile>
     <Compile Include="SCAISDataSet1.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -132,8 +159,17 @@
     <EmbeddedResource Include="AdviserDashboardForm.resx">
       <DependentUpon>AdviserDashboardForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="AdvisingReportForm.resx">
+      <DependentUpon>AdvisingReportForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="LoginForm.resx">
       <DependentUpon>LoginForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ProgressForm.resx">
+      <DependentUpon>ProgressForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ProgressReportForm.resx">
+      <DependentUpon>ProgressReportForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -144,6 +180,9 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <EmbeddedResource Include="ReportsForm.resx">
+      <DependentUpon>ReportsForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="StudentDashboard.resx">
       <DependentUpon>StudentDashboard.cs</DependentUpon>
     </EmbeddedResource>

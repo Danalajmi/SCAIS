@@ -174,7 +174,6 @@ namespace SCAIS
             this.btnNavReport.Text = "Reports";
             this.btnNavReport.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavReport.UseVisualStyleBackColor = false;
-            this.btnNavReport.Click += new System.EventHandler(this.btnNavReport_Click);
             // 
             // pnlTopBar
             // 
@@ -643,6 +642,7 @@ namespace SCAIS
             this.Controls.Add(this.pnlContent);
             this.Name = "AdvisingReportForm";
             this.Text = "SCAIS | Course advising report";
+            this.Load += new System.EventHandler(this.AdvisingReportForm_Load);
             this.pnlSidebar.ResumeLayout(false);
             this.pnlTopBar.ResumeLayout(false);
             this.pnlContent.ResumeLayout(false);

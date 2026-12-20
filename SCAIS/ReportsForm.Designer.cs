@@ -346,7 +346,7 @@ namespace SCAIS
             this.btnGenerateAdvising.TabIndex = 3;
             this.btnGenerateAdvising.Text = "Generate report";
             this.btnGenerateAdvising.UseVisualStyleBackColor = false;
-            this.btnGenerateAdvising.Click += new System.EventHandler(this.btnGenerateAdvising_Click);
+            this.btnGenerateAdvising.Click += new System.EventHandler(this.btnGenerateAdvising_Click_1);
             // 
             // pnlProgression
             // 
@@ -407,7 +407,7 @@ namespace SCAIS
             this.btnGenerateProgression.TabIndex = 3;
             this.btnGenerateProgression.Text = "Generate report";
             this.btnGenerateProgression.UseVisualStyleBackColor = false;
-            this.btnGenerateProgression.Click += new System.EventHandler(this.btnGenerateProgression_Click_1);
+            this.btnGenerateProgression.Click += new System.EventHandler(this.btnGenerateProgression_Click);
             // 
             // pnlRecent
             // 

@@ -22,7 +22,6 @@ namespace SCAIS
             Round(pnlActions, 10);
             Round(btnDownload, 7);
             Round(btnPrint, 7);
-            this.StartPosition = FormStartPosition.CenterScreen;
         }
 
         private static GraphicsPath Outline(int width, int height, int radius)
@@ -59,11 +58,9 @@ namespace SCAIS
             };
         }
 
-        private void btnNavReport_Click(object sender, EventArgs e)
+        private void AdvisingReportForm_Load(object sender, EventArgs e)
         {
-            ReportsForm reports = new ReportsForm();
-            reports.Show();
-            this.Hide();
+
         }
     }
 }

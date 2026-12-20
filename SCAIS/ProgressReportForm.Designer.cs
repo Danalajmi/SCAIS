@@ -36,41 +36,12 @@ namespace SCAIS
             this.lblTerm0 = new System.Windows.Forms.Label();
             this.lblStatus0 = new System.Windows.Forms.Label();
             this.lblCredits0 = new System.Windows.Forms.Label();
-            this.pnlCourse1 = new System.Windows.Forms.Panel();
-            this.lblCourse1 = new System.Windows.Forms.Label();
-            this.lblTerm1 = new System.Windows.Forms.Label();
-            this.lblStatus1 = new System.Windows.Forms.Label();
-            this.lblCredits1 = new System.Windows.Forms.Label();
-            this.pnlCourse2 = new System.Windows.Forms.Panel();
-            this.lblCourse2 = new System.Windows.Forms.Label();
-            this.lblTerm2 = new System.Windows.Forms.Label();
-            this.lblStatus2 = new System.Windows.Forms.Label();
-            this.lblCredits2 = new System.Windows.Forms.Label();
-            this.pnlCourse3 = new System.Windows.Forms.Panel();
-            this.lblCourse3 = new System.Windows.Forms.Label();
-            this.lblTerm3 = new System.Windows.Forms.Label();
-            this.lblStatus3 = new System.Windows.Forms.Label();
-            this.lblCredits3 = new System.Windows.Forms.Label();
-            this.pnlCourse4 = new System.Windows.Forms.Panel();
-            this.lblCourse4 = new System.Windows.Forms.Label();
-            this.lblTerm4 = new System.Windows.Forms.Label();
-            this.lblStatus4 = new System.Windows.Forms.Label();
-            this.lblCredits4 = new System.Windows.Forms.Label();
-            this.pnlCourse5 = new System.Windows.Forms.Panel();
-            this.lblCourse5 = new System.Windows.Forms.Label();
-            this.lblTerm5 = new System.Windows.Forms.Label();
-            this.lblStatus5 = new System.Windows.Forms.Label();
-            this.lblCredits5 = new System.Windows.Forms.Label();
+            this.flowCourses = new System.Windows.Forms.FlowLayoutPanel();
             this.pnlSidebar.SuspendLayout();
             this.pnlTopBar.SuspendLayout();
             this.pnlContent.SuspendLayout();
             this.pnlProgress.SuspendLayout();
             this.pnlHeader.SuspendLayout();
-            this.pnlCourse1.SuspendLayout();
-            this.pnlCourse2.SuspendLayout();
-            this.pnlCourse3.SuspendLayout();
-            this.pnlCourse4.SuspendLayout();
-            this.pnlCourse5.SuspendLayout();
             this.SuspendLayout();
             // 
             // pnlSidebar
@@ -260,21 +231,17 @@ namespace SCAIS
             this.lblSubtitle.Name = "lblSubtitle";
             this.lblSubtitle.Size = new System.Drawing.Size(840, 24);
             this.lblSubtitle.TabIndex = 1;
-            this.lblSubtitle.Text = "Maya Hassan · Programming specialization · Student BIT-24017";
+            this.lblSubtitle.Text = "Curriculum progress";
             this.lblSubtitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // pnlProgress
             // 
             this.pnlProgress.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.pnlProgress.Controls.Add(this.pnlHeader);
-            this.pnlProgress.Controls.Add(this.pnlCourse1);
-            this.pnlProgress.Controls.Add(this.pnlCourse2);
-            this.pnlProgress.Controls.Add(this.pnlCourse3);
-            this.pnlProgress.Controls.Add(this.pnlCourse4);
-            this.pnlProgress.Controls.Add(this.pnlCourse5);
+            this.pnlProgress.Controls.Add(this.flowCourses);
             this.pnlProgress.Location = new System.Drawing.Point(0, 94);
             this.pnlProgress.Name = "pnlProgress";
-            this.pnlProgress.Size = new System.Drawing.Size(860, 316);
+            this.pnlProgress.Size = new System.Drawing.Size(860, 483);
             this.pnlProgress.TabIndex = 2;
             // 
             // pnlHeader
@@ -284,7 +251,7 @@ namespace SCAIS
             this.pnlHeader.Controls.Add(this.lblTerm0);
             this.pnlHeader.Controls.Add(this.lblStatus0);
             this.pnlHeader.Controls.Add(this.lblCredits0);
-            this.pnlHeader.Location = new System.Drawing.Point(1, 0);
+            this.pnlHeader.Location = new System.Drawing.Point(1, 1);
             this.pnlHeader.Name = "pnlHeader";
             this.pnlHeader.Size = new System.Drawing.Size(858, 40);
             this.pnlHeader.TabIndex = 0;
@@ -333,290 +300,16 @@ namespace SCAIS
             this.lblCredits0.Text = "CREDITS";
             this.lblCredits0.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // pnlCourse1
+            // flowCourses
             // 
-            this.pnlCourse1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.pnlCourse1.Controls.Add(this.lblCourse1);
-            this.pnlCourse1.Controls.Add(this.lblTerm1);
-            this.pnlCourse1.Controls.Add(this.lblStatus1);
-            this.pnlCourse1.Controls.Add(this.lblCredits1);
-            this.pnlCourse1.Location = new System.Drawing.Point(1, 41);
-            this.pnlCourse1.Name = "pnlCourse1";
-            this.pnlCourse1.Size = new System.Drawing.Size(858, 55);
-            this.pnlCourse1.TabIndex = 1;
-            // 
-            // lblCourse1
-            // 
-            this.lblCourse1.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblCourse1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblCourse1.Location = new System.Drawing.Point(14, 0);
-            this.lblCourse1.Name = "lblCourse1";
-            this.lblCourse1.Size = new System.Drawing.Size(325, 55);
-            this.lblCourse1.TabIndex = 0;
-            this.lblCourse1.Text = "IT6002 · Programming II";
-            this.lblCourse1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblTerm1
-            // 
-            this.lblTerm1.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblTerm1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblTerm1.Location = new System.Drawing.Point(344, 0);
-            this.lblTerm1.Name = "lblTerm1";
-            this.lblTerm1.Size = new System.Drawing.Size(190, 55);
-            this.lblTerm1.TabIndex = 1;
-            this.lblTerm1.Text = "Semester 1 · 2025/26";
-            this.lblTerm1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblStatus1
-            // 
-            this.lblStatus1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(221)))), ((int)(((byte)(243)))), ((int)(((byte)(236)))));
-            this.lblStatus1.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblStatus1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(108)))), ((int)(((byte)(96)))));
-            this.lblStatus1.Location = new System.Drawing.Point(541, 14);
-            this.lblStatus1.Name = "lblStatus1";
-            this.lblStatus1.Size = new System.Drawing.Size(81, 27);
-            this.lblStatus1.TabIndex = 2;
-            this.lblStatus1.Text = "Completed";
-            this.lblStatus1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblCredits1
-            // 
-            this.lblCredits1.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblCredits1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblCredits1.Location = new System.Drawing.Point(744, 0);
-            this.lblCredits1.Name = "lblCredits1";
-            this.lblCredits1.Size = new System.Drawing.Size(100, 55);
-            this.lblCredits1.TabIndex = 3;
-            this.lblCredits1.Text = "3";
-            this.lblCredits1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlCourse2
-            // 
-            this.pnlCourse2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
-            this.pnlCourse2.Controls.Add(this.lblCourse2);
-            this.pnlCourse2.Controls.Add(this.lblTerm2);
-            this.pnlCourse2.Controls.Add(this.lblStatus2);
-            this.pnlCourse2.Controls.Add(this.lblCredits2);
-            this.pnlCourse2.Location = new System.Drawing.Point(1, 96);
-            this.pnlCourse2.Name = "pnlCourse2";
-            this.pnlCourse2.Size = new System.Drawing.Size(858, 55);
-            this.pnlCourse2.TabIndex = 2;
-            // 
-            // lblCourse2
-            // 
-            this.lblCourse2.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblCourse2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblCourse2.Location = new System.Drawing.Point(14, 0);
-            this.lblCourse2.Name = "lblCourse2";
-            this.lblCourse2.Size = new System.Drawing.Size(325, 55);
-            this.lblCourse2.TabIndex = 0;
-            this.lblCourse2.Text = "IT6005 · Database 1";
-            this.lblCourse2.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblTerm2
-            // 
-            this.lblTerm2.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblTerm2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblTerm2.Location = new System.Drawing.Point(344, 0);
-            this.lblTerm2.Name = "lblTerm2";
-            this.lblTerm2.Size = new System.Drawing.Size(190, 55);
-            this.lblTerm2.TabIndex = 1;
-            this.lblTerm2.Text = "Semester 1 · 2026/27";
-            this.lblTerm2.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblStatus2
-            // 
-            this.lblStatus2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(237)))), ((int)(((byte)(252)))));
-            this.lblStatus2.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblStatus2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(76)))), ((int)(((byte)(147)))));
-            this.lblStatus2.Location = new System.Drawing.Point(541, 14);
-            this.lblStatus2.Name = "lblStatus2";
-            this.lblStatus2.Size = new System.Drawing.Size(84, 27);
-            this.lblStatus2.TabIndex = 2;
-            this.lblStatus2.Text = "In progress";
-            this.lblStatus2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblCredits2
-            // 
-            this.lblCredits2.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblCredits2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblCredits2.Location = new System.Drawing.Point(744, 0);
-            this.lblCredits2.Name = "lblCredits2";
-            this.lblCredits2.Size = new System.Drawing.Size(100, 55);
-            this.lblCredits2.TabIndex = 3;
-            this.lblCredits2.Text = "3";
-            this.lblCredits2.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlCourse3
-            // 
-            this.pnlCourse3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.pnlCourse3.Controls.Add(this.lblCourse3);
-            this.pnlCourse3.Controls.Add(this.lblTerm3);
-            this.pnlCourse3.Controls.Add(this.lblStatus3);
-            this.pnlCourse3.Controls.Add(this.lblCredits3);
-            this.pnlCourse3.Location = new System.Drawing.Point(1, 151);
-            this.pnlCourse3.Name = "pnlCourse3";
-            this.pnlCourse3.Size = new System.Drawing.Size(858, 55);
-            this.pnlCourse3.TabIndex = 3;
-            // 
-            // lblCourse3
-            // 
-            this.lblCourse3.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblCourse3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblCourse3.Location = new System.Drawing.Point(14, 0);
-            this.lblCourse3.Name = "lblCourse3";
-            this.lblCourse3.Size = new System.Drawing.Size(325, 55);
-            this.lblCourse3.TabIndex = 0;
-            this.lblCourse3.Text = "IT7006 · Object Oriented Design";
-            this.lblCourse3.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblTerm3
-            // 
-            this.lblTerm3.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblTerm3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblTerm3.Location = new System.Drawing.Point(344, 0);
-            this.lblTerm3.Name = "lblTerm3";
-            this.lblTerm3.Size = new System.Drawing.Size(190, 55);
-            this.lblTerm3.TabIndex = 1;
-            this.lblTerm3.Text = "Semester 2 · 2026/27";
-            this.lblTerm3.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblStatus3
-            // 
-            this.lblStatus3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(234)))), ((int)(((byte)(241)))), ((int)(((byte)(246)))));
-            this.lblStatus3.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblStatus3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(82)))), ((int)(((byte)(105)))), ((int)(((byte)(136)))));
-            this.lblStatus3.Location = new System.Drawing.Point(541, 14);
-            this.lblStatus3.Name = "lblStatus3";
-            this.lblStatus3.Size = new System.Drawing.Size(132, 27);
-            this.lblStatus3.TabIndex = 2;
-            this.lblStatus3.Text = "Pending · Approved";
-            this.lblStatus3.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblCredits3
-            // 
-            this.lblCredits3.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblCredits3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblCredits3.Location = new System.Drawing.Point(744, 0);
-            this.lblCredits3.Name = "lblCredits3";
-            this.lblCredits3.Size = new System.Drawing.Size(100, 55);
-            this.lblCredits3.TabIndex = 3;
-            this.lblCredits3.Text = "3";
-            this.lblCredits3.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlCourse4
-            // 
-            this.pnlCourse4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
-            this.pnlCourse4.Controls.Add(this.lblCourse4);
-            this.pnlCourse4.Controls.Add(this.lblTerm4);
-            this.pnlCourse4.Controls.Add(this.lblStatus4);
-            this.pnlCourse4.Controls.Add(this.lblCredits4);
-            this.pnlCourse4.Location = new System.Drawing.Point(1, 206);
-            this.pnlCourse4.Name = "pnlCourse4";
-            this.pnlCourse4.Size = new System.Drawing.Size(858, 55);
-            this.pnlCourse4.TabIndex = 4;
-            // 
-            // lblCourse4
-            // 
-            this.lblCourse4.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblCourse4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblCourse4.Location = new System.Drawing.Point(14, 0);
-            this.lblCourse4.Name = "lblCourse4";
-            this.lblCourse4.Size = new System.Drawing.Size(325, 55);
-            this.lblCourse4.TabIndex = 0;
-            this.lblCourse4.Text = "IT7008 · Software Testing";
-            this.lblCourse4.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblTerm4
-            // 
-            this.lblTerm4.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblTerm4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblTerm4.Location = new System.Drawing.Point(344, 0);
-            this.lblTerm4.Name = "lblTerm4";
-            this.lblTerm4.Size = new System.Drawing.Size(190, 55);
-            this.lblTerm4.TabIndex = 1;
-            this.lblTerm4.Text = "Semester 2 · 2026/27";
-            this.lblTerm4.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblStatus4
-            // 
-            this.lblStatus4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(234)))), ((int)(((byte)(241)))), ((int)(((byte)(246)))));
-            this.lblStatus4.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblStatus4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(82)))), ((int)(((byte)(105)))), ((int)(((byte)(136)))));
-            this.lblStatus4.Location = new System.Drawing.Point(541, 14);
-            this.lblStatus4.Name = "lblStatus4";
-            this.lblStatus4.Size = new System.Drawing.Size(132, 27);
-            this.lblStatus4.TabIndex = 2;
-            this.lblStatus4.Text = "Pending · Approved";
-            this.lblStatus4.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblCredits4
-            // 
-            this.lblCredits4.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblCredits4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblCredits4.Location = new System.Drawing.Point(744, 0);
-            this.lblCredits4.Name = "lblCredits4";
-            this.lblCredits4.Size = new System.Drawing.Size(100, 55);
-            this.lblCredits4.TabIndex = 3;
-            this.lblCredits4.Text = "3";
-            this.lblCredits4.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlCourse5
-            // 
-            this.pnlCourse5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.pnlCourse5.Controls.Add(this.lblCourse5);
-            this.pnlCourse5.Controls.Add(this.lblTerm5);
-            this.pnlCourse5.Controls.Add(this.lblStatus5);
-            this.pnlCourse5.Controls.Add(this.lblCredits5);
-            this.pnlCourse5.Location = new System.Drawing.Point(1, 261);
-            this.pnlCourse5.Name = "pnlCourse5";
-            this.pnlCourse5.Size = new System.Drawing.Size(858, 55);
-            this.pnlCourse5.TabIndex = 5;
-            // 
-            // lblCourse5
-            // 
-            this.lblCourse5.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblCourse5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblCourse5.Location = new System.Drawing.Point(14, 0);
-            this.lblCourse5.Name = "lblCourse5";
-            this.lblCourse5.Size = new System.Drawing.Size(325, 55);
-            this.lblCourse5.TabIndex = 0;
-            this.lblCourse5.Text = "IT7010 · Database 2";
-            this.lblCourse5.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblTerm5
-            // 
-            this.lblTerm5.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblTerm5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblTerm5.Location = new System.Drawing.Point(344, 0);
-            this.lblTerm5.Name = "lblTerm5";
-            this.lblTerm5.Size = new System.Drawing.Size(190, 55);
-            this.lblTerm5.TabIndex = 1;
-            this.lblTerm5.Text = "Future semester";
-            this.lblTerm5.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblStatus5
-            // 
-            this.lblStatus5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(234)))), ((int)(((byte)(241)))), ((int)(((byte)(246)))));
-            this.lblStatus5.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblStatus5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(82)))), ((int)(((byte)(105)))), ((int)(((byte)(136)))));
-            this.lblStatus5.Location = new System.Drawing.Point(541, 14);
-            this.lblStatus5.Name = "lblStatus5";
-            this.lblStatus5.Size = new System.Drawing.Size(66, 27);
-            this.lblStatus5.TabIndex = 2;
-            this.lblStatus5.Text = "Pending";
-            this.lblStatus5.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblCredits5
-            // 
-            this.lblCredits5.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblCredits5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblCredits5.Location = new System.Drawing.Point(744, 0);
-            this.lblCredits5.Name = "lblCredits5";
-            this.lblCredits5.Size = new System.Drawing.Size(100, 55);
-            this.lblCredits5.TabIndex = 3;
-            this.lblCredits5.Text = "3";
-            this.lblCredits5.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.flowCourses.AutoScroll = true;
+            this.flowCourses.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
+            this.flowCourses.Location = new System.Drawing.Point(1, 41);
+            this.flowCourses.Name = "flowCourses";
+            this.flowCourses.Size = new System.Drawing.Size(858, 441);
+            this.flowCourses.TabIndex = 1;
+            this.flowCourses.TabStop = true;
+            this.flowCourses.WrapContents = false;
             // 
             // ProgressReportForm
             // 
@@ -636,11 +329,6 @@ namespace SCAIS
             this.pnlContent.ResumeLayout(false);
             this.pnlProgress.ResumeLayout(false);
             this.pnlHeader.ResumeLayout(false);
-            this.pnlCourse1.ResumeLayout(false);
-            this.pnlCourse2.ResumeLayout(false);
-            this.pnlCourse3.ResumeLayout(false);
-            this.pnlCourse4.ResumeLayout(false);
-            this.pnlCourse5.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
@@ -660,36 +348,12 @@ namespace SCAIS
         private Panel pnlContent;
         private Label lblTitle;
         private Label lblSubtitle;
+        private FlowLayoutPanel flowCourses;
         private Panel pnlProgress;
         private Panel pnlHeader;
         private Label lblCourse0;
         private Label lblTerm0;
         private Label lblStatus0;
         private Label lblCredits0;
-        private Panel pnlCourse1;
-        private Label lblCourse1;
-        private Label lblTerm1;
-        private Label lblStatus1;
-        private Label lblCredits1;
-        private Panel pnlCourse2;
-        private Label lblCourse2;
-        private Label lblTerm2;
-        private Label lblStatus2;
-        private Label lblCredits2;
-        private Panel pnlCourse3;
-        private Label lblCourse3;
-        private Label lblTerm3;
-        private Label lblStatus3;
-        private Label lblCredits3;
-        private Panel pnlCourse4;
-        private Label lblCourse4;
-        private Label lblTerm4;
-        private Label lblStatus4;
-        private Label lblCredits4;
-        private Panel pnlCourse5;
-        private Label lblCourse5;
-        private Label lblTerm5;
-        private Label lblStatus5;
-        private Label lblCredits5;
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using System.Data;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -16,12 +17,115 @@ namespace SCAIS
             Round(lblSemester, 6);
             Round(btnSignOut, 7);
             Round(pnlProgress, 9);
-            Round(lblStatus1, 6);
-            Round(lblStatus2, 6);
-            Round(lblStatus3, 6);
-            Round(lblStatus4, 6);
-            Round(lblStatus5, 6);
-            this.StartPosition = FormStartPosition.CenterScreen;
+            StartPosition = FormStartPosition.CenterScreen;
+            ShowNotice("Open this report with a student ID to load courses.");
+        }
+
+        public ProgressReportForm(int studentID) : this()
+        {
+            lblSubtitle.Text = "Student " + studentID;
+            Shown += delegate { LoadProgress(studentID); };
+        }
+
+        public void LoadProgress(int studentID)
+        {
+            lblSubtitle.Text = "Student " + studentID;
+            try
+            {
+                using (var adapter = new SCAISDataSetTableAdapters.vw_StudentCurriculumProgressTableAdapter())
+                using (DataTable courses = adapter.GetDataByStudentID(studentID))
+                    DisplayCourses(courses);
+            }
+            catch (System.Data.Common.DbException ex)
+            {
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+                ShowNotice("Unable to load courses. Check the database connection and reopen the report.");
+            }
+        }
+
+        private void ClearCourses()
+        {
+            flowCourses.AutoScrollPosition = Point.Empty;
+            while (flowCourses.Controls.Count > 0)
+                flowCourses.Controls[flowCourses.Controls.Count - 1].Dispose();
+        }
+
+        private void ShowNotice(string message)
+        {
+            ClearCourses();
+            flowCourses.Controls.Add(new Label {
+                Text = message, TextAlign = ContentAlignment.MiddleCenter,
+                Size = new Size(flowCourses.ClientSize.Width, 60),
+                Margin = Padding.Empty, ForeColor = lblSubtitle.ForeColor, Font = lblSubtitle.Font
+            });
+        }
+
+        public void DisplayCourses(DataTable courses)
+        {
+            if (courses.Rows.Count == 0)
+            {
+                ShowNotice("No curriculum courses found for this student.");
+                return;
+            }
+
+            flowCourses.SuspendLayout();
+            try
+            {
+                ClearCourses();
+                int height = (int)Math.Round(pnlHeader.Height * 55.0 / 40);
+                int width = flowCourses.Width;
+                if (courses.Rows.Count * height > flowCourses.Height)
+                    width -= SystemInformation.VerticalScrollBarWidth + 2;
+
+                foreach (DataRow course in courses.Rows)
+                {
+                    var row = new Panel {
+                        Size = new Size(width, height), Margin = Padding.Empty,
+                        BackColor = flowCourses.Controls.Count % 2 == 0
+                            ? Color.White : Color.FromArgb(248,250,252)
+                    };
+                    string title = course["CourseCode"] + " · " + course["Title"];
+                    Cell(row, lblCourse0, title, btnNavReport.Font);
+                    Cell(row, lblTerm0, course["Term"].ToString(), btnNavPlan.Font);
+                    Cell(row, lblCredits0, course["Credits"].ToString(), btnNavPlan.Font);
+                    string status = course["Status"].ToString().Trim();
+                    var badge = Cell(row, lblStatus0, status.Length == 0 ? "Pending" : status, lblInstitute.Font);
+                    badge.TextAlign = ContentAlignment.MiddleCenter;
+                    badge.Height = height / 2;
+                    badge.Top = (height - badge.Height) / 2;
+                    badge.Width = Math.Min(badge.Width, TextRenderer.MeasureText(badge.Text, badge.Font).Width + 16);
+                    switch (badge.Text.Replace(" ", "").ToLowerInvariant())
+                    {
+                        case "completed":
+                            badge.BackColor = Color.FromArgb(221,243,236);
+                            badge.ForeColor = Color.FromArgb(0,108,96);
+                            break;
+                        case "inprogress":
+                            badge.BackColor = Color.FromArgb(225,237,252);
+                            badge.ForeColor = Color.FromArgb(24,76,147);
+                            break;
+                        default:
+                            badge.BackColor = Color.FromArgb(234,241,246);
+                            badge.ForeColor = lblSubtitle.ForeColor;
+                            break;
+                    }
+                    Round(badge, 6);
+                    flowCourses.Controls.Add(row);
+                }
+            }
+            finally { flowCourses.ResumeLayout(true); }
+        }
+
+        private Label Cell(Panel row, Label header, string text, Font font)
+        {
+            var label = new Label {
+                Text = text, Font = font, ForeColor = lblTitle.ForeColor,
+                Left = header.Left, Height = row.Height,
+                Width = Math.Min(header.Width, row.Width - header.Left),
+                UseMnemonic = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft
+            };
+            row.Controls.Add(label);
+            return label;
         }
 
         private static GraphicsPath Outline(int width, int height, int radius)
@@ -60,9 +164,7 @@ namespace SCAIS
 
         private void btnNavReport_Click(object sender, EventArgs e)
         {
-            ReportsForm reports = new ReportsForm();
-            reports.Show();
-            this.Hide();
+
         }
     }
 }
