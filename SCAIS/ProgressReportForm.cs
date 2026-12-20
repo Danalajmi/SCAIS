@@ -18,6 +18,8 @@ namespace SCAIS
             Round(btnSignOut, 7);
             Round(pnlProgress, 9);
             StartPosition = FormStartPosition.CenterScreen;
+            btnNavReport.Click += delegate { Close(); };
+            lblSemester.Text = "All semesters";
             ShowNotice("Open this report with a student ID to load courses.");
         }
 
@@ -32,15 +34,50 @@ namespace SCAIS
             lblSubtitle.Text = "Student " + studentID;
             try
             {
-                using (var adapter = new SCAISDataSetTableAdapters.vw_StudentCurriculumProgressTableAdapter())
-                using (DataTable courses = adapter.GetDataByStudentID(studentID))
+                using (var connection = new System.Data.SqlClient.SqlConnection(Properties.Settings.Default.SCAISConnectionString))
+                using (var command = connection.CreateCommand())
+                using (var adapter = new System.Data.SqlClient.SqlDataAdapter(command))
+                using (var courses = new DataTable())
+                {
+                    command.CommandText = @"SELECT CourseID, CourseCode, Title, Term, Status, Credits, FinalMark
+                      FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student
+                      ORDER BY CASE WHEN SemesterStartDate IS NULL THEN 1 ELSE 0 END, SemesterStartDate, CourseCode";
+                    command.Parameters.Add("@student",SqlDbType.Int).Value = studentID;
+                    adapter.Fill(courses);
                     DisplayCourses(courses);
+                    if (Generated != null)
+                    {
+                        var saved = new ReportSnapshot(studentID, "Progress");
+                        saved.Set("Subtitle",lblSubtitle.Text);
+                        int total = 0, earned = 0;
+                        foreach (DataRow r in courses.Rows)
+                        {
+                            int credits = r.IsNull("Credits") ? 0 : (int)r["Credits"];
+                            total += credits;
+                            if (string.Equals(r["Status"].ToString(),"Completed",StringComparison.OrdinalIgnoreCase)
+                                && !r.IsNull("FinalMark") && Convert.ToDecimal(r["FinalMark"]) >= 60)
+                                earned += credits;
+                            saved.Add(r["CourseID"].ToString(),r["CourseCode"].ToString(),r["Title"].ToString(),r["Status"].ToString(),
+                                r["Term"].ToString(),r["Credits"].ToString());
+                        }
+                        if (total > 0) saved.Percent = (int)Math.Round(100m * earned / total);
+                        Generated(saved);
+                    }
+                }
             }
             catch (System.Data.Common.DbException ex)
             {
                 System.Diagnostics.Trace.TraceError(ex.ToString());
                 ShowNotice("Unable to load courses. Check the database connection and reopen the report.");
             }
+        }
+
+        internal event Action<ReportSnapshot> Generated;
+
+        internal ProgressReportForm(ReportSnapshot saved) : this()
+        {
+            lblSubtitle.Text = saved.Get("Subtitle");
+            using (var rows = saved.Courses()) DisplayCourses(rows);
         }
 
         private void ClearCourses()
@@ -160,11 +197,6 @@ namespace SCAIS
                 using (var pen = new Pen(Color.FromArgb(220, 228, 235)))
                     e.Graphics.DrawPath(pen, path);
             };
-        }
-
-        private void btnNavReport_Click(object sender, EventArgs e)
-        {
-
         }
     }
 }

@@ -7,9 +7,19 @@ namespace SCAIS
 {
     public partial class ReportsForm : Form
     {
-        public ReportsForm()
+        public ReportsForm() : this(0) { }
+
+        public ReportsForm(int studentId)
         {
             InitializeComponent();
+            student = studentId;
+            lblSemester.Text = "Student reports";
+            lblSubtitle.Text = student > 0 ? "Student " + student : "Open Reports with a student ID.";
+            btnGenerateAdvising.Enabled = btnGenerateProgression.Enabled = student > 0;
+            btnViewAdvising.Click += ViewSaved;
+            btnViewProgression.Click += ViewSaved;
+            ShowHistory(null);
+            if (student > 0) Shown += delegate { RefreshHistory(); };
             Round(btnNavDashboard, 6);
             Round(btnNavPlan, 6);
             Round(btnNavReport, 6);
@@ -74,18 +84,103 @@ namespace SCAIS
 
 
 
+        private readonly int student;
+
+
         private void btnGenerateAdvising_Click_1(object sender, EventArgs e)
         {
-            AdvisingReportForm advising = new AdvisingReportForm();
-            advising.Show();
-            this.Hide();
+            using (var report = new AdvisingReportForm(student))
+            {
+                report.Generated += SaveReport;
+                report.ShowDialog(this);
+            }
+            RefreshHistory();
         }
 
         private void btnGenerateProgression_Click(object sender, EventArgs e)
         {
-            ProgressReportForm progress = new ProgressReportForm(2417);
-            progress.Show();
-            this.Hide();
+            using (var report = new ProgressReportForm(student))
+            {
+                report.Generated += SaveReport;
+                report.ShowDialog(this);
+            }
+            RefreshHistory();
+        }
+
+        private void SaveReport(ReportSnapshot report)
+        {
+            try
+            {
+                ReportHistory.Save(student,report);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+                var sql = ex as System.Data.SqlClient.SqlException;
+                MessageBox.Show(sql != null && sql.Number == 50001
+                    ? "This report was not saved. Check that the student has an assigned adviser."
+                    : "Report displayed but not saved. Check Setup.sql and database access.", "Recent reports");
+            }
+        }
+
+        private void RefreshHistory()
+        {
+            try
+            {
+                using (var rows = ReportHistory.Recent(student)) ShowHistory(rows);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+                ShowHistory(null);
+                lblRecentAdvising.Text = "Unable to load report history.";
+            }
+        }
+
+        private void ShowHistory(System.Data.DataTable rows)
+        {
+            var titles = new[] {lblRecentAdvising,lblRecentProgression};
+            var dates = new[] {lblDateAdvising,lblDateProgression};
+            var buttons = new[] {btnViewAdvising,btnViewProgression};
+            for (int i=0; i<2; i++)
+            {
+                bool found = rows != null && i < rows.Rows.Count;
+                buttons[i].Visible = dates[i].Visible = found;
+                buttons[i].Tag = found ? rows.Rows[i]["ReportID"] : null;
+                titles[i].Text = i == 0 ? "No reports generated yet." : "";
+                dates[i].Text = "";
+                if (!found) continue;
+                var row = rows.Rows[i];
+                titles[i].Text = row["Kind"].ToString()=="Advising"
+                    ? "Course advising report" : "Student progression report";
+                dates[i].Text = row.IsNull("GeneratedDate") ? "Date unavailable" :
+                    ((DateTime)row["GeneratedDate"]).ToString("dd MMM yyyy  HH:mm",System.Globalization.CultureInfo.InvariantCulture);
+            }
+            pnlRuleProgression.Visible = rows != null && rows.Rows.Count > 1;
+        }
+
+        private void ViewSaved(object sender, EventArgs e)
+        {
+            var button = (Button)sender;
+            if (button.Tag == null) return;
+            try
+            {
+                var saved = ReportHistory.Load(student,(int)button.Tag);
+                using (Form report = saved.Kind == "Advising"
+                    ? (Form)new AdvisingReportForm(saved) : new ProgressReportForm(saved))
+                    report.ShowDialog(this);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+                MessageBox.Show(this,"Unable to open this saved report. Check Setup.sql and database access.");
+                RefreshHistory();
+            }
+        }
+
+        private void pnlRecent_Paint(object sender, PaintEventArgs e)
+        {
+
         }
     }
 }

@@ -345,5 +345,13 @@ namespace SCAIS
         {
             this.Activate();
         }
+
+        private void btnReports_Click(object sender, EventArgs e)
+        {
+            ReportsForm form = new ReportsForm(2417);
+            this.Hide();
+            form.ShowDialog(this);
+            this.Show();
+        }
     }
 }
