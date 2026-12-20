@@ -99,7 +99,7 @@
             this.pnlSidebar.Controls.Add(this.btnReports);
             this.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
-            this.pnlSidebar.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.pnlSidebar.Margin = new System.Windows.Forms.Padding(2);
             this.pnlSidebar.Name = "pnlSidebar";
             this.pnlSidebar.Size = new System.Drawing.Size(233, 703);
             this.pnlSidebar.TabIndex = 3;
@@ -154,7 +154,7 @@
             this.btnNavDashboard.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnNavDashboard.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnNavDashboard.Location = new System.Drawing.Point(19, 115);
-            this.btnNavDashboard.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnNavDashboard.Margin = new System.Windows.Forms.Padding(2);
             this.btnNavDashboard.Name = "btnNavDashboard";
             this.btnNavDashboard.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             this.btnNavDashboard.Size = new System.Drawing.Size(178, 41);
@@ -173,7 +173,7 @@
             this.btnAdviseeReview.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnAdviseeReview.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(217)))), ((int)(((byte)(226)))), ((int)(((byte)(235)))));
             this.btnAdviseeReview.Location = new System.Drawing.Point(19, 171);
-            this.btnAdviseeReview.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnAdviseeReview.Margin = new System.Windows.Forms.Padding(2);
             this.btnAdviseeReview.Name = "btnAdviseeReview";
             this.btnAdviseeReview.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             this.btnAdviseeReview.Size = new System.Drawing.Size(178, 41);
@@ -192,7 +192,7 @@
             this.btnReports.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnReports.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(217)))), ((int)(((byte)(226)))), ((int)(((byte)(235)))));
             this.btnReports.Location = new System.Drawing.Point(19, 226);
-            this.btnReports.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnReports.Margin = new System.Windows.Forms.Padding(2);
             this.btnReports.Name = "btnReports";
             this.btnReports.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             this.btnReports.Size = new System.Drawing.Size(178, 41);
@@ -200,6 +200,7 @@
             this.btnReports.Text = "Reports";
             this.btnReports.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnReports.UseVisualStyleBackColor = false;
+            this.btnReports.Click += new System.EventHandler(this.btnReports_Click);
             // 
             // pnlContent
             // 
@@ -214,7 +215,7 @@
             this.pnlContent.Controls.Add(this.pnlNotSubmitted);
             this.pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlContent.Location = new System.Drawing.Point(233, 60);
-            this.pnlContent.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.pnlContent.Margin = new System.Windows.Forms.Padding(2);
             this.pnlContent.Name = "pnlContent";
             this.pnlContent.Size = new System.Drawing.Size(947, 643);
             this.pnlContent.TabIndex = 5;
@@ -230,7 +231,7 @@
             this.pnlAdvisingReports.Controls.Add(this.label2);
             this.pnlAdvisingReports.Controls.Add(this.label1);
             this.pnlAdvisingReports.Location = new System.Drawing.Point(506, 210);
-            this.pnlAdvisingReports.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.pnlAdvisingReports.Margin = new System.Windows.Forms.Padding(2);
             this.pnlAdvisingReports.Name = "pnlAdvisingReports";
             this.pnlAdvisingReports.Size = new System.Drawing.Size(356, 311);
             this.pnlAdvisingReports.TabIndex = 7;
@@ -239,7 +240,7 @@
             // 
             this.btnProgressionReport.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnProgressionReport.Location = new System.Drawing.Point(16, 220);
-            this.btnProgressionReport.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnProgressionReport.Margin = new System.Windows.Forms.Padding(2);
             this.btnProgressionReport.Name = "btnProgressionReport";
             this.btnProgressionReport.Size = new System.Drawing.Size(154, 41);
             this.btnProgressionReport.TabIndex = 11;
@@ -275,7 +276,7 @@
             // 
             this.btnStatusReport.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnStatusReport.Location = new System.Drawing.Point(16, 101);
-            this.btnStatusReport.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnStatusReport.Margin = new System.Windows.Forms.Padding(2);
             this.btnStatusReport.Name = "btnStatusReport";
             this.btnStatusReport.Size = new System.Drawing.Size(154, 41);
             this.btnStatusReport.TabIndex = 9;
@@ -324,7 +325,7 @@
             // panel1
             // 
             this.panel1.Location = new System.Drawing.Point(-133, -71);
-            this.panel1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.panel1.Margin = new System.Windows.Forms.Padding(2);
             this.panel1.Name = "panel1";
             this.panel1.Size = new System.Drawing.Size(150, 81);
             this.panel1.TabIndex = 6;
@@ -341,58 +342,58 @@
             this.pnlPanelsToReview.Controls.Add(this.dgvPendingPlans);
             this.pnlPanelsToReview.Controls.Add(this.lblReviewTitle);
             this.pnlPanelsToReview.Location = new System.Drawing.Point(30, 210);
-            this.pnlPanelsToReview.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.pnlPanelsToReview.Margin = new System.Windows.Forms.Padding(2);
             this.pnlPanelsToReview.Name = "pnlPanelsToReview";
             this.pnlPanelsToReview.Size = new System.Drawing.Size(463, 312);
             this.pnlPanelsToReview.TabIndex = 5;
-            //
+            // 
             // btnViewAdvisees
-            //
+            // 
             this.btnViewAdvisees.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnViewAdvisees.Location = new System.Drawing.Point(19, 246);
-            this.btnViewAdvisees.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btnViewAdvisees.Margin = new System.Windows.Forms.Padding(2);
             this.btnViewAdvisees.Name = "btnViewAdvisees";
             this.btnViewAdvisees.Size = new System.Drawing.Size(154, 41);
             this.btnViewAdvisees.TabIndex = 8;
             this.btnViewAdvisees.Text = "View All Advisees";
             this.btnViewAdvisees.UseVisualStyleBackColor = true;
             this.btnViewAdvisees.Click += new System.EventHandler(this.btnViewAdvisees_Click);
-            //
+            // 
             // lblSearchAdvisees
-            //
+            // 
             this.lblSearchAdvisees.AutoSize = true;
             this.lblSearchAdvisees.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblSearchAdvisees.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
             this.lblSearchAdvisees.Location = new System.Drawing.Point(19, 47);
             this.lblSearchAdvisees.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblSearchAdvisees.Name = "lblSearchAdvisees";
-            this.lblSearchAdvisees.Size = new System.Drawing.Size(104, 13);
+            this.lblSearchAdvisees.Size = new System.Drawing.Size(100, 13);
             this.lblSearchAdvisees.TabIndex = 9;
             this.lblSearchAdvisees.Text = "Search name or ID";
-            //
+            // 
             // lblPlanStatusFilter
-            //
+            // 
             this.lblPlanStatusFilter.AutoSize = true;
             this.lblPlanStatusFilter.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPlanStatusFilter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
             this.lblPlanStatusFilter.Location = new System.Drawing.Point(248, 47);
             this.lblPlanStatusFilter.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblPlanStatusFilter.Name = "lblPlanStatusFilter";
-            this.lblPlanStatusFilter.Size = new System.Drawing.Size(32, 13);
+            this.lblPlanStatusFilter.Size = new System.Drawing.Size(39, 13);
             this.lblPlanStatusFilter.TabIndex = 10;
             this.lblPlanStatusFilter.Text = "Status";
-            //
+            // 
             // txtSearchAdvisees
-            //
+            // 
             this.txtSearchAdvisees.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtSearchAdvisees.Location = new System.Drawing.Point(19, 64);
-            this.txtSearchAdvisees.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtSearchAdvisees.Margin = new System.Windows.Forms.Padding(2);
             this.txtSearchAdvisees.Name = "txtSearchAdvisees";
             this.txtSearchAdvisees.Size = new System.Drawing.Size(216, 23);
             this.txtSearchAdvisees.TabIndex = 11;
-            //
+            // 
             // cmbPlanStatusFilter
-            //
+            // 
             this.cmbPlanStatusFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbPlanStatusFilter.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cmbPlanStatusFilter.FormattingEnabled = true;
@@ -402,14 +403,13 @@
             "Approved",
             "Not submitted"});
             this.cmbPlanStatusFilter.Location = new System.Drawing.Point(248, 64);
-            this.cmbPlanStatusFilter.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.cmbPlanStatusFilter.Margin = new System.Windows.Forms.Padding(2);
             this.cmbPlanStatusFilter.Name = "cmbPlanStatusFilter";
             this.cmbPlanStatusFilter.Size = new System.Drawing.Size(185, 23);
             this.cmbPlanStatusFilter.TabIndex = 12;
-            this.cmbPlanStatusFilter.SelectedIndex = 0;
-            //
+            // 
             // dgvPendingPlans
-            //
+            // 
             this.dgvPendingPlans.AllowUserToAddRows = false;
             this.dgvPendingPlans.AllowUserToDeleteRows = false;
             this.dgvPendingPlans.AllowUserToResizeRows = false;
@@ -422,7 +422,7 @@
             this.colAction,
             this.colCoursePlanID});
             this.dgvPendingPlans.Location = new System.Drawing.Point(19, 98);
-            this.dgvPendingPlans.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.dgvPendingPlans.Margin = new System.Windows.Forms.Padding(2);
             this.dgvPendingPlans.MultiSelect = false;
             this.dgvPendingPlans.Name = "dgvPendingPlans";
             this.dgvPendingPlans.ReadOnly = true;
@@ -454,7 +454,6 @@
             this.colAction.MinimumWidth = 6;
             this.colAction.Name = "colAction";
             this.colAction.ReadOnly = true;
-            this.colAction.UseColumnTextForButtonValue = false;
             // 
             // colCoursePlanID
             // 
@@ -472,7 +471,7 @@
             this.lblReviewTitle.Location = new System.Drawing.Point(16, 15);
             this.lblReviewTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblReviewTitle.Name = "lblReviewTitle";
-            this.lblReviewTitle.Size = new System.Drawing.Size(78, 28);
+            this.lblReviewTitle.Size = new System.Drawing.Size(95, 28);
             this.lblReviewTitle.TabIndex = 0;
             this.lblReviewTitle.Text = "Advisees";
             // 
@@ -509,7 +508,7 @@
             this.pnlAssignedAdvisees.Controls.Add(this.lblAssignedTitle);
             this.pnlAssignedAdvisees.Controls.Add(this.lblAssignedAdviseesCount);
             this.pnlAssignedAdvisees.Location = new System.Drawing.Point(30, 124);
-            this.pnlAssignedAdvisees.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.pnlAssignedAdvisees.Margin = new System.Windows.Forms.Padding(2);
             this.pnlAssignedAdvisees.Name = "pnlAssignedAdvisees";
             this.pnlAssignedAdvisees.Size = new System.Drawing.Size(264, 74);
             this.pnlAssignedAdvisees.TabIndex = 2;
@@ -548,7 +547,7 @@
             this.pnlApprovedPlans.Controls.Add(this.lblApprovedTitle);
             this.pnlApprovedPlans.Controls.Add(this.lblApprovedPlansCount);
             this.pnlApprovedPlans.Location = new System.Drawing.Point(306, 124);
-            this.pnlApprovedPlans.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.pnlApprovedPlans.Margin = new System.Windows.Forms.Padding(2);
             this.pnlApprovedPlans.Name = "pnlApprovedPlans";
             this.pnlApprovedPlans.Size = new System.Drawing.Size(271, 74);
             this.pnlApprovedPlans.TabIndex = 3;
@@ -586,7 +585,7 @@
             this.pnlNotSubmitted.Controls.Add(this.lblNotSubmittedTitle);
             this.pnlNotSubmitted.Controls.Add(this.lblNotSubmittedCount);
             this.pnlNotSubmitted.Location = new System.Drawing.Point(590, 124);
-            this.pnlNotSubmitted.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.pnlNotSubmitted.Margin = new System.Windows.Forms.Padding(2);
             this.pnlNotSubmitted.Name = "pnlNotSubmitted";
             this.pnlNotSubmitted.Size = new System.Drawing.Size(272, 74);
             this.pnlNotSubmitted.TabIndex = 4;
@@ -690,7 +689,7 @@
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlSidebar);
-            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Margin = new System.Windows.Forms.Padding(2);
             this.MaximizeBox = false;
             this.Name = "AdviserDashboardForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;

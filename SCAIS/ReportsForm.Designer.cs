@@ -425,6 +425,7 @@ namespace SCAIS
             this.pnlRecent.Name = "pnlRecent";
             this.pnlRecent.Size = new System.Drawing.Size(860, 180);
             this.pnlRecent.TabIndex = 5;
+            this.pnlRecent.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlRecent_Paint);
             // 
             // lblRecent
             // 
