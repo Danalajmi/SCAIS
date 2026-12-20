@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Data;
-using System.Data.SqlClient;
 using System.Windows.Forms;
 
 namespace SCAIS
@@ -26,55 +24,12 @@ namespace SCAIS
         // Retrieve available courses for the selected semester
         private void LoadAvailableCourses()
         {
-            SqlConnection conn = new SqlConnection(
-                Properties.Settings.Default.SCAISConnectionString);
-
             try
             {
-                conn.Open();
-
-                string query = @"
-                    SELECT
-                        co.CourseOfferingID,
-                        c.CourseCode + ' - ' + c.Title AS CourseName,
-                        c.CreditHours AS Credits,
-                        CAST('Not checked' AS varchar(50)) AS Eligibility,
-                        CAST('Pending validation' AS varchar(50)) AS ActionText
-
-                    FROM CourseOffering co
-
-                    INNER JOIN Course c
-                        ON co.CourseID = c.CourseID
-
-                    INNER JOIN CoursePlan cp
-                        ON co.SemesterID = cp.SemesterID
-
-                    WHERE cp.CoursePlanID = @CoursePlanID
-                    AND co.IsAvailable = 1
-
-                    AND NOT EXISTS (
-                        SELECT 1
-                        FROM CoursePlanCourseOffering pco
-
-                        INNER JOIN CourseOffering existing
-                            ON pco.CourseOfferingID =
-                               existing.CourseOfferingID
-
-                        WHERE pco.CoursePlanID = cp.CoursePlanID
-                        AND existing.CourseID = co.CourseID
-                    )
-
-                    ORDER BY c.CourseCode";
-
-                SqlCommand cmd = new SqlCommand(query, conn);
-
-                cmd.Parameters.AddWithValue(
-                    "@CoursePlanID", coursePlanId);
-
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                DataTable dt = new DataTable();
-                dt.Load(reader);
+                EligibilityService eligibilityService =
+                    new EligibilityService();
+                var results =
+                    eligibilityService.GetRecommendationResults(coursePlanId);
 
                 // Bind DataGridView columns
                 dgvRecommendedCourses.AutoGenerateColumns = false;
@@ -87,17 +42,15 @@ namespace SCAIS
                 colCourseOfferingID.DataPropertyName =
                     "CourseOfferingID";
 
-                dgvRecommendedCourses.DataSource = dt;
-
-                reader.Close();
+                dgvRecommendedCourses.DataSource = results;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
-            }
-            finally
-            {
-                conn.Close();
+                MessageBox.Show(
+                    "Unable to load course recommendations: " + ex.Message,
+                    "Course recommendations",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
