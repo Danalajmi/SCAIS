@@ -72,7 +72,8 @@ public class AuthenticationService
         if (user.Role == null)
         {
             return LoginResult.Failure(
-                "This account has no role assigned. Please contact the administrator.");
+                "This account must have exactly one role assigned. " +
+                "Please contact the administrator.");
         }
 
         return LoginResult.Success(user.UserId, user.FullName, user.Role.Value);

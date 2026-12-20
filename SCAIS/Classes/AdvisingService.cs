@@ -19,7 +19,7 @@ public class AdvisingService {
 	private readonly int semesterId;
 
 	public AdvisingService()
-		: this(1)
+		: this(CoursePlanService.DevelopmentSemesterId)
 	{
 	}
 

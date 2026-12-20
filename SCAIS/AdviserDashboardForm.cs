@@ -14,9 +14,8 @@ namespace SCAIS
 
     public partial class AdviserDashboardForm : Form
     {
-        // Temporary until login is integrated
-        private int adviserId = 1;
-        private int semesterId = 1;
+        private readonly int adviserId;
+        private readonly int semesterId;
         private readonly CoursePlanService coursePlanService;
         private readonly AdvisingService advisingService;
         private readonly AdviserDashboard adviserDashboardObserver;
@@ -143,33 +142,65 @@ namespace SCAIS
         }
 
         public AdviserDashboardForm()
+            : this(0, string.Empty, CoursePlanService.DevelopmentSemesterId)
+        {
+        }
+
+        public AdviserDashboardForm(int adviserId, string adviserFullName)
+            : this(
+                adviserId,
+                adviserFullName,
+                CoursePlanService.DevelopmentSemesterId)
+        {
+        }
+
+        public AdviserDashboardForm(
+            int adviserId,
+            string adviserFullName,
+            int semesterId)
         {
             InitializeComponent();
-            coursePlanService = new CoursePlanService(adviserId, semesterId);
-            advisingService = new AdvisingService(semesterId);
+            this.adviserId = adviserId;
+            this.semesterId = semesterId;
+            lblSubtitle.Text = string.IsNullOrWhiteSpace(adviserFullName)
+                ? "Adviser"
+                : adviserFullName;
+
+            if (adviserId > 0 && semesterId > 0)
+            {
+                coursePlanService =
+                    new CoursePlanService(adviserId, semesterId);
+                advisingService = new AdvisingService(semesterId);
+                adviserDashboardObserver = new AdviserDashboard();
+                adviserDashboardObserver.m_CoursePlanService =
+                    coursePlanService;
+                adviserDashboardObserver.RefreshDashboardAction =
+                    RefreshDashboardAfterApproval;
+                coursePlanService.Attach(adviserDashboardObserver);
+            }
+
             dgvPendingPlans.AutoGenerateColumns = false;
             colStudent.DataPropertyName = "StudentName";
             colStatus.DataPropertyName = "PlanStatus";
             colAction.DataPropertyName = "ActionText";
             colCoursePlanID.DataPropertyName = "CoursePlanID";
-            adviserDashboardObserver = new AdviserDashboard();
-            adviserDashboardObserver.m_CoursePlanService =
-                coursePlanService;
-            adviserDashboardObserver.RefreshDashboardAction =
-                RefreshDashboardAfterApproval;
-            coursePlanService.Attach(adviserDashboardObserver);
             Disposed += AdviserDashboardForm_Disposed;
             txtSearchAdvisees.TextChanged +=
                 txtSearchAdvisees_TextChanged;
             cmbPlanStatusFilter.SelectedIndexChanged +=
                 cmbPlanStatusFilter_SelectedIndexChanged;
+            btnSignOut.Click += btnSignOut_Click;
         }
 
         private void AdviserDashboardForm_Disposed(
             object sender,
             EventArgs e)
         {
-            coursePlanService.Detach(adviserDashboardObserver);
+            if (coursePlanService != null &&
+                adviserDashboardObserver != null)
+            {
+                coursePlanService.Detach(adviserDashboardObserver);
+            }
         }
 
         private void pnlSidebar_Paint(object sender, PaintEventArgs e)
@@ -184,6 +215,17 @@ namespace SCAIS
 
         private void AdviserDashboardForm_Load(object sender, EventArgs e)
         {
+            if (coursePlanService == null || adviserId <= 0)
+            {
+                MessageBox.Show(
+                    "No authenticated adviser context is available.",
+                    "Adviser dashboard",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                Close();
+                return;
+            }
+
             RefreshDashboard();
         }
 
@@ -215,32 +257,33 @@ namespace SCAIS
 
             int planId = Convert.ToInt32(advisee["CoursePlanID"]);
 
-            ReviewCoursePlanForm form =
+            using (ReviewCoursePlanForm form =
                 new ReviewCoursePlanForm(
                     planId,
-                    coursePlanService);
-
-            this.Hide();
-            DialogResult result = form.ShowDialog(this);
-            this.Show();
-
-            if (form.NavigationTarget ==
-                AdviserNavigationTarget.AssignedAdvisees)
+                    coursePlanService))
             {
-                OpenAssignedAdvisees();
-                return;
-            }
+                this.Hide();
+                DialogResult result = form.ShowDialog(this);
+                this.Show();
 
-            if (form.NavigationTarget ==
-                AdviserNavigationTarget.Dashboard)
-            {
-                RefreshDashboard();
-                return;
-            }
+                if (form.NavigationTarget ==
+                    AdviserNavigationTarget.AssignedAdvisees)
+                {
+                    OpenAssignedAdvisees();
+                    return;
+                }
 
-            if (result != DialogResult.OK)
-            {
-                RefreshDashboard();
+                if (form.NavigationTarget ==
+                    AdviserNavigationTarget.Dashboard)
+                {
+                    RefreshDashboard();
+                    return;
+                }
+
+                if (result != DialogResult.OK)
+                {
+                    RefreshDashboard();
+                }
             }
         }
 
@@ -327,13 +370,15 @@ namespace SCAIS
 
         private void OpenAssignedAdvisees()
         {
-            AssignedAdviseesForm form =
+            using (AssignedAdviseesForm form =
                 new AssignedAdviseesForm(
                     coursePlanService,
-                    advisingService);
-            this.Hide();
-            form.ShowDialog(this);
-            this.Show();
+                    advisingService))
+            {
+                this.Hide();
+                form.ShowDialog(this);
+                this.Show();
+            }
         }
 
         private void btnAdviseeReview_Click(object sender, EventArgs e)
@@ -346,12 +391,20 @@ namespace SCAIS
             this.Activate();
         }
 
+        private void btnSignOut_Click(object sender, EventArgs e)
+        {
+            DialogResult = DialogResult.Cancel;
+            Close();
+        }
+
         private void btnReports_Click(object sender, EventArgs e)
         {
-            ReportsForm form = new ReportsForm(2417);
-            this.Hide();
-            form.ShowDialog(this);
-            this.Show();
+            using (ReportsForm form = new ReportsForm(2417))
+            {
+                this.Hide();
+                form.ShowDialog(this);
+                this.Show();
+            }
         }
     }
 }

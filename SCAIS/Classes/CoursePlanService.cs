@@ -13,6 +13,8 @@ using System.Data.SqlClient;
 
 public class CoursePlanService : CoursePlanSubject
 {
+	public const int DevelopmentSemesterId = 1;
+
 	private CoursePlan currentPlan;
 	private readonly int currentAdviserId;
 	private readonly int currentSemesterId;
@@ -24,7 +26,7 @@ public class CoursePlanService : CoursePlanSubject
 	}
 
 	public CoursePlanService(int adviserId)
-		: this(adviserId, 1)
+		: this(adviserId, DevelopmentSemesterId)
 	{
 	}
 
