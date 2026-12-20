@@ -49,6 +49,8 @@ namespace SCAIS
                         s.StudentID,
                         sp.Name AS Specialization,
                         cp.SubmittedDate,
+                        cp.ReviewedDate,
+                        cp.Status,
                         cp.AdviserRemarks,
                         ISNULL((
                             SELECT SUM(c.CreditHours)
@@ -103,6 +105,15 @@ namespace SCAIS
                         reader["Specialization"].ToString() + " · " +
                         reader["CompletedCredits"].ToString() +
                         " credits completed · " + submittedDate;
+
+                    if (reader["Status"].ToString() == "Approved" && reader["ReviewedDate"] != DBNull.Value)
+                    {
+                        lblStudentDetails.Text +=
+                            " · Approved " +
+                            Convert.ToDateTime(
+                                reader["ReviewedDate"])
+                                .ToString("dd MMMM yyyy");
+                    }
 
                     txtAdviserRemarks.Text =
                         reader["AdviserRemarks"].ToString();
