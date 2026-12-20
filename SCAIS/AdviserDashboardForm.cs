@@ -26,6 +26,7 @@ namespace SCAIS
         private int semesterId = 1;
         private readonly CoursePlanService coursePlanService;
         private readonly AdviserDashboard adviserDashboardObserver;
+        private DataTable adviseeData;
 
         private void LoadAssignedAdviseesCount()
         {
@@ -103,7 +104,7 @@ namespace SCAIS
         }
 
 
-        private void LoadPendingPlans()
+        private void LoadAdvisees()
         {
             using (SqlConnection connection = new SqlConnection(
                 Properties.Settings.Default.SCAISConnectionString))
@@ -111,18 +112,37 @@ namespace SCAIS
                 connection.Open();
 
                 string sql = @"
-            SELECT cp.CoursePlanID,
-                   u.FullName AS StudentName,
-                   'Awaiting review' AS PlanStatus
-            FROM CoursePlan cp
-            INNER JOIN Student s
-                ON cp.StudentID = s.StudentID
-            INNER JOIN [User] u
-                ON s.StudentID = u.UserID
-            WHERE cp.AdviserID = @AdviserID
-            AND s.AdviserID = @AdviserID
-            AND cp.SemesterID = @SemesterID
-            AND cp.Status = 'Submitted'";
+                    SELECT
+                        cp.CoursePlanID,
+                        u.FullName AS StudentName,
+                        CONVERT(varchar(50), s.StudentID) AS StudentIDSearch,
+                        CASE
+                            WHEN cp.CoursePlanID IS NULL
+                                OR cp.Status IS NULL
+                                OR cp.Status = 'Draft'
+                                THEN 'Not submitted'
+                            WHEN cp.Status = 'Submitted'
+                                THEN 'Awaiting review'
+                            WHEN cp.Status = 'Approved'
+                                THEN 'Approved'
+                            ELSE cp.Status
+                        END AS PlanStatus,
+                        CASE
+                            WHEN cp.Status = 'Submitted'
+                                THEN 'Review plan'
+                            WHEN cp.Status = 'Approved'
+                                THEN 'View plan'
+                            ELSE '-'
+                        END AS ActionText
+                    FROM Student s
+                    INNER JOIN [User] u
+                        ON s.StudentID = u.UserID
+                    LEFT JOIN CoursePlan cp
+                        ON cp.StudentID = s.StudentID
+                        AND cp.AdviserID = @AdviserID
+                        AND cp.SemesterID = @SemesterID
+                    WHERE s.AdviserID = @AdviserID
+                    ORDER BY u.FullName";
 
                 SqlCommand cmd = new SqlCommand(sql, connection);
 
@@ -131,18 +151,18 @@ namespace SCAIS
 
                 SqlDataReader reader = cmd.ExecuteReader();
 
-                DataTable dt = new DataTable();
-                dt.Load(reader);
+                adviseeData = new DataTable();
+                adviseeData.Load(reader);
+                reader.Close();
 
                 dgvPendingPlans.AutoGenerateColumns = false;
 
                 colStudent.DataPropertyName = "StudentName";
                 colStatus.DataPropertyName = "PlanStatus";
+                colAction.DataPropertyName = "ActionText";
                 colCoursePlanID.DataPropertyName = "CoursePlanID";
 
-                dgvPendingPlans.DataSource = dt;
-
-                reader.Close();
+                ApplyAdviseeFilters();
             }
         }
 
@@ -157,6 +177,10 @@ namespace SCAIS
                 RefreshDashboard;
             coursePlanService.Attach(adviserDashboardObserver);
             Disposed += AdviserDashboardForm_Disposed;
+            txtSearchAdvisees.TextChanged +=
+                txtSearchAdvisees_TextChanged;
+            cmbPlanStatusFilter.SelectedIndexChanged +=
+                cmbPlanStatusFilter_SelectedIndexChanged;
         }
 
         private void AdviserDashboardForm_Disposed(
@@ -186,7 +210,7 @@ namespace SCAIS
             LoadAssignedAdviseesCount();
             LoadApprovedPlansCount();
             LoadNotSubmittedCount();
-            LoadPendingPlans();
+            LoadAdvisees();
         }
 
         private void lblAssignedAdviseesCount_Click(object sender, EventArgs e)
@@ -197,43 +221,119 @@ namespace SCAIS
         private void dgvPendingPlans_CellContentClick(
             object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0)
+            if (e.RowIndex < 0 || e.ColumnIndex != colAction.Index)
                 return;
 
-            if (e.ColumnIndex == colAction.Index)
+            DataRowView advisee =
+                dgvPendingPlans.Rows[e.RowIndex].DataBoundItem
+                    as DataRowView;
+            if (advisee == null)
             {
-                int planId = Convert.ToInt32(
-                    dgvPendingPlans.Rows[e.RowIndex]
-                    .Cells["colCoursePlanID"].Value);
+                return;
+            }
 
-                ReviewCoursePlanForm form =
-                    new ReviewCoursePlanForm(
-                        planId,
-                        coursePlanService);
+            string action = Convert.ToString(advisee["ActionText"]);
+            if ((action != "Review plan" && action != "View plan") ||
+                advisee["CoursePlanID"] == DBNull.Value)
+            {
+                return;
+            }
 
-                this.Hide();
-                DialogResult result = form.ShowDialog(this);
-                this.Show();
+            int planId = Convert.ToInt32(advisee["CoursePlanID"]);
 
-                if (form.NavigationTarget ==
-                    AdviserNavigationTarget.AssignedAdvisees)
+            ReviewCoursePlanForm form =
+                new ReviewCoursePlanForm(
+                    planId,
+                    coursePlanService);
+
+            this.Hide();
+            DialogResult result = form.ShowDialog(this);
+            this.Show();
+
+            if (form.NavigationTarget ==
+                AdviserNavigationTarget.AssignedAdvisees)
+            {
+                OpenAssignedAdvisees();
+                return;
+            }
+
+            if (form.NavigationTarget ==
+                AdviserNavigationTarget.Dashboard)
+            {
+                RefreshDashboard();
+                return;
+            }
+
+            if (result != DialogResult.OK)
+            {
+                RefreshDashboard();
+            }
+        }
+
+        private void txtSearchAdvisees_TextChanged(
+            object sender,
+            EventArgs e)
+        {
+            ApplyAdviseeFilters();
+        }
+
+        private void cmbPlanStatusFilter_SelectedIndexChanged(
+            object sender,
+            EventArgs e)
+        {
+            ApplyAdviseeFilters();
+        }
+
+        private void ApplyAdviseeFilters()
+        {
+            if (adviseeData == null)
+            {
+                return;
+            }
+
+            string statusFilter =
+                Convert.ToString(cmbPlanStatusFilter.SelectedItem);
+            string searchText = txtSearchAdvisees.Text.Trim();
+            DataTable filteredAdvisees = adviseeData.Clone();
+
+            foreach (DataRow advisee in adviseeData.Rows)
+            {
+                string planStatus =
+                    Convert.ToString(advisee["PlanStatus"]);
+                bool matchesStatus =
+                    statusFilter == "All advisees" ||
+                    (statusFilter == "Pending review" &&
+                        planStatus == "Awaiting review") ||
+                    (statusFilter == "Approved" &&
+                        planStatus == "Approved") ||
+                    (statusFilter == "Not submitted" &&
+                        planStatus == "Not submitted");
+
+                if (!matchesStatus)
                 {
-                    OpenAssignedAdvisees();
-                    return;
+                    continue;
                 }
 
-                if (form.NavigationTarget ==
-                    AdviserNavigationTarget.Dashboard)
-                {
-                    RefreshDashboard();
-                    return;
-                }
+                string studentName =
+                    Convert.ToString(advisee["StudentName"]);
+                string studentId =
+                    Convert.ToString(advisee["StudentIDSearch"]);
+                bool matchesSearch =
+                    searchText.Length == 0 ||
+                    studentName.IndexOf(
+                        searchText,
+                        StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    studentId.IndexOf(
+                        searchText,
+                        StringComparison.OrdinalIgnoreCase) >= 0;
 
-                if (result != DialogResult.OK)
+                if (matchesSearch)
                 {
-                    RefreshDashboard();
+                    filteredAdvisees.ImportRow(advisee);
                 }
             }
+
+            dgvPendingPlans.DataSource = filteredAdvisees;
         }
 
         private void label2_Click(object sender, EventArgs e)
