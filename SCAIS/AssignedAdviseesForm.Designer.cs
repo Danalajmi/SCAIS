@@ -295,7 +295,7 @@
             // 
             // colAction
             // 
-            this.colAction.HeaderText = "Details";
+            this.colAction.HeaderText = "Action";
             this.colAction.Name = "colAction";
             this.colAction.ReadOnly = true;
             // 
@@ -315,11 +315,11 @@
             // 
             // btnOpenAdvisingReport
             // 
-            this.btnOpenAdvisingReport.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnOpenAdvisingReport.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnOpenAdvisingReport.Location = new System.Drawing.Point(37, 474);
             this.btnOpenAdvisingReport.Margin = new System.Windows.Forms.Padding(2);
             this.btnOpenAdvisingReport.Name = "btnOpenAdvisingReport";
-            this.btnOpenAdvisingReport.Size = new System.Drawing.Size(154, 41);
+            this.btnOpenAdvisingReport.Size = new System.Drawing.Size(205, 41);
             this.btnOpenAdvisingReport.TabIndex = 8;
             this.btnOpenAdvisingReport.Text = "Open advising report";
             this.btnOpenAdvisingReport.UseVisualStyleBackColor = true;
@@ -334,16 +334,17 @@
             // 
             // lblAdviserDetails
             // 
-            this.lblAdviserDetails.AutoSize = true;
+            this.lblAdviserDetails.AutoSize = false;
             this.lblAdviserDetails.BackColor = System.Drawing.Color.Transparent;
             this.lblAdviserDetails.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblAdviserDetails.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
             this.lblAdviserDetails.Location = new System.Drawing.Point(30, 80);
             this.lblAdviserDetails.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblAdviserDetails.Name = "lblAdviserDetails";
-            this.lblAdviserDetails.Size = new System.Drawing.Size(380, 19);
+            this.lblAdviserDetails.Size = new System.Drawing.Size(825, 24);
             this.lblAdviserDetails.TabIndex = 1;
             this.lblAdviserDetails.Text = "Dr Samira Ali  · Assigned advisees  · Semester 2  · 2026/2027";
+            this.lblAdviserDetails.AutoEllipsis = true;
             // 
             // AssignedAdviseesForm
             // 

@@ -78,6 +78,7 @@
             this.lblSemester.TabIndex = 3;
             this.lblSemester.Text = "Semester 2 · 2026/27";
             this.lblSemester.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblSemester.Click += new System.EventHandler(this.lblSemester_Click);
             // 
             // lblBreadcrumb
             // 
@@ -286,7 +287,7 @@
             this.pnlRecommendationInfo.Controls.Add(this.lblInfoDescription);
             this.pnlRecommendationInfo.Controls.Add(this.lblInfoTitle);
             this.pnlRecommendationInfo.Location = new System.Drawing.Point(49, 151);
-            this.pnlRecommendationInfo.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.pnlRecommendationInfo.Margin = new System.Windows.Forms.Padding(4);
             this.pnlRecommendationInfo.Name = "pnlRecommendationInfo";
             this.pnlRecommendationInfo.Size = new System.Drawing.Size(1095, 82);
             this.pnlRecommendationInfo.TabIndex = 10;
@@ -331,7 +332,7 @@
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlSidebar);
-            this.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.Margin = new System.Windows.Forms.Padding(4);
             this.Name = "CoursePlanApprovedForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "SCAIS - Course Plan Approved";

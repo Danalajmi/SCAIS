@@ -11,6 +11,7 @@ namespace SCAIS
         private const string DefaultRecommendationDescription =
             "Validate recommended courses against completed courses and the current plan.";
         private int coursePlanId;
+        private int studentId;
         private int adviserId;
         private int semesterId;
         private DataTable submittedCourses;
@@ -32,6 +33,7 @@ namespace SCAIS
         public RecommendCoursesForm()
         {
             InitializeComponent();
+            AdviserDashboardForm.AdviserFormStyling.Apply(this);
             lblInfoDescription.MaximumSize = new Size(
                 pnlRecommendationInfo.ClientSize.Width - 28,
                 0);
@@ -39,6 +41,8 @@ namespace SCAIS
                 dgvRecommendedCourses_CellContentClick;
             btnNavDashboard.Click += btnNavDashboard_Click;
             btnAdviseeReview.Click += btnAdviseeReview_Click;
+            btnSignOut.Click += btnSignOut_Click;
+            btnReports.Click += btnReports_Click;
             FormClosing += RecommendCoursesForm_FormClosing;
         }
 
@@ -87,10 +91,12 @@ namespace SCAIS
             string studentDetails,
             DataTable submittedCourses,
             string adviserRemarks,
-            CoursePlanService coursePlanService)
+            CoursePlanService coursePlanService,
+            int studentId = 0)
             : this(coursePlanId, studentDetails)
         {
             this.coursePlanService = coursePlanService;
+            this.studentId = studentId;
             if (coursePlanService != null)
             {
                 adviserId = coursePlanService.CurrentAdviserId;
@@ -494,7 +500,8 @@ namespace SCAIS
                         lblStudentDetails.Text,
                         adviserRemarks,
                         revisedCourses,
-                        coursePlanService))
+                        coursePlanService,
+                        studentId))
                 {
                     this.Hide();
                     DialogResult result = form.ShowDialog(this);
@@ -625,6 +632,36 @@ namespace SCAIS
         private void btnAdviseeReview_Click(object sender, EventArgs e)
         {
             RequestNavigation(AdviserNavigationTarget.AssignedAdvisees);
+        }
+
+        private void btnSignOut_Click(object sender, EventArgs e)
+        {
+            RequestNavigation(AdviserNavigationTarget.SignOut);
+        }
+
+        private void btnReports_Click(object sender, EventArgs e)
+        {
+            if (studentId <= 0 || adviserId <= 0 || semesterId <= 0)
+            {
+                MessageBox.Show(
+                    "Student report context is unavailable.",
+                    "Student reports",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            using (ReportsForm reports = new ReportsForm(
+                studentId,
+                adviserId,
+                semesterId))
+            {
+                reports.ShowDialog(this);
+                if (reports.NavigationTarget != AdviserNavigationTarget.None)
+                {
+                    RequestNavigation(reports.NavigationTarget);
+                }
+            }
         }
 
         private void RequestNavigation(AdviserNavigationTarget target)

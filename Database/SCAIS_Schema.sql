@@ -426,3 +426,51 @@ ALTER TABLE [CoursePlan]
 ADD CONSTRAINT [UQ_CoursePlan_Student_Semester]
 UNIQUE ([StudentID], [SemesterID]);
 GO
+/* Create Views */
+
+CREATE VIEW dbo.vw_StudentCurriculumProgress
+AS
+SELECT
+    st.StudentID,
+    c.CourseID,
+    c.CourseCode,
+    c.Title,
+    c.CreditHours AS Credits,
+    CASE
+        WHEN e.CourseOfferingID IS NULL THEN 'Pending'
+        ELSE e.Status
+    END AS Status,
+    CASE
+        WHEN e.CourseOfferingID IS NULL THEN 'Future semester'
+        ELSE CONCAT(e.SemesterName, ' · ', e.AcademicYear)
+    END AS Term,
+    e.StartDate AS SemesterStartDate,
+    e.FinalMark
+FROM Student st
+INNER JOIN Curriculum cu
+    ON st.SpecializationID = cu.SpecializationID
+INNER JOIN CurriculumCourse cc
+    ON cu.CurriculumID = cc.CurriculumID
+INNER JOIN Course c
+    ON cc.CourseID = c.CourseID
+OUTER APPLY
+(
+    SELECT TOP 1
+        en.CourseOfferingID,
+        en.Status,
+        en.FinalMark,
+        s.Name AS SemesterName,
+        s.AcademicYear,
+        s.StartDate
+    FROM Enrollment en
+    INNER JOIN CourseOffering co
+        ON en.CourseOfferingID = co.CourseOfferingID
+    INNER JOIN Semester s
+        ON co.SemesterID = s.SemesterID
+    WHERE en.StudentID = st.StudentID
+        AND co.CourseID = c.CourseID
+    ORDER BY
+        s.StartDate DESC,
+        en.EnrollmentID DESC
+) e
+GO

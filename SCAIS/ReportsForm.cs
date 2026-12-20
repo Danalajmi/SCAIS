@@ -18,6 +18,22 @@ namespace SCAIS
             btnGenerateAdvising.Enabled = btnGenerateProgression.Enabled = student > 0;
             btnViewAdvising.Click += ViewSaved;
             btnViewProgression.Click += ViewSaved;
+            btnNavDashboard.Click += delegate
+            {
+                NavigationTarget = AdviserNavigationTarget.Dashboard;
+                Close();
+            };
+            btnNavPlan.Click += delegate
+            {
+                NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
+                Close();
+            };
+            btnNavReport.Click += delegate { Close(); };
+            btnSignOut.Click += delegate
+            {
+                NavigationTarget = AdviserNavigationTarget.SignOut;
+                Close();
+            };
             ShowHistory(null);
             if (student > 0) Shown += delegate { RefreshHistory(); };
             Round(btnNavDashboard, 6);
@@ -85,24 +101,38 @@ namespace SCAIS
 
 
         private readonly int student;
-
+        private int adviserId;
+        private int semesterId;
+        public AdviserNavigationTarget NavigationTarget { get; private set; }
 
         private void btnGenerateAdvising_Click_1(object sender, EventArgs e)
         {
-            using (var report = new AdvisingReportForm(student))
+            using (var report = adviserId > 0
+                ? new AdvisingReportForm(student, adviserId, semesterId)
+                : new AdvisingReportForm(student))
             {
                 report.Generated += SaveReport;
                 report.ShowDialog(this);
+                if (PropagateNavigation(report))
+                {
+                    return;
+                }
             }
             RefreshHistory();
         }
 
         private void btnGenerateProgression_Click(object sender, EventArgs e)
         {
-            using (var report = new ProgressReportForm(student))
+            using (var report = adviserId > 0
+                ? new ProgressReportForm(student, adviserId)
+                : new ProgressReportForm(student))
             {
                 report.Generated += SaveReport;
                 report.ShowDialog(this);
+                if (PropagateNavigation(report))
+                {
+                    return;
+                }
             }
             RefreshHistory();
         }
@@ -111,7 +141,17 @@ namespace SCAIS
         {
             try
             {
-                ReportHistory.Save(student,report);
+                if (adviserId > 0)
+                {
+                    ReportHistory.SaveForAdviser(
+                        student,
+                        adviserId,
+                        report);
+                }
+                else
+                {
+                    ReportHistory.Save(student,report);
+                }
             }
             catch (Exception ex)
             {
@@ -127,7 +167,12 @@ namespace SCAIS
         {
             try
             {
-                using (var rows = ReportHistory.Recent(student)) ShowHistory(rows);
+                using (var rows = adviserId > 0
+                    ? ReportHistory.RecentForAdviser(student, adviserId)
+                    : ReportHistory.Recent(student))
+                {
+                    ShowHistory(rows);
+                }
             }
             catch (Exception ex)
             {
@@ -165,10 +210,18 @@ namespace SCAIS
             if (button.Tag == null) return;
             try
             {
-                var saved = ReportHistory.Load(student,(int)button.Tag);
+                var saved = adviserId > 0
+                    ? ReportHistory.LoadForAdviser(
+                        student,
+                        (int)button.Tag,
+                        adviserId)
+                    : ReportHistory.Load(student,(int)button.Tag);
                 using (Form report = saved.Kind == "Advising"
                     ? (Form)new AdvisingReportForm(saved) : new ProgressReportForm(saved))
+                {
                     report.ShowDialog(this);
+                    PropagateNavigation(report);
+                }
             }
             catch (Exception ex)
             {
@@ -176,6 +229,39 @@ namespace SCAIS
                 MessageBox.Show(this,"Unable to open this saved report. Check Setup.sql and database access.");
                 RefreshHistory();
             }
+        }
+
+        public ReportsForm(int studentId, int adviserId, int semesterId)
+            : this(studentId)
+        {
+            if (studentId <= 0 || adviserId <= 0 || semesterId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(
+                    studentId <= 0 ? "studentId" :
+                    adviserId <= 0 ? "adviserId" : "semesterId");
+            }
+
+            this.adviserId = adviserId;
+            this.semesterId = semesterId;
+            lblSemester.Text = "Semester " + semesterId;
+            lblSubtitle.Text = "Adviser reports for student " + studentId;
+        }
+
+        private bool PropagateNavigation(Form report)
+        {
+            AdviserNavigationTarget target = report is AdvisingReportForm
+                ? ((AdvisingReportForm)report).NavigationTarget
+                : report is ProgressReportForm
+                    ? ((ProgressReportForm)report).NavigationTarget
+                    : AdviserNavigationTarget.None;
+            if (target == AdviserNavigationTarget.None)
+            {
+                return false;
+            }
+
+            NavigationTarget = target;
+            Close();
+            return true;
         }
 
         private void pnlRecent_Paint(object sender, PaintEventArgs e)

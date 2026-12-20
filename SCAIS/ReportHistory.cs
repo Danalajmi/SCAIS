@@ -16,18 +16,34 @@ namespace SCAIS
 
         internal static DataTable Recent(int student)
         {
+            return RecentCore(student, null);
+        }
+
+        internal static DataTable RecentForAdviser(int student, int adviser)
+        {
+            if (adviser <= 0) throw new ArgumentOutOfRangeException("adviser");
+            return RecentCore(student, adviser);
+        }
+
+        private static DataTable RecentCore(int student, int? adviser)
+        {
             const string sql = @"SELECT TOP (2) r.ReportID, r.GeneratedDate,
                 CASE WHEN a.ReportID IS NOT NULL THEN 'Advising' ELSE 'Progress' END AS Kind
                 FROM dbo.Report r
                 LEFT JOIN dbo.CourseAdvisingReport a ON r.ReportID=a.ReportID
                 LEFT JOIN dbo.ProgressReport p ON r.ReportID=p.ReportID
-                WHERE r.StudentID=@student AND (a.ReportID IS NOT NULL OR p.ReportID IS NOT NULL)
+                WHERE r.StudentID=@student
+                  AND (a.ReportID IS NOT NULL OR p.ReportID IS NOT NULL)
+                  AND (@adviser IS NULL OR EXISTS
+                      (SELECT 1 FROM dbo.Student s
+                       WHERE s.StudentID=r.StudentID AND s.AdviserID=@adviser))
                 ORDER BY r.GeneratedDate DESC,r.ReportID DESC";
             using (var db = Open())
             using (var cmd = new SqlCommand(sql,db))
             using (var adapter = new SqlDataAdapter(cmd))
             {
                 cmd.Parameters.Add("@student",SqlDbType.Int).Value=student;
+                cmd.Parameters.Add("@adviser",SqlDbType.Int).Value=(object)adviser ?? DBNull.Value;
                 var result=new DataTable();
                 adapter.Fill(result);
                 return result;
@@ -118,17 +134,39 @@ namespace SCAIS
 
         internal static ReportSnapshot Load(int student,int id)
         {
+            return LoadCore(student, id, null);
+        }
+
+        internal static ReportSnapshot LoadForAdviser(
+            int student,
+            int id,
+            int adviser)
+        {
+            if (adviser <= 0) throw new ArgumentOutOfRangeException("adviser");
+            return LoadCore(student, id, adviser);
+        }
+
+        private static ReportSnapshot LoadCore(
+            int student,
+            int id,
+            int? adviser)
+        {
             const string sql=@"SELECT r.SnapshotXml, r.GeneratedDate, a.AdvisingNotes,
                     CASE WHEN a.ReportID IS NOT NULL THEN 'Advising' ELSE 'Progress' END AS Kind
                 FROM dbo.Report r
                 LEFT JOIN dbo.CourseAdvisingReport a ON r.ReportID=a.ReportID
                 LEFT JOIN dbo.ProgressReport p ON r.ReportID=p.ReportID
-                WHERE r.StudentID=@student AND r.ReportID=@id AND (a.ReportID IS NOT NULL OR p.ReportID IS NOT NULL)";
+                WHERE r.StudentID=@student AND r.ReportID=@id
+                  AND (a.ReportID IS NOT NULL OR p.ReportID IS NOT NULL)
+                  AND (@adviser IS NULL OR EXISTS
+                      (SELECT 1 FROM dbo.Student s
+                       WHERE s.StudentID=r.StudentID AND s.AdviserID=@adviser))";
             using (var db=Open())
             using (var cmd=new SqlCommand(sql,db))
             {
                 cmd.Parameters.Add("@student",SqlDbType.Int).Value=student;
                 cmd.Parameters.Add("@id",SqlDbType.Int).Value=id;
+                cmd.Parameters.Add("@adviser",SqlDbType.Int).Value=(object)adviser ?? DBNull.Value;
                 string kind, notes;
                 using (var reader=cmd.ExecuteReader())
                 {

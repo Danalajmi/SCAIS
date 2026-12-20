@@ -8,6 +8,7 @@ namespace SCAIS
     public partial class ModifySubmittedPlanForm : Form
     {
         private int coursePlanId;
+        private int studentId;
         private CoursePlanService coursePlanService;
         private bool canModifyPlan;
         private bool proposedPlanEligible;
@@ -21,10 +22,13 @@ namespace SCAIS
         public ModifySubmittedPlanForm()
         {
             InitializeComponent();
+            AdviserDashboardForm.AdviserFormStyling.Apply(this);
 
             btnApproveRevisedPlan.Enabled = false;
             btnNavDashboard.Click += btnNavDashboard_Click;
             btnAdviseeReview.Click += btnAdviseeReview_Click;
+            btnSignOut.Click += btnSignOut_Click;
+            btnReports.Click += btnReports_Click;
             FormClosing += ModifySubmittedPlanForm_FormClosing;
             dgvModifiedCourses.CurrentCellDirtyStateChanged +=
                 dgvModifiedCourses_CurrentCellDirtyStateChanged;
@@ -66,9 +70,11 @@ namespace SCAIS
             string studentDetails,
             string remarks,
             DataTable courses,
-            CoursePlanService coursePlanService) : this()
+            CoursePlanService coursePlanService,
+            int studentId = 0) : this()
         {
             this.coursePlanId = coursePlanId;
+            this.studentId = studentId;
             this.coursePlanService = coursePlanService;
 
             lblStudentDetails.Text = studentDetails;
@@ -345,6 +351,38 @@ namespace SCAIS
             this.Close();
         }
 
+        private void btnSignOut_Click(object sender, EventArgs e)
+        {
+            NavigationTarget = AdviserNavigationTarget.SignOut;
+            this.Close();
+        }
+
+        private void btnReports_Click(object sender, EventArgs e)
+        {
+            if (studentId <= 0 || coursePlanService == null)
+            {
+                MessageBox.Show(
+                    "Student report context is unavailable.",
+                    "Student reports",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            using (ReportsForm reports = new ReportsForm(
+                studentId,
+                coursePlanService.CurrentAdviserId,
+                coursePlanService.CurrentSemesterId))
+            {
+                reports.ShowDialog(this);
+                if (reports.NavigationTarget != AdviserNavigationTarget.None)
+                {
+                    NavigationTarget = reports.NavigationTarget;
+                    Close();
+                }
+            }
+        }
+
         private void ModifySubmittedPlanForm_FormClosing(
             object sender,
             FormClosingEventArgs e)
@@ -485,9 +523,20 @@ namespace SCAIS
 
                 approvalCompleted = true;
                 using (CoursePlanApprovedForm approvedForm =
-                    new CoursePlanApprovedForm())
+                    studentId > 0
+                        ? new CoursePlanApprovedForm(
+                            studentId,
+                            coursePlanService.CurrentAdviserId,
+                            coursePlanService.CurrentSemesterId)
+                        : new CoursePlanApprovedForm())
                 {
                     approvedForm.ShowDialog(this);
+                    if (approvedForm.NavigationTarget != AdviserNavigationTarget.None)
+                    {
+                        NavigationTarget = approvedForm.NavigationTarget;
+                        Close();
+                        return;
+                    }
                 }
 
                 this.DialogResult = DialogResult.OK;
