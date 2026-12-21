@@ -48,12 +48,13 @@ namespace SCAIS
 
                 if (result.IsSuccess)
                 {
+                    AuthenticatedUserContext.Begin(result);
                     Result = result;
                     DialogResult = DialogResult.OK;
-                    if (result.Role == UserRole.Adviser)
+                    this.Hide();
+                    try
                     {
-                        this.Hide();
-                        try
+                        if (result.Role == UserRole.Adviser)
                         {
                             using (AdviserDashboardForm form =
                                 new AdviserDashboardForm(
@@ -64,33 +65,33 @@ namespace SCAIS
                                 form.ShowDialog(this);
                             }
                         }
-                        finally
+                        else if (result.Role == UserRole.Administrator)
                         {
-                            this.Show();
-                            txtPassword.Clear();
-                            Result = null;
-                            DialogResult = DialogResult.None;
+                            using (ManageUsersForm form = new ManageUsersForm(result.UserId))
+                            {
+                                form.ShowDialog(this);
+                            }
+                        }
+                        else if (result.Role == UserRole.Student)
+                        {
+                            using (StudentDashboardForm form = new StudentDashboardForm(result.UserId))
+                            {
+                                form.ShowDialog(this);
+                            }
+                        }
+                        else
+                        {
+                            throw new InvalidOperationException("The authenticated user has an unsupported role.");
                         }
                     }
-                    else if (result.Role == UserRole.Administrator)
+                    finally
                     {
-                        ManageUsersForm form = new ManageUsersForm(result.UserId);
-
-                        this.Hide();
-                        form.ShowDialog(this);
+                        AuthenticatedUserContext.End();
+                        txtPassword.Clear();
+                        Result = null;
+                        DialogResult = DialogResult.None;
                         this.Show();
                     }
-                    else if (result.Role == UserRole.Student)
-                    {
-                        
-                        StudentDashboardForm form = new StudentDashboardForm(result.UserId);
-
-                        this.Hide();
-                        form.ShowDialog(this);
-                        this.Show();
-                    }
-
-
                 }
                 else
                 {

@@ -32,6 +32,7 @@ namespace SCAIS
 
         public RecommendCoursesForm()
         {
+            AuthenticatedUserContext.RequireRole(UserRole.Adviser);
             InitializeComponent();
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
             lblInfoDescription.MaximumSize = new Size(
@@ -103,6 +104,7 @@ namespace SCAIS
                 adviserRemarks,
                 (CoursePlanService)null)
         {
+            AuthenticatedUserContext.RequireAdviser(adviserId);
             this.adviserId = adviserId;
             semesterId = CoursePlanService.DevelopmentSemesterId;
         }
@@ -123,6 +125,8 @@ namespace SCAIS
                 adviserId = coursePlanService.CurrentAdviserId;
                 semesterId = coursePlanService.CurrentSemesterId;
             }
+            if (!AuthenticatedUserContext.IsDesignTime)
+                AuthenticatedUserContext.RequireAdviser(adviserId);
             this.submittedCourses = submittedCourses == null
                 ? null
                 : submittedCourses.Copy();

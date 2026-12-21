@@ -55,6 +55,7 @@ namespace SCAIS
             AdviserAdviseeAction action,
             string adviserFullName)
         {
+            AuthenticatedUserContext.RequireRole(UserRole.Adviser);
             InitializeComponent();
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
             StyleAdvisees();
@@ -70,6 +71,8 @@ namespace SCAIS
                 (semesterId > 0
                     ? new AdvisingService(semesterId)
                     : null);
+            if (!AuthenticatedUserContext.IsDesignTime)
+                AuthenticatedUserContext.RequireAdviser(adviserId);
             UpdateAdviserDetails();
         }
 

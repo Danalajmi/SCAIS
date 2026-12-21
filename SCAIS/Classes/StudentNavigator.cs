@@ -72,6 +72,7 @@ namespace SCAIS
         /// </summary>
         public StudentSession(int studentId, string fullName, int semesterId)
         {
+            AuthenticatedUserContext.RequireStudent(studentId);
             StudentId = studentId;
             SemesterId = semesterId;
 
@@ -104,6 +105,8 @@ namespace SCAIS
         {
             if (Planner != null && Observer != null)
             {
+                Observer.StatusChanged = null;
+                Observer.RefreshDashboardAction = null;
                 Planner.Detach(Observer);
             }
         }
@@ -156,23 +159,39 @@ namespace SCAIS
 
             using (session)
             {
-                StudentNavigationTarget target = start;
-                while (target == StudentNavigationTarget.EligibleCourses ||
-                       target == StudentNavigationTarget.CourseSelection ||
-                       target == StudentNavigationTarget.MyCoursePlan)
-                {
-                    using (Form form = CreateForm(target, session))
-                    {
-                        form.ShowDialog(owner);
-                        target = ((IStudentPage)form).NavigationTarget;
-                    }
-                }
-
-                return target == StudentNavigationTarget.SignOut ||
-                    target == StudentNavigationTarget.Exit
-                    ? target
-                    : StudentNavigationTarget.Dashboard;
+                return Run(owner, session, start);
             }
+        }
+
+        /// <summary>
+        /// Runs the student screens using a session owned by the dashboard.
+        /// </summary>
+        public static StudentNavigationTarget Run(
+            IWin32Window owner,
+            StudentSession session,
+            StudentNavigationTarget start)
+        {
+            if (session == null)
+            {
+                throw new ArgumentNullException("session");
+            }
+
+            StudentNavigationTarget target = start;
+            while (target == StudentNavigationTarget.EligibleCourses ||
+                   target == StudentNavigationTarget.CourseSelection ||
+                   target == StudentNavigationTarget.MyCoursePlan)
+            {
+                using (Form form = CreateForm(target, session))
+                {
+                    form.ShowDialog(owner);
+                    target = ((IStudentPage)form).NavigationTarget;
+                }
+            }
+
+            return target == StudentNavigationTarget.SignOut ||
+                target == StudentNavigationTarget.Exit
+                ? target
+                : StudentNavigationTarget.Dashboard;
         }
 
         /// <summary>

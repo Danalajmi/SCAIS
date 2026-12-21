@@ -14,6 +14,8 @@ namespace SCAIS
     {
         public ManageUsersForm()
         {
+            AuthenticatedUserContext.RequireRole(UserRole.Administrator);
+            admin = AuthenticatedUserContext.CurrentUserId;
             InitializeComponent();
             Round(btnDashboard, 6);
             Round(btnCatalog, 6);
@@ -53,6 +55,8 @@ namespace SCAIS
             txtEmail.MaxLength=254;
             txtPassword.UseSystemPasswordChar=txtConfirm.UseSystemPasswordChar=true;
             txtPassword.MaxLength=txtConfirm.MaxLength=256;
+            if (!AuthenticatedUserContext.IsDesignTime)
+                Shown+=delegate { Reload(); };
             txtSearch.TextChanged+=delegate { page=0; Render(); };
             cmbRole.SelectedIndexChanged+=delegate {
                 bool student=UserRole.Student.Equals(cmbRole.SelectedItem);
@@ -239,9 +243,8 @@ namespace SCAIS
 
         public ManageUsersForm(int administratorId) : this()
         {
-            if(administratorId<=0) throw new ArgumentOutOfRangeException("administratorId");
+            AuthenticatedUserContext.RequireUser(UserRole.Administrator, administratorId);
             admin=administratorId;
-            Shown+=delegate { Reload(); };
         }
 
         private void Reload()

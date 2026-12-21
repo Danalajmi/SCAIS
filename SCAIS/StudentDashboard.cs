@@ -17,9 +17,6 @@ namespace SCAIS
     // so the Designer file stays untouched.
     public partial class StudentDashboardForm : Form
     {
-        // Temporary until login is integrated (24017 = Maya Hassan in the seed data).
-        private const int DefaultStudentId = 24017;
-
         private static readonly Font ChipFont =
             new Font("Segoe UI", 8.25F, FontStyle.Bold);
         private static readonly Color Ink = Color.FromArgb(22, 39, 61);
@@ -32,6 +29,7 @@ namespace SCAIS
             new StudentDashboardService();
         private readonly AcademicRecordService recordService =
             new AcademicRecordService();
+        private StudentSession studentSession;
 
         // Small note under the value of each summary card.
         private Label lblCard1Note;
@@ -54,16 +52,43 @@ namespace SCAIS
         private Button btnViewProgress;
 
         // The designer needs a parameterless constructor to open this form.
-        public StudentDashboardForm() : this(DefaultStudentId)
+        public StudentDashboardForm() : this(0)
         {
         }
 
         public StudentDashboardForm(int studentId)
         {
+            AuthenticatedUserContext.RequireStudent(studentId);
             this.studentId = studentId;
             InitializeComponent();
             ApplyFigmaLayout();
             Load += StudentDashboard_Load;
+            Disposed += StudentDashboardForm_Disposed;
+        }
+
+        private StudentSession GetStudentSession()
+        {
+            if (studentSession == null)
+            {
+                studentSession = new StudentSession(
+                    studentId,
+                    string.Empty,
+                    CoursePlanService.DevelopmentSemesterId);
+                studentSession.Observer.RefreshDashboardAction +=
+                    RefreshDashboard;
+            }
+
+            return studentSession;
+        }
+
+        private void StudentDashboardForm_Disposed(object sender, EventArgs e)
+        {
+            if (studentSession == null)
+                return;
+
+            studentSession.Observer.RefreshDashboardAction -= RefreshDashboard;
+            studentSession.Dispose();
+            studentSession = null;
         }
 
         private void StudentDashboard_Load(object sender, EventArgs e)
@@ -454,19 +479,42 @@ namespace SCAIS
             }
         }
 
-        // Plan courses is not built yet: say so instead of doing nothing.
-        private void ShowPlanNotReady()
+        private void OpenStudentPlanning(StudentNavigationTarget start)
         {
-            MessageBox.Show(
-                "Plan courses is not available yet.",
-                "Plan courses",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            StudentNavigationTarget target;
+            try
+            {
+                target = StudentNavigator.Run(
+                    this,
+                    GetStudentSession(),
+                    start);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    StudentUi.ReportError(
+                        ex,
+                        "Course planning could not be opened."),
+                    "Course planning",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
+
+            if (target == StudentNavigationTarget.SignOut ||
+                target == StudentNavigationTarget.Exit)
+            {
+                DialogResult = DialogResult.Cancel;
+                Close();
+                return;
+            }
+
+            RefreshDashboard();
         }
 
         private void btnContinuePlanning_Click(object sender, EventArgs e)
         {
-            ShowPlanNotReady();
+            OpenStudentPlanning(StudentNavigationTarget.CourseSelection);
         }
 
         private void label1_Click(object sender, EventArgs e)
@@ -506,25 +554,41 @@ namespace SCAIS
 
         private void btnNavPlan_Click(object sender, EventArgs e)
         {
-            ShowPlanNotReady();
+            OpenStudentPlanning(StudentNavigationTarget.MyCoursePlan);
         }
 
         private void btnNavProgress_Click(object sender, EventArgs e)
         {
-            using (AcademicRecordForm form = new AcademicRecordForm(studentId))
+            try
             {
-                DialogResult result = form.ShowDialog(this);
-                if (result == DialogResult.Abort)
+                using (AcademicRecordForm form =
+                    new AcademicRecordForm(GetStudentSession()))
                 {
-                    DialogResult = DialogResult.Cancel;
-                    Close();
-                    return;
-                }
+                    DialogResult result = form.ShowDialog(this);
+                    if (result == DialogResult.Abort)
+                    {
+                        DialogResult = DialogResult.Cancel;
+                        Close();
+                        return;
+                    }
 
-                if (result == DialogResult.Retry)
-                {
-                    ShowPlanNotReady();
+                    if (result == DialogResult.Retry)
+                    {
+                        OpenStudentPlanning(StudentNavigationTarget.MyCoursePlan);
+                        return;
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    StudentUi.ReportError(
+                        ex,
+                        "My progress could not be opened."),
+                    "My progress",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
             }
 
             // Back from My progress: show the latest data.
@@ -544,7 +608,7 @@ namespace SCAIS
 
                 if (form.Destination == "Plan")
                 {
-                    ShowPlanNotReady();
+                    OpenStudentPlanning(StudentNavigationTarget.MyCoursePlan);
                 }
             }
         }

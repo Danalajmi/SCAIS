@@ -94,6 +94,7 @@
       <DependentUpon>AssignedAdviseesForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Classes\AuthenticationService.cs" />
+    <Compile Include="Classes\AuthenticatedUserContext.cs" />
     <Compile Include="Classes\LoginResult.cs" />
     <Compile Include="Classes\PasswordHasher.cs" />
     <Compile Include="Classes\StudentDashboardData.cs" />
@@ -111,7 +112,7 @@
     <Compile Include="Classes\AcademicRecordService.cs" />
     <Compile Include="Classes\Administrator.cs" />
     <Compile Include="Classes\AdminstrationService.cs" />
-    <Compile Include="Classes\AdminstratorFactory.cs" />
+    <Compile Include="Classes\AdministratorFactory.cs" />
     <Compile Include="Classes\Adviser.cs" />
     <Compile Include="Classes\AdviserDashboard.cs" />
     <Compile Include="Classes\AdviserFactory.cs" />

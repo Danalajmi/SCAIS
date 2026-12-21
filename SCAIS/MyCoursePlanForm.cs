@@ -32,6 +32,13 @@ namespace SCAIS
         /// </summary>
         public MyCoursePlanForm(StudentSession session)
         {
+            if (!AuthenticatedUserContext.IsDesignTime)
+            {
+                if (session == null)
+                    throw new UnauthorizedAccessException(
+                        "An authenticated student session is required.");
+                AuthenticatedUserContext.RequireStudent(session.StudentId);
+            }
             InitializeComponent();
             this.session = session;
             dgvPlans.AutoGenerateColumns = false;

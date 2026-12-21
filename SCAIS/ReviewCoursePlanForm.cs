@@ -20,6 +20,7 @@ namespace SCAIS
 
         public ReviewCoursePlanForm()
         {
+            AuthenticatedUserContext.RequireRole(UserRole.Adviser);
             InitializeComponent();
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
 
@@ -63,11 +64,14 @@ namespace SCAIS
         public ReviewCoursePlanForm(int coursePlanId)
             : this(coursePlanId, (CoursePlanService)null)
         {
+            AuthenticatedUserContext.RequireAdviser(0);
         }
 
         public ReviewCoursePlanForm(int coursePlanId, int adviserId)
             : this(coursePlanId, (CoursePlanService)null)
         {
+            AuthenticatedUserContext.RequireAdviser(adviserId);
+            this.coursePlanId = coursePlanId;
             this.adviserId = adviserId;
             semesterId = CoursePlanService.DevelopmentSemesterId;
         }
@@ -83,6 +87,9 @@ namespace SCAIS
                 adviserId = coursePlanService.CurrentAdviserId;
                 semesterId = coursePlanService.CurrentSemesterId;
             }
+            if (coursePlanService != null &&
+                !AuthenticatedUserContext.IsDesignTime)
+                AuthenticatedUserContext.RequireAdviser(adviserId);
         }
 
         // Load student information and adviser remarks

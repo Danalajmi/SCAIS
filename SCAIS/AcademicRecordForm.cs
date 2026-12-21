@@ -11,37 +11,36 @@ namespace SCAIS
     // so the Designer file stays untouched.
     public partial class AcademicRecordForm : Form
     {
-        // Used only when the form is opened without a student (Designer, quick tests).
-        // 24017 = Maya Hassan in the seed data.
-        private const int DefaultStudentId = 24017;
-
         private static readonly Font ChipFont =
             new Font("Segoe UI", 8.25F, FontStyle.Bold);
 
         private readonly int studentId;
+        private readonly StudentSession session;
         private readonly StudentDashboardService dashboardService =
             new StudentDashboardService();
         private readonly AcademicRecordService recordService =
             new AcademicRecordService();
-
-        // Observer pattern: the service is the Subject, StudentDashboard is the Observer.
-        private readonly CoursePlanService coursePlanService =
-            new CoursePlanService();
-        private readonly StudentDashboard planObserver =
-            new StudentDashboard();
 
         private Panel pnlPlanBanner;
         private Label lblBannerTitle;
         private Label lblBannerText;
 
         // The designer needs a parameterless constructor to open this form.
-        public AcademicRecordForm() : this(DefaultStudentId)
+        public AcademicRecordForm() : this((StudentSession)null)
         {
         }
 
-        public AcademicRecordForm(int studentId)
+        public AcademicRecordForm(StudentSession session)
         {
-            this.studentId = studentId;
+            if (!AuthenticatedUserContext.IsDesignTime)
+            {
+                if (session == null)
+                    throw new UnauthorizedAccessException(
+                        "An authenticated student session is required.");
+                AuthenticatedUserContext.RequireStudent(session.StudentId);
+            }
+            this.session = session;
+            studentId = session == null ? 0 : session.StudentId;
             InitializeComponent();
 
             ApplyFigmaLayout();
@@ -51,16 +50,15 @@ namespace SCAIS
             dgvCourses.CellPainting += dgvCourses_CellPainting;
             Load += AcademicRecordForm_Load;
 
-            // The plan observer refreshes this screen when a plan changes.
-            planObserver.m_CoursePlanService = coursePlanService;
-            planObserver.RefreshDashboardAction = ShowAcademicRecord;
-            coursePlanService.Attach(planObserver);
+            if (session != null)
+                session.Observer.RefreshDashboardAction += ShowAcademicRecord;
             Disposed += AcademicRecordForm_Disposed;
         }
 
         private void AcademicRecordForm_Disposed(object sender, EventArgs e)
         {
-            coursePlanService.Detach(planObserver);
+            if (session != null)
+                session.Observer.RefreshDashboardAction -= ShowAcademicRecord;
         }
 
         private void AcademicRecordForm_Load(object sender, EventArgs e)
