@@ -10,6 +10,8 @@ namespace SCAIS
     {
         private int coursePlanId;
         private int studentId;
+        private int adviserId;
+        private int semesterId;
         private CoursePlanService coursePlanService;
         private bool canModifyPlan;
         private bool proposedPlanEligible;
@@ -100,10 +102,14 @@ namespace SCAIS
             this.coursePlanId = coursePlanId;
             this.studentId = studentId;
             this.coursePlanService = coursePlanService;
+            if (coursePlanService != null)
+            {
+                adviserId = coursePlanService.CurrentAdviserId;
+                semesterId = coursePlanService.CurrentSemesterId;
+            }
             if (coursePlanService != null &&
                 !AuthenticatedUserContext.IsDesignTime)
-                AuthenticatedUserContext.RequireAdviser(
-                    coursePlanService.CurrentAdviserId);
+                AuthenticatedUserContext.RequireAdviser(adviserId);
 
             lblStudentDetails.Text = studentDetails;
             txtAdviserRemarks.Text = remarks;
