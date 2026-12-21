@@ -17,7 +17,7 @@ namespace SCAIS
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new LoginForm());
-            
+            //Application.Run(new ReportsForm(24017, 1,1));
            
         }
     }

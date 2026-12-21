@@ -15,6 +15,9 @@ namespace SCAIS
         public AdviseeProfileForm()
         {
             InitializeComponent();
+            Round(btnSavePdf, 7);
+            btnSavePdf.Visible = false;
+            Round(btnAdvising, 7);
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
             Round(btnNavDashboard, 6);
             Round(btnNavReview, 6);
@@ -33,7 +36,7 @@ namespace SCAIS
             Round(lblState, 6);
             Round(pnlTable, 9);
             StartPosition = FormStartPosition.CenterScreen;
-            btnReview.Enabled = btnGenerate.Enabled = false;
+            btnSavePdf.Enabled = btnAdvising.Enabled = btnReview.Enabled = btnGenerate.Enabled = false;
 
             foreach (var label in new[]{lblTitle,lblSubtitle,lblSummary,lblNotes,lblState})
             {
@@ -161,7 +164,7 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
 
         private async Task LoadStudent(bool generate)
         {
-            btnReview.Enabled = btnGenerate.Enabled = false;
+            btnSavePdf.Enabled = btnAdvising.Enabled = btnReview.Enabled = btnGenerate.Enabled = false;
             UseWaitCursor = true;
             bool loaded = false;
             try
@@ -173,7 +176,7 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
                     openProgressOnLoad = false;
                     var report = Display(data, reportMode);
                     loaded = true;
-                    if (generate && report != null) SaveProgressReport(report);
+                    if (generate && report != null) SaveGeneratedReport(report);
                 }
             }
             catch (Exception ex)
@@ -191,6 +194,8 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
                 {
                     UseWaitCursor = false;
                     btnGenerate.Enabled = loaded;
+                    btnAdvising.Enabled = loaded && !showingProgress;
+                    btnSavePdf.Enabled = loaded && showingProgress && currentProgress != null;
                     btnReview.Enabled =
                         loaded && !showingProgress && planId != 0 &&
                         coursePlanService != null;
@@ -200,7 +205,7 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
 
         private static int Credits(DataRow r) { return r.IsNull("Credits") ? 0 : (int)r["Credits"]; }
 
-        private void SaveProgressReport(ReportSnapshot report)
+        private void SaveGeneratedReport(ReportSnapshot report)
         {
             try
             {
@@ -213,7 +218,7 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
                 {
                     MessageBox.Show(
                         this,
-                        "The progression report was displayed but could not be saved. Check report history setup and your adviser assignment.");
+                        "The report was displayed but could not be saved. Check report history setup and your adviser assignment.");
                 }
             }
         }
@@ -298,6 +303,9 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
                 if (pnlRows.Controls.Count == 0) AddRow(null, "", "");
             }
             finally { pnlRows.ResumeLayout(true); }
+            currentProgress = report;
+            btnSavePdf.Visible = progress;
+            btnAdvising.Visible = !progress;
             return report;
         }
 
@@ -410,5 +418,44 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
             await LoadStudent(!showingProgress);
         }
 
+        private ReportSnapshot currentProgress;
+
+        private void btnSavePdf_Click(object sender, EventArgs e)
+        {
+            if (currentProgress == null) return;
+            using (var courses = currentProgress.Courses())
+            {
+                var lines = ReportPdf.Courses(courses);
+                lines.Metrics = new[] { "Credits earned", lblCompleted.Text, "Credits in progress", lblActive.Text,
+                    "Curriculum completion", lblPlanned.Text };
+                ReportPdf.Save(this, "ProgressionReport-" + student, "Progression Report",
+                    currentProgress.Get("Subtitle"), lines);
+            }
+        }
+
+        private void btnAdvising_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (var report = new AdvisingReportForm(student, adviser, semesterId))
+                {
+                    report.UseProfileNavigation();
+                    report.Generated += SaveGeneratedReport;
+                    Hide();
+                    report.ShowDialog(this);
+                    if (report.NavigationTarget != AdviserNavigationTarget.None)
+                    {
+                        NavigateTo(report.NavigationTarget);
+                        return;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+                MessageBox.Show("Could not open the advising report. Check the adviser assignment and database connection.");
+            }
+            if (!IsDisposed) Show();
+        }
     }
 }
