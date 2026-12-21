@@ -162,6 +162,7 @@ namespace SCAIS
             string adviserFullName,
             int semesterId)
         {
+            AuthenticatedUserContext.RequireAdviser(adviserId);
             InitializeComponent();
             AdviserFormStyling.Apply(this);
             StylePendingPlans();

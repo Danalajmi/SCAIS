@@ -14,6 +14,7 @@ namespace SCAIS
     {
         public AdvisingReportForm()
         {
+            AuthenticatedUserContext.RequireReportRole();
             InitializeComponent();
             Round(btnNavDashboard, 6);
             Round(btnNavPlan, 6);
@@ -55,6 +56,23 @@ namespace SCAIS
             lblSubtitle.Text = "Loading student " + studentID + "…";
             Shown += async delegate
             {
+                try
+                {
+                    AuthenticatedUserContext.RequireReportAccess(
+                        studentID, adviserContext);
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    MessageBox.Show(
+                        this,
+                        "This report is not available for the selected student.",
+                        "Access denied",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    Close();
+                    return;
+                }
+
                 try
                 {
                     var director = new ReportDirector();
@@ -183,6 +201,7 @@ namespace SCAIS
 
         internal void SetAdviser(int studentId, int adviserId)
         {
+            AuthenticatedUserContext.RequireAdviser(adviserId);
             ReportsForm.VerifyAssignment(studentId, adviserId);
             adviserContext = adviserId;
             btnNavPlan.Text = "Advisee review";

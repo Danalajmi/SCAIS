@@ -10,6 +10,7 @@ namespace SCAIS
     {
         public ProgressReportForm()
         {
+            AuthenticatedUserContext.RequireReportRole();
             InitializeComponent();
             Round(btnSavePdf, 7);
             Round(btnNavDashboard, 6);
@@ -26,11 +27,29 @@ namespace SCAIS
         public ProgressReportForm(int studentID) : this()
         {
             lblSubtitle.Text = "Student " + studentID;
-            Shown += delegate { LoadProgress(studentID); };
+            Shown += delegate
+            {
+                try
+                {
+                    LoadProgress(studentID);
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    MessageBox.Show(
+                        this,
+                        "This report is not available for the selected student.",
+                        "Access denied",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    Close();
+                }
+            };
         }
 
         public void LoadProgress(int studentID)
         {
+            AuthenticatedUserContext.RequireReportAccess(
+                studentID, adviserContext);
             lblSubtitle.Text = "Student " + studentID;
             try
             {
@@ -183,6 +202,7 @@ namespace SCAIS
 
         internal void SetAdviser(int studentId, int adviserId)
         {
+            AuthenticatedUserContext.RequireAdviser(adviserId);
             ReportsForm.VerifyAssignment(studentId, adviserId);
             adviserContext = adviserId;
             btnNavPlan.Text = "Advisee review";

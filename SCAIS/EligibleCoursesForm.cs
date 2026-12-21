@@ -35,6 +35,13 @@ namespace SCAIS
         /// </summary>
         public EligibleCoursesForm(StudentSession session)
         {
+            if (!AuthenticatedUserContext.IsDesignTime)
+            {
+                if (session == null)
+                    throw new UnauthorizedAccessException(
+                        "An authenticated student session is required.");
+                AuthenticatedUserContext.RequireStudent(session.StudentId);
+            }
             InitializeComponent();
             this.session = session;
 

@@ -14,6 +14,7 @@ namespace SCAIS
     {
         public ProgressForm()
         {
+            AuthenticatedUserContext.RequireRole(UserRole.Administrator);
             InitializeComponent();
         }
 

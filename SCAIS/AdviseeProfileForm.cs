@@ -14,6 +14,7 @@ namespace SCAIS
     {
         public AdviseeProfileForm()
         {
+            AuthenticatedUserContext.RequireRole(UserRole.Adviser);
             InitializeComponent();
             Round(btnSavePdf, 7);
             btnSavePdf.Visible = false;
@@ -101,6 +102,8 @@ namespace SCAIS
                 throw new InvalidOperationException(
                     "The student profile context does not match the shared adviser service.");
             }
+            AuthenticatedUserContext.RequireAdviser(adviserId);
+            ReportsForm.VerifyAssignment(studentId, adviserId);
 
             student = studentId;
             adviser = adviserId;

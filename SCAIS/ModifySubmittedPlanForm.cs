@@ -22,6 +22,7 @@ namespace SCAIS
 
         public ModifySubmittedPlanForm()
         {
+            AuthenticatedUserContext.RequireRole(UserRole.Adviser);
             InitializeComponent();
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
 
@@ -83,6 +84,9 @@ namespace SCAIS
                 courses,
                 (CoursePlanService)null)
         {
+            AuthenticatedUserContext.RequireAdviser(adviserId);
+            this.adviserId = adviserId;
+            semesterId = CoursePlanService.DevelopmentSemesterId;
         }
 
         public ModifySubmittedPlanForm(
@@ -96,6 +100,10 @@ namespace SCAIS
             this.coursePlanId = coursePlanId;
             this.studentId = studentId;
             this.coursePlanService = coursePlanService;
+            if (coursePlanService != null &&
+                !AuthenticatedUserContext.IsDesignTime)
+                AuthenticatedUserContext.RequireAdviser(
+                    coursePlanService.CurrentAdviserId);
 
             lblStudentDetails.Text = studentDetails;
             txtAdviserRemarks.Text = remarks;

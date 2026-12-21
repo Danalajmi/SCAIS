@@ -7,10 +7,21 @@ namespace SCAIS
 {
     public partial class ReportsForm : Form
     {
-        public ReportsForm() : this(0) { }
-
-        public ReportsForm(int studentId)
+        public ReportsForm() : this(0, false)
         {
+            AuthenticatedUserContext.RequireStudent(0);
+        }
+
+        public ReportsForm(int studentId) : this(studentId, false)
+        {
+        }
+
+        private ReportsForm(int studentId, bool adviserEntry)
+        {
+            if (adviserEntry)
+                AuthenticatedUserContext.RequireRole(UserRole.Adviser);
+            else
+                AuthenticatedUserContext.RequireStudent(studentId);
             InitializeComponent();
             student = studentId;
             lblSemester.Text = "Student reports";
@@ -187,6 +198,7 @@ namespace SCAIS
 
         internal void SetAdviser(int studentId, int adviserId)
         {
+            AuthenticatedUserContext.RequireAdviser(adviserId);
             ReportsForm.VerifyAssignment(studentId, adviserId);
             adviserContext = adviserId;
             btnNavPlan.Text = "Advisee review";
@@ -225,8 +237,12 @@ namespace SCAIS
         }
 
         private int? semesterContext;
-        public ReportsForm(int studentId, int adviserId, int semesterId) : this(studentId)
+        public ReportsForm(int studentId, int adviserId, int semesterId)
+            : this(studentId, true)
         {
+            AuthenticatedUserContext.RequireAdviser(adviserId);
+            if (semesterId <= 0)
+                throw new ArgumentOutOfRangeException("semesterId");
             SetAdviser(studentId, adviserId);
             semesterContext = semesterId;
         }

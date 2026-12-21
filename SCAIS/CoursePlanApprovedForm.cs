@@ -14,6 +14,7 @@ namespace SCAIS
     {
         public CoursePlanApprovedForm()
         {
+            AuthenticatedUserContext.RequireRole(UserRole.Adviser);
             InitializeComponent();
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
             btnOpenAdvisingReport.Click += btnOpenAdvisingReport_Click;
@@ -44,6 +45,8 @@ namespace SCAIS
             this.studentId = studentId;
             this.adviserId = adviserId;
             this.semesterId = semesterId;
+            AuthenticatedUserContext.RequireAdviser(adviserId);
+            ReportsForm.VerifyAssignment(studentId, adviserId);
             lblAdviserDetails.Text = "Student " + studentId;
             lblSemester.Text = "Semester " + semesterId;
         }
