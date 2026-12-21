@@ -8,8 +8,6 @@ namespace SCAIS
 {
     public partial class ProgressReportForm : Form
     {
-        private int? adviserId;
-
         public ProgressReportForm()
         {
             InitializeComponent();
@@ -20,22 +18,6 @@ namespace SCAIS
             Round(btnSignOut, 7);
             Round(pnlProgress, 9);
             StartPosition = FormStartPosition.CenterScreen;
-            btnNavReport.Click += delegate { Close(); };
-            btnNavDashboard.Click += delegate
-            {
-                NavigationTarget = AdviserNavigationTarget.Dashboard;
-                Close();
-            };
-            btnNavPlan.Click += delegate
-            {
-                NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
-                Close();
-            };
-            btnSignOut.Click += delegate
-            {
-                NavigationTarget = AdviserNavigationTarget.SignOut;
-                Close();
-            };
             lblSemester.Text = "All semesters";
             ShowNotice("Open this report with a student ID to load courses.");
         }
@@ -46,40 +28,26 @@ namespace SCAIS
             Shown += delegate { LoadProgress(studentID); };
         }
 
-        public ProgressReportForm(int studentID, int adviserId) : this()
-        {
-            if (adviserId <= 0)
-            {
-                throw new ArgumentOutOfRangeException("adviserId");
-            }
-
-            this.adviserId = adviserId;
-            lblSubtitle.Text = "Student " + studentID;
-            Shown += delegate { LoadProgress(studentID); };
-        }
-
         public void LoadProgress(int studentID)
         {
             lblSubtitle.Text = "Student " + studentID;
             try
             {
                 var director = new ReportDirector();
-                director.SetBuilder(new ProgressReportBuilder(adviserId));
+                director.SetBuilder(new ProgressReportBuilder());
                 var saved = director.ConstructReport(studentID).Snapshot;
                 lblSubtitle.Text = saved.Get("Subtitle");
                 using (var rows = saved.Courses()) DisplayCourses(rows);
                 if (Generated != null) Generated(saved);
             }
-            catch (Exception ex)
+            catch (System.Data.Common.DbException ex)
             {
                 System.Diagnostics.Trace.TraceError(ex.ToString());
-                ShowNotice(
-                    "Unable to load this report. Verify the student assignment and database connection.");
+                ShowNotice("Unable to load courses. Check the database connection and reopen the report.");
             }
         }
 
         internal event Action<ReportSnapshot> Generated;
-        public AdviserNavigationTarget NavigationTarget { get; private set; }
 
         internal ProgressReportForm(ReportSnapshot saved) : this()
         {
@@ -205,5 +173,52 @@ namespace SCAIS
                     e.Graphics.DrawPath(pen, path);
             };
         }
+
+        public AdviserNavigationTarget NavigationTarget { get; private set; }
+        private int adviserContext;
+
+        internal void SetAdviser(int studentId, int adviserId)
+        {
+            ReportsForm.VerifyAssignment(studentId, adviserId);
+            adviserContext = adviserId;
+            btnNavPlan.Text = "Advisee review";
+            lblRole.Text = "ADVISER";
+        }
+
+        private void btnSignOut_Click(object sender, EventArgs e)
+        {
+            NavigationTarget = AdviserNavigationTarget.SignOut;
+            Destination = "SignOut";
+            if (adviserContext == 0) AdviserDashboardForm.ReturnToLogin(Owner);
+            DialogResult = DialogResult.Abort;
+            Close();
+        }
+
+        private void btnNavDashboard_Click(object sender, EventArgs e)
+        {
+            Destination = "Dashboard";
+            NavigationTarget = AdviserNavigationTarget.Dashboard;
+            Close();
+        }
+
+        private void btnNavPlan_Click(object sender, EventArgs e)
+        {
+            if (adviserContext > 0) NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
+            else Destination = "Plan";
+            Close();
+        }
+
+        public string Destination { get; private set; }
+
+        public ProgressReportForm(int studentId, int adviserId) : this(studentId)
+        {
+            SetAdviser(studentId, adviserId);
+        }
+
+        private void btnNavReport_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+
     }
 }

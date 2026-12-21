@@ -23,9 +23,7 @@ namespace SCAIS
         private int adviserId;
         private int semesterId;
         private readonly string adviserFullName;
-        private AdviserAdviseeAction action;
-        private AdviseeProfileForm activeProfile;
-        private readonly CoursePlanService coursePlanService;
+        internal int RequestedStudentId { get; private set; }
         private readonly AdvisingService advisingService;
 
         public AdviserNavigationTarget NavigationTarget { get; private set; }
@@ -60,8 +58,6 @@ namespace SCAIS
             InitializeComponent();
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
             StyleAdvisees();
-            this.coursePlanService = coursePlanService;
-            this.action = action;
             this.adviserFullName = adviserFullName ?? string.Empty;
             if (coursePlanService != null &&
                 coursePlanService.CurrentAdviserId > 0 &&
@@ -74,12 +70,7 @@ namespace SCAIS
                 (semesterId > 0
                     ? new AdvisingService(semesterId)
                     : null);
-            btnAdviseeReview.Click += btnAdviseeReview_Click;
-           
-            btnSignOut.Click += btnSignOut_Click;
-            
-   
-            ApplyActionContext();
+            UpdateAdviserDetails();
         }
 
         private void StyleAdvisees()
@@ -106,13 +97,14 @@ namespace SCAIS
             };
             grid.DefaultCellStyle = new DataGridViewCellStyle {
                 ForeColor = ink, BackColor = Color.White, Padding = padding,
-                SelectionBackColor = Color.FromArgb(221, 236, 249), SelectionForeColor = ink,
+                SelectionBackColor = Color.White, SelectionForeColor = ink,
                 Font = new Font("Segoe UI", 9.75f),
                 Alignment = DataGridViewContentAlignment.MiddleLeft
             };
             grid.RowsDefaultCellStyle = new DataGridViewCellStyle();
             grid.AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle {
-                BackColor = Color.FromArgb(248, 250, 252)
+                BackColor = Color.FromArgb(248, 250, 252),
+                SelectionBackColor = Color.FromArgb(248, 250, 252)
             };
             colStudent.DefaultCellStyle.Font = new Font("Segoe UI", 9.75f, FontStyle.Bold);
             colStudent.FillWeight = 248;
@@ -154,12 +146,11 @@ namespace SCAIS
         {
             var grid = dgvAdvisees;
             int top = lblAdviserDetails.Bottom + 16;
-            int rows = Math.Max(1, (pnlContent.ClientSize.Height - top - 116) / 52);
+            int rows = Math.Max(1, (pnlContent.ClientSize.Height - top - 64) / 52);
             grid.SetBounds(lblTitle.Left + 1, top, Math.Max(540, Math.Min(858,
                 pnlContent.ClientSize.Width - 64)), 40 + 52 * Math.Min(rows, Math.Max(1, grid.RowCount)));
             using (var path = TableOutline(grid.ClientRectangle, 7))
                 grid.Region = new Region(path);
-           
             pnlContent.Invalidate();
         }
 
@@ -181,8 +172,8 @@ namespace SCAIS
             }
             if (e.ColumnIndex != colAction.Index) return;
             Color background = e.RowIndex % 2 == 0
-    ? Color.White
-    : Color.FromArgb(248, 250, 252);
+                ? dgvAdvisees.DefaultCellStyle.BackColor
+                : dgvAdvisees.AlternatingRowsDefaultCellStyle.BackColor;
             using (var fill = new SolidBrush(background))
                 e.Graphics.FillRectangle(fill, e.CellBounds);
             var box = new Rectangle(e.CellBounds.Left + 15, e.CellBounds.Top + 5,
@@ -304,53 +295,8 @@ namespace SCAIS
 
         private void OpenProfile(int studentId)
         {
-            using (AdviseeProfileForm form = new AdviseeProfileForm(
-                studentId,
-                adviserId,
-                semesterId,
-                coursePlanService))
-            {
-                activeProfile = form;
-                form.ReviewPlan += OpenCoursePlan;
-                Hide();
-                form.ShowDialog(this);
-                activeProfile = null;
-
-                if (form.NavigationTarget == AdviserNavigationTarget.Dashboard ||
-                    form.NavigationTarget == AdviserNavigationTarget.SignOut)
-                {
-                    NavigationTarget = form.NavigationTarget;
-                    Close();
-                    return;
-                }
-
-                Show();
-                LoadAdvisees();
-            }
-        }
-
-        private void OpenCoursePlan(int planId)
-        {
-            using (ReviewCoursePlanForm form =
-                new ReviewCoursePlanForm(planId, coursePlanService))
-            {
-                IWin32Window owner = activeProfile == null
-                    ? (IWin32Window)this
-                    : activeProfile;
-                form.ShowDialog(owner);
-                if (form.NavigationTarget == AdviserNavigationTarget.Dashboard ||
-                    form.NavigationTarget == AdviserNavigationTarget.SignOut)
-                {
-                    if (activeProfile != null)
-                    {
-                        activeProfile.NavigateTo(form.NavigationTarget);
-                    }
-                    else
-                    {
-                        NavigationTarget = form.NavigationTarget;
-                    }
-                }
-            }
+            RequestedStudentId = studentId;
+            Close();
         }
 
         private void btnNavDashboard_Click(object sender, EventArgs e)
@@ -365,137 +311,20 @@ namespace SCAIS
             Close();
         }
 
-        private void btnReports_Click(object sender, EventArgs e)
-        {
-            action = AdviserAdviseeAction.Reports;
-            ApplyActionContext();
-        }
-
         private void btnAdviseeReview_Click(object sender, EventArgs e)
         {
-            action = AdviserAdviseeAction.None;
-            ApplyActionContext();
+            UpdateAdviserDetails();
             LoadAdvisees();
             this.Activate();
         }
 
-        private void ApplyActionContext()
+        private void UpdateAdviserDetails()
         {
             lblAdviserDetails.Text =
                 (string.IsNullOrWhiteSpace(adviserFullName)
                     ? "Assigned advisees"
                     : adviserFullName + " · Assigned advisees") +
                 " · Semester " + semesterId;
-
-           
-
-            switch (action)
-            {
-                case AdviserAdviseeAction.Reports:
-                    lblTitle.Text = "Student reports";
-                    break;
-
-                case AdviserAdviseeAction.Progression:
-                    lblTitle.Text = "Select a student";
-                    break;
-
-                case AdviserAdviseeAction.Status:
-                    lblTitle.Text = "Semester advising status";
-                    break;
-
-                default:
-                    lblTitle.Text = "Assigned Advisees";
-                    break;
-            }
-        }
-
-
-
-        private void btnOpenAdvisingReport_Click(object sender, EventArgs e)
-        {
-            if (dgvAdvisees.SelectedRows.Count == 0 ||
-                dgvAdvisees.SelectedRows[0].Cells["colStudentID"].Value == null)
-            {
-                return;
-            }
-
-            int studentId = Convert.ToInt32(
-                dgvAdvisees.SelectedRows[0].Cells["colStudentID"].Value);
-            Form report;
-            switch (action)
-            {
-                case AdviserAdviseeAction.Reports:
-                    report = new ReportsForm(
-                        studentId,
-                        adviserId,
-                        semesterId);
-                    break;
-                case AdviserAdviseeAction.Progression:
-                    var progression = new ProgressReportForm(
-                        studentId,
-                        adviserId);
-                    progression.Generated += delegate(ReportSnapshot snapshot)
-                    {
-                        SaveReport(studentId, snapshot);
-                    };
-                    report = progression;
-                    break;
-                default:
-                    var advising = new AdvisingReportForm(
-                        studentId,
-                        adviserId,
-                        semesterId);
-                    advising.Generated += delegate(ReportSnapshot snapshot)
-                    {
-                        SaveReport(studentId, snapshot);
-                    };
-                    report = advising;
-                    break;
-            }
-
-            using (report)
-            {
-                report.ShowDialog(this);
-            }
-
-            AdviserNavigationTarget target =
-                report is ReportsForm
-                    ? ((ReportsForm)report).NavigationTarget
-                    : report is ProgressReportForm
-                        ? ((ProgressReportForm)report).NavigationTarget
-                        : report is AdvisingReportForm
-                            ? ((AdvisingReportForm)report).NavigationTarget
-                            : AdviserNavigationTarget.None;
-            if (target != AdviserNavigationTarget.None)
-            {
-                if (target == AdviserNavigationTarget.AssignedAdvisees)
-                {
-                    action = AdviserAdviseeAction.None;
-                    ApplyActionContext();
-                    return;
-                }
-
-                NavigationTarget = target;
-                Close();
-            }
-        }
-
-        private void SaveReport(int studentId, ReportSnapshot report)
-        {
-            try
-            {
-                ReportHistory.SaveForAdviser(
-                    studentId,
-                    adviserId,
-                    report);
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Trace.TraceError(ex.ToString());
-                MessageBox.Show(
-                    this,
-                    "The report was displayed but could not be saved to adviser report history.");
-            }
         }
 
         private void AssignedAdviseesForm_Load_1(object sender, EventArgs e)

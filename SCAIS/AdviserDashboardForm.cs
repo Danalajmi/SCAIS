@@ -201,7 +201,6 @@ namespace SCAIS
                 txtSearchAdvisees_TextChanged;
             cmbPlanStatusFilter.SelectedIndexChanged +=
                 cmbPlanStatusFilter_SelectedIndexChanged;
-            btnSignOut.Click += btnSignOut_Click;
         }
 
         private void AdviserDashboardForm_Disposed(
@@ -372,42 +371,97 @@ namespace SCAIS
 
         private void OpenPlan(int planId)
         {
-            using (ReviewCoursePlanForm form =
-                new ReviewCoursePlanForm(
-                    planId,
-                    coursePlanService))
+            RunAdviserScreens(planId, AdviserAdviseeAction.None);
+        }
+
+        // Each modal page returns its next destination before the next page is created.
+        private void RunAdviserScreens(int plan, AdviserAdviseeAction action)
+        {
+            int student = 0, draftPlan = 0;
+            string draft = null;
+            bool record = false, signOut = false;
+            Hide();
+            try
             {
-                this.Hide();
-                DialogResult result = form.ShowDialog(this);
-                this.Show();
-
-                if (form.NavigationTarget ==
-                    AdviserNavigationTarget.AssignedAdvisees)
+                while (true)
                 {
-                    OpenAssignedAdvisees();
-                    return;
+                    AdviserNavigationTarget target;
+                    if (plan > 0)
+                    {
+                        using (var page = new ReviewCoursePlanForm(plan, coursePlanService))
+                        {
+                            if (draftPlan == plan && draft != null)
+                                page.Shown += RestorePlanDraft;
+                            pendingRemarks = draft;
+                            page.ShowDialog(this);
+                            pendingRemarks = null;
+                            target = page.NavigationTarget;
+                            draftPlan = plan;
+                            draft = page.DraftRemarks;
+                            plan = 0;
+                            if (page.RequestedRecordId > 0)
+                            {
+                                student = page.RequestedRecordId;
+                                record = true;
+                                continue;
+                            }
+                            if (target == AdviserNavigationTarget.None && student > 0) continue;
+                        }
+                    }
+                    else if (student > 0)
+                    {
+                        using (var page = new AdviseeProfileForm(student, adviserId, semesterId, coursePlanService, record))
+                        {
+                            record = false;
+                            page.ShowDialog(this);
+                            target = page.NavigationTarget;
+                            plan = page.RequestedPlanId;
+                            if (plan > 0) continue;
+                            if (target == AdviserNavigationTarget.None)
+                                target = AdviserNavigationTarget.AssignedAdvisees;
+                        }
+                    }
+                    else
+                    {
+                        using (var page = new AssignedAdviseesForm(coursePlanService, advisingService, action, adviserFullName))
+                        {
+                            page.ShowDialog(this);
+                            target = page.NavigationTarget;
+                            student = page.RequestedStudentId;
+                            if (student > 0) continue;
+                        }
+                    }
+                    if (target == AdviserNavigationTarget.AssignedAdvisees)
+                    {
+                        student = 0;
+                        draft = null;
+                        action = AdviserAdviseeAction.None;
+                        continue;
+                    }
+                    signOut = target == AdviserNavigationTarget.SignOut;
+                    break;
                 }
-
-                if (form.NavigationTarget ==
-                    AdviserNavigationTarget.Dashboard)
-                {
-                    RefreshDashboard();
-                    return;
-                }
-
-                if (form.NavigationTarget ==
-                    AdviserNavigationTarget.SignOut)
+            }
+            finally
+            {
+                pendingRemarks = null;
+                if (signOut)
                 {
                     DialogResult = DialogResult.Cancel;
                     Close();
-                    return;
                 }
-
-                if (result != DialogResult.OK)
+                else if (!IsDisposed)
                 {
+                    Show();
                     RefreshDashboard();
                 }
             }
+        }
+
+        private string pendingRemarks;
+        private void RestorePlanDraft(object sender, EventArgs e)
+        {
+            ((ReviewCoursePlanForm)sender).RestoreRemarks(pendingRemarks);
         }
 
         private void txtSearchAdvisees_TextChanged(
@@ -490,24 +544,7 @@ namespace SCAIS
         private void OpenAssignedAdvisees(
             AdviserAdviseeAction action = AdviserAdviseeAction.None)
         {
-            using (AssignedAdviseesForm form =
-                new AssignedAdviseesForm(
-                    coursePlanService,
-                    advisingService,
-                    action,
-                    adviserFullName))
-            {
-                this.Hide();
-                form.ShowDialog(this);
-                this.Show();
-
-                if (form.NavigationTarget != AdviserNavigationTarget.SignOut) RefreshDashboard();
-                if (form.NavigationTarget == AdviserNavigationTarget.SignOut)
-                {
-                    DialogResult = DialogResult.Cancel;
-                    Close();
-                }
-            }
+            RunAdviserScreens(0, action);
         }
 
         private void btnAdviseeReview_Click(object sender, EventArgs e)
@@ -652,6 +689,14 @@ namespace SCAIS
             e.Handled = true;
         }
 
+        // Only dismiss an authenticated modal dashboard. The login window owns it.
+        internal static void ReturnToLogin(Form dashboard)
+        {
+            if (dashboard == null || dashboard.IsDisposed || !dashboard.Modal ||
+                dashboard.GetType().Name.IndexOf("Dashboard", StringComparison.OrdinalIgnoreCase) < 0) return;
+            dashboard.BeginInvoke(new Action(dashboard.Close));
+        }
+
         private void btnSignOut_Click(object sender, EventArgs e)
         {
             DialogResult = DialogResult.Cancel;
@@ -764,7 +809,7 @@ namespace SCAIS
                 entry.FlatAppearance.BorderSize = 0;
                 entry.FlatAppearance.MouseOverBackColor = Color.FromArgb(231,241,248);
                 entry.Paint += PaintSubmission;
-                entry.Click += delegate { OpenPlan(item.PlanId); };
+                entry.Click += Submission_Click;
                 panel.Controls.Add(entry);
                 RoundCard(entry);
                 top += step;
@@ -790,5 +835,11 @@ namespace SCAIS
                 e.Graphics.DrawLines(pen, new[] { new Point(x,y-4), new Point(x+4,y), new Point(x,y+4) });
             }
         }
+
+        private void Submission_Click(object sender, EventArgs e)
+        {
+            OpenPlan(((Submission)((Button)sender).Tag).PlanId);
+        }
+
     }
 }

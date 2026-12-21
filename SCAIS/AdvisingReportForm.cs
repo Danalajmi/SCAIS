@@ -12,8 +12,6 @@ namespace SCAIS
 {
     public partial class AdvisingReportForm : Form
     {
-        private int? adviserId;
-
         public AdvisingReportForm()
         {
             InitializeComponent();
@@ -30,24 +28,6 @@ namespace SCAIS
             Round(btnDownload, 7);
             Round(btnPrint, 7);
             StartPosition = FormStartPosition.CenterScreen;
-            btnPrint.Click += delegate { PrintReport(false); };
-            btnDownload.Click += delegate { PrintReport(true); };
-            btnNavReport.Click += delegate { Close(); };
-            btnNavDashboard.Click += delegate
-            {
-                NavigationTarget = AdviserNavigationTarget.Dashboard;
-                Close();
-            };
-            btnNavPlan.Click += delegate
-            {
-                NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
-                Close();
-            };
-            btnSignOut.Click += delegate
-            {
-                NavigationTarget = AdviserNavigationTarget.SignOut;
-                Close();
-            };
             foreach (Control c in new Control[] {lblCode0,lblCode1,lblCode2,lblCourse0,lblCourse1,
                 lblCourse2,lblStatus0,lblStatus1,lblStatus2,pnlRuleIT7008,pnlRuleIT7011})
                 c.Visible = false;
@@ -76,10 +56,7 @@ namespace SCAIS
                 try
                 {
                     var director = new ReportDirector();
-                    director.SetBuilder(
-                        new CourseAdvisingReportBuilder(
-                            semesterID,
-                            adviserId));
+                    director.SetBuilder(new CourseAdvisingReportBuilder(semesterID));
                     var saved = await Task.Run(() => director.ConstructReport(studentID).Snapshot);
                     if (!IsDisposed && Visible)
                     {
@@ -90,28 +67,12 @@ namespace SCAIS
                 catch (Exception ex)
                 {
                     System.Diagnostics.Trace.TraceError(ex.ToString());
-                    if (!IsDisposed) lblSubtitle.Text = "Report unavailable. Check the student ID and database connection.";
+                    if (!IsDisposed && Visible) lblSubtitle.Text = "Report unavailable. Check the student ID and database connection.";
                 }
             };
         }
 
-        public AdvisingReportForm(
-            int studentID,
-            int adviserId,
-            int semesterID)
-            : this(studentID, (int?)semesterID)
-        {
-            if (adviserId <= 0 || semesterID <= 0)
-            {
-                throw new ArgumentOutOfRangeException(
-                    adviserId <= 0 ? "adviserId" : "semesterID");
-            }
-
-            this.adviserId = adviserId;
-        }
-
         internal event Action<ReportSnapshot> Generated;
-        public AdviserNavigationTarget NavigationTarget { get; private set; }
 
         private void ShowNotes()
         {
@@ -275,5 +236,62 @@ namespace SCAIS
                     e.Graphics.DrawPath(pen, path);
             };
         }
+
+        public AdviserNavigationTarget NavigationTarget { get; private set; }
+        private int adviserContext;
+
+        internal void SetAdviser(int studentId, int adviserId)
+        {
+            ReportsForm.VerifyAssignment(studentId, adviserId);
+            adviserContext = adviserId;
+            btnNavPlan.Text = "Advisee review";
+            lblRole.Text = "ADVISER";
+        }
+
+        private void btnSignOut_Click(object sender, EventArgs e)
+        {
+            NavigationTarget = AdviserNavigationTarget.SignOut;
+            Destination = "SignOut";
+            if (adviserContext == 0) AdviserDashboardForm.ReturnToLogin(Owner);
+            DialogResult = DialogResult.Abort;
+            Close();
+        }
+
+        private void btnNavDashboard_Click(object sender, EventArgs e)
+        {
+            Destination = "Dashboard";
+            NavigationTarget = AdviserNavigationTarget.Dashboard;
+            Close();
+        }
+
+        private void btnNavPlan_Click(object sender, EventArgs e)
+        {
+            if (adviserContext > 0) NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
+            else Destination = "Plan";
+            Close();
+        }
+
+        public string Destination { get; private set; }
+
+        public AdvisingReportForm(int studentId, int adviserId, int semesterId) : this(studentId, (int?)semesterId)
+        {
+            SetAdviser(studentId, adviserId);
+        }
+
+        private void btnPrint_Click(object sender, EventArgs e)
+        {
+            PrintReport(false);
+        }
+
+        private void btnDownload_Click(object sender, EventArgs e)
+        {
+            PrintReport(true);
+        }
+
+        private void btnNavReport_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+
     }
 }

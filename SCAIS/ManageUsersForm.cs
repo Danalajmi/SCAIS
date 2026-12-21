@@ -54,27 +54,12 @@ namespace SCAIS
             txtPassword.UseSystemPasswordChar=txtConfirm.UseSystemPasswordChar=true;
             txtPassword.MaxLength=txtConfirm.MaxLength=256;
             txtSearch.TextChanged+=delegate { page=0; Render(); };
-            btnPrevious.Click+=delegate { page--; Render(); };
-            btnNext.Click+=delegate { page++; Render(); };
-            btnAdd.Click+=delegate { Edit(null); };
-            btnAssign.Click+=delegate { Choose(); };
-            btnUsers.Click+=delegate { if(admin>0) Reload(); };
-            btnCancelDetails.Click+=delegate { ListPage(); };
-            btnCancelChoice.Click+=delegate { ListPage(); };
-            btnSaveDetails.Click+=delegate { Save(); };
-            btnSaveChoice.Click+=delegate { Assign(); };
-            btnRemove.Click+=delegate { Remove(); };
             cmbRole.SelectedIndexChanged+=delegate {
                 bool student=UserRole.Student.Equals(cmbRole.SelectedItem);
                 lblId.Text=student?"Student ID":"Adviser ID";
                 lblMajor.Visible=pnlMajor.Visible=student;
             };
             cmbStudent.SelectedIndexChanged+=delegate { Current(); };
-            foreach(var button in new[]{btnDashboard,btnCatalog,btnOfferings,btnSpecializations,btnSignOut})
-                button.Click+=delegate(object sender,EventArgs args){
-                    Destination=((Button)sender).Name.Substring(3);
-                    Close();
-                };
             lblSubtitle.Text="Open this page from an authenticated administrator session.";
         }
 
@@ -287,7 +272,7 @@ namespace SCAIS
                 else if(sql.Number==2627 || sql.Number==2601) message="That account ID or email already exists.";
                 else message+=" SQL error "+sql.Number+".";
             }
-            MessageBox.Show(this,message,"Manage users",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            MessageBox.Show(this,message,"Manage Users",MessageBoxButtons.OK,MessageBoxIcon.Warning);
         }
 
         private void Switch(Panel panel,string title,string subtitle)
@@ -297,13 +282,15 @@ namespace SCAIS
             pnlAssignment.Visible=panel==pnlAssignment;
             pnlEditor.Visible=panel==pnlEditor;
             panel.BringToFront();
-            lblTitle.Text=title;
+            lblTitle.Text = title;
+            Text = "SCAIS | " + title.Replace(" ", "");
+            lblBreadcrumb.Text = "Academic Advising  /  " + title;
             lblSubtitle.Text=subtitle;
         }
 
         private void ListPage()
         {
-            Switch(pnlList,"Manage users","Create and update student and adviser accounts and manage adviser assignments.");
+            Switch(pnlList,"Manage Users","Create and update student and adviser accounts and manage adviser assignments.");
             Render();
         }
 
@@ -344,7 +331,8 @@ namespace SCAIS
                         Width=btnAssign.Width*145/164,Height=btnAssign.Height,Left=lblHeadAction.Left+2,Top=(h-btnAssign.Height)/2,
                         BackColor=Color.White,ForeColor=lblTitle.ForeColor,Cursor=Cursors.Hand};
                     edit.FlatAppearance.BorderSize=0;
-                    edit.Click+=delegate {Edit(user);};
+                    edit.Tag = user;
+                    edit.Click += EditAccount_Click;
                     Round(edit,7);
                     row.Controls.Add(edit);
                     pnlRows.Controls.Add(row);
@@ -356,7 +344,7 @@ namespace SCAIS
         private void Edit(Account user)
         {
             editing=user;
-            Switch(pnlEditor,"Add or edit an account","Manage student and adviser identities, access, and account status.");
+            Switch(pnlEditor,"Account Details","Manage student and adviser identities, access, and account status.");
             bool add=user==null;
             txtName.Text=add?"":user.Name;
             txtEmail.Text=add?"":user.Email;
@@ -380,10 +368,10 @@ namespace SCAIS
             txtName.Focus();
         }
 
-        private void Warn(string message) { MessageBox.Show(this,message,"Manage users"); }
+        private void Warn(string message) { MessageBox.Show(this,message,"Manage Users"); }
         private bool Confirm(string text)
         {
-            return MessageBox.Show(this,text,"Manage users",MessageBoxButtons.YesNo,
+            return MessageBox.Show(this,text,"Manage Users",MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
         }
 
@@ -409,7 +397,7 @@ namespace SCAIS
             }
             string password=txtPassword.Text;
             if(password!=txtConfirm.Text){Warn("Passwords do not match.");return;}
-            if((editing==null||password.Length>0)&&(password.Length < 8 || String.IsNullOrWhiteSpace(password)))
+            if((editing==null||password.Length>0)&&(password.Length<8||String.IsNullOrWhiteSpace(password)))
             {Warn("Enter a password of at least 8 characters.");return;}
             Enabled=false;
             try
@@ -432,7 +420,7 @@ namespace SCAIS
 
         private void Choose()
         {
-            Switch(pnlAssignment,"Assign advisers","Select a student and an active adviser. Existing course plans and reports retain their original adviser.");
+            Switch(pnlAssignment,"Assign Advisers","Select a student and an active adviser. Existing course plans and reports retain their original adviser.");
             cmbStudent.Items.Clear();
             cmbAdviser.Items.Clear();
             cmbAdviser.Items.Add("Unassigned");
@@ -499,6 +487,94 @@ namespace SCAIS
                     e.Graphics.DrawPath(pen, path);
             };
         }
+
+        private void btnDashboard_Click(object sender, EventArgs e)
+        {
+            Destination = "Dashboard";
+            Close();
+        }
+
+        private void btnCatalog_Click(object sender, EventArgs e)
+        {
+            Destination = "Catalog";
+            Close();
+        }
+
+        private void btnOfferings_Click(object sender, EventArgs e)
+        {
+            Destination = "Offerings";
+            Close();
+        }
+
+        private void btnSpecializations_Click(object sender, EventArgs e)
+        {
+            Destination = "Specializations";
+            Close();
+        }
+
+        private void btnSignOut_Click(object sender, EventArgs e)
+        {
+            Destination = "SignOut";
+            AdviserDashboardForm.ReturnToLogin(Owner);
+            DialogResult = DialogResult.Cancel;
+            Close();
+        }
+
+        private void EditAccount_Click(object sender, EventArgs e)
+        {
+            Edit((Account)((Button)sender).Tag);
+        }
+
+        private void btnPrevious_Click(object sender, EventArgs e)
+        {
+            page--; Render();
+        }
+
+        private void btnNext_Click(object sender, EventArgs e)
+        {
+            page++; Render();
+        }
+
+        private void btnAdd_Click(object sender, EventArgs e)
+        {
+            Edit(null);
+        }
+
+        private void btnAssign_Click(object sender, EventArgs e)
+        {
+            Choose();
+        }
+
+        private void btnUsers_Click(object sender, EventArgs e)
+        {
+            if(admin>0) Reload();
+        }
+
+        private void btnCancelDetails_Click(object sender, EventArgs e)
+        {
+            ListPage();
+        }
+
+        private void btnCancelChoice_Click(object sender, EventArgs e)
+        {
+            ListPage();
+        }
+
+        private void btnSaveDetails_Click(object sender, EventArgs e)
+        {
+            Save();
+        }
+
+        private void btnSaveChoice_Click(object sender, EventArgs e)
+        {
+            Assign();
+        }
+
+        private void btnRemove_Click(object sender, EventArgs e)
+        {
+            Remove();
+        }
+
     }
 }
 
