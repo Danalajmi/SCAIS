@@ -106,6 +106,7 @@
     <Compile Include="CoursePlanApprovedForm.Designer.cs">
       <DependentUpon>CoursePlanApprovedForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Classes\AcademicRecordData.cs" />
     <Compile Include="Classes\AcademicRecordRow.cs" />
     <Compile Include="Classes\AcademicRecordService.cs" />
     <Compile Include="Classes\Administrator.cs" />
