@@ -11,6 +11,7 @@ namespace SCAIS
         public ProgressReportForm()
         {
             InitializeComponent();
+            Round(btnSavePdf, 7);
             Round(btnNavDashboard, 6);
             Round(btnNavPlan, 6);
             Round(btnNavReport, 6);
@@ -64,6 +65,7 @@ namespace SCAIS
 
         private void ShowNotice(string message)
         {
+            btnSavePdf.Enabled = false;
             ClearCourses();
             flowCourses.Controls.Add(new Label {
                 Text = message, TextAlign = ContentAlignment.MiddleCenter,
@@ -80,6 +82,8 @@ namespace SCAIS
                 return;
             }
 
+            pdfRows = ReportPdf.Courses(courses);
+            btnSavePdf.Enabled = true;
             flowCourses.SuspendLayout();
             try
             {
@@ -221,5 +225,12 @@ namespace SCAIS
             Close();
         }
 
+        private ReportPdf.Content pdfRows;
+
+        private void btnSavePdf_Click(object sender, EventArgs e)
+        {
+            if (pdfRows != null)
+                ReportPdf.Save(this, "ProgressionReport", lblTitle.Text, lblSubtitle.Text, pdfRows);
+        }
     }
 }

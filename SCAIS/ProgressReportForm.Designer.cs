@@ -29,6 +29,7 @@ namespace SCAIS
             this.btnSignOut = new Button();
             this.pnlContent = new Panel();
             this.lblTitle = new Label();
+            this.btnSavePdf = new System.Windows.Forms.Button();
             this.lblSubtitle = new Label();
             this.pnlProgress = new Panel();
             this.flowCourses = new FlowLayoutPanel();
@@ -181,7 +182,7 @@ namespace SCAIS
             // lblTitle
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Location = new Point(0, 0);
-            this.lblTitle.Size = new Size(840, 47);
+            this.lblTitle.Size = new Size(680, 47);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "Progression Report";
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 31F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
@@ -256,6 +257,20 @@ namespace SCAIS
             this.pnlTopBar.Controls.Add(this.lblBreadcrumb);
             this.pnlTopBar.Controls.Add(this.lblSemester);
             this.pnlTopBar.Controls.Add(this.btnSignOut);
+            this.btnSavePdf.Name = "btnSavePdf";
+            this.btnSavePdf.Text = "Save as PDF";
+            this.btnSavePdf.Location = new System.Drawing.Point(700, 3);
+            this.btnSavePdf.Size = new System.Drawing.Size(150, 40);
+            this.btnSavePdf.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSavePdf.FlatAppearance.BorderSize = 0;
+            this.btnSavePdf.BackColor = System.Drawing.Color.FromArgb(6, 104, 95);
+            this.btnSavePdf.ForeColor = System.Drawing.Color.White;
+            this.btnSavePdf.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.btnSavePdf.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSavePdf.UseVisualStyleBackColor = false;
+            this.btnSavePdf.Enabled = false;
+            this.btnSavePdf.Click += new System.EventHandler(this.btnSavePdf_Click);
+            this.pnlContent.Controls.Add(this.btnSavePdf);
             this.pnlContent.Controls.Add(this.lblTitle);
             this.pnlContent.Controls.Add(this.lblSubtitle);
             this.pnlContent.Controls.Add(this.pnlProgress);
@@ -301,6 +316,7 @@ namespace SCAIS
         private Label lblSemester;
         private Button btnSignOut;
         private Panel pnlContent;
+        private Button btnSavePdf;
         private Label lblTitle;
         private Label lblSubtitle;
         private FlowLayoutPanel flowCourses;
