@@ -230,7 +230,7 @@
             this.lblError.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(35)))), ((int)(((byte)(24)))));
             this.lblError.Location = new System.Drawing.Point(28, 338);
             this.lblError.Name = "lblError";
-            this.lblError.Size = new System.Drawing.Size(372, 20);
+            this.lblError.Size = new System.Drawing.Size(372, 36);
             this.lblError.TabIndex = 6;
             // 
             // errorProvider1
@@ -251,7 +251,7 @@
             this.MaximizeBox = false;
             this.Name = "LoginForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS - Sign in";
+            this.Text = "SCAIS | Sign In";
             this.pnlLeft.ResumeLayout(false);
             this.pnlLeft.PerformLayout();
             this.pnlCard.ResumeLayout(false);

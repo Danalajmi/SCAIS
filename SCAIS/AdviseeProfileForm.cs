@@ -230,7 +230,7 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
                 " · Adviser: " + info["AdviserName"];
             string term = planId == 0 ? "No plan" : info["Term"] + " · " + info["AcademicYear"];
             showingProgress = progress;
-            Text = progress ? "SCAIS | ProgressionReport" : "SCAIS | AdviseeProfile";
+            Text = progress ? "SCAIS | Progression Report" : "SCAIS | Advisee Profile";
             lblBreadcrumb.Text = progress ? "Academic Advising  /  Progression Report"
                 : "Academic Advising  /  Advisee Profile";
             btnReview.Visible = pnlPlan.Visible = !progress;

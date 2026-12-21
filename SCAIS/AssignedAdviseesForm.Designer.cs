@@ -318,7 +318,7 @@
             this.MinimizeBox = false;
             this.Name = "AssignedAdviseesForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS | AssignedAdvisees";
+            this.Text = "SCAIS | Assigned Advisees";
             this.Load += new System.EventHandler(this.AssignedAdviseesForm_Load_1);
             this.pnlSidebar.ResumeLayout(false);
             this.pnlSidebar.PerformLayout();

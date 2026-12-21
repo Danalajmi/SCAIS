@@ -140,12 +140,13 @@ namespace SCAIS
             this.lblBreadcrumb.Location = new Point(29, 14);
             this.lblBreadcrumb.Size = new Size(400, 24);
             this.lblBreadcrumb.TabIndex = 0;
-            this.lblBreadcrumb.Text = "Academic Advising  /  Progression Report";
+            this.lblBreadcrumb.Text = "Student  /  Reports  /  Progression Report";
             this.lblBreadcrumb.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.lblBreadcrumb.ForeColor = Color.FromArgb(68, 87, 106);
             this.lblBreadcrumb.TextAlign = ContentAlignment.MiddleLeft;
             // lblSemester
             this.lblSemester.Name = "lblSemester";
+            this.lblSemester.Visible = false;
             this.lblSemester.Location = new Point(468, 16);
             this.lblSemester.Size = new Size(136, 26);
             this.lblSemester.TabIndex = 1;
@@ -278,7 +279,7 @@ namespace SCAIS
             this.BackColor = Color.FromArgb(241, 245, 248);
             this.ClientSize = new Size(1180, 780);
             this.Name = "ProgressReportForm";
-            this.Text = "SCAIS | ProgressionReport";
+            this.Text = "SCAIS | Progression Report";
             this.pnlHeader.ResumeLayout(false);
             this.pnlProgress.ResumeLayout(false);
             this.pnlContent.ResumeLayout(false);

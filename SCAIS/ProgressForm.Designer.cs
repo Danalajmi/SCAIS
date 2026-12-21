@@ -176,7 +176,7 @@
             this.lblBreadcrumb.Name = "lblBreadcrumb";
             this.lblBreadcrumb.Size = new System.Drawing.Size(184, 17);
             this.lblBreadcrumb.TabIndex = 0;
-            this.lblBreadcrumb.Text = "Academic Advising  /  Reports";
+            this.lblBreadcrumb.Text = "Student  /  Course Progression";
             this.lblBreadcrumb.Click += new System.EventHandler(this.lblBreadcrumb_Click);
             // 
             // lblSemester
@@ -186,6 +186,7 @@
             this.lblSemester.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(77)))), ((int)(((byte)(129)))));
             this.lblSemester.Location = new System.Drawing.Point(468, 17);
             this.lblSemester.Name = "lblSemester";
+            this.lblSemester.Visible = false;
             this.lblSemester.Size = new System.Drawing.Size(135, 24);
             this.lblSemester.TabIndex = 1;
             this.lblSemester.Text = "Semester 2 · 2026/27";
@@ -316,7 +317,7 @@
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlSidebar);
             this.Name = "ProgressForm";
-            this.Text = "SCAIS";
+            this.Text = "SCAIS | Course Progression";
             this.Load += new System.EventHandler(this.PreogressForm_Load);
             this.pnlSidebar.ResumeLayout(false);
             this.pnlSidebar.PerformLayout();

@@ -374,7 +374,7 @@
             this.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.Name = "ModifySubmittedPlanForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS | ModifyCoursePlan";
+            this.Text = "SCAIS | Modify Course Plan";
             this.Load += new System.EventHandler(this.ModifySubmittedPlanForm_Load);
             this.pnlTopBar.ResumeLayout(false);
             this.pnlTopBar.PerformLayout();

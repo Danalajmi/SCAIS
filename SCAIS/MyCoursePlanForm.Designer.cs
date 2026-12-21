@@ -36,6 +36,7 @@
             this.btnNavEligible = new System.Windows.Forms.Button();
             this.btnNavSelection = new System.Windows.Forms.Button();
             this.btnNavPlan = new System.Windows.Forms.Button();
+            this.btnNavReports = new System.Windows.Forms.Button();
             this.pnlTopBar = new System.Windows.Forms.Panel();
             this.lblBreadcrumb = new System.Windows.Forms.Label();
             this.lblSemester = new System.Windows.Forms.Label();
@@ -182,6 +183,23 @@
             this.btnNavPlan.UseVisualStyleBackColor = false;
             this.btnNavPlan.Name = "btnNavPlan";
             this.btnNavPlan.TabIndex = 6;
+            //
+            // btnNavReports
+            //
+            this.btnNavReports.BackColor = System.Drawing.Color.FromArgb(16, 36, 57);
+            this.btnNavReports.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnNavReports.FlatAppearance.BorderSize = 0;
+            this.btnNavReports.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnNavReports.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnNavReports.ForeColor = System.Drawing.Color.White;
+            this.btnNavReports.Location = new System.Drawing.Point(20, 298);
+            this.btnNavReports.Name = "btnNavReports";
+            this.btnNavReports.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
+            this.btnNavReports.Size = new System.Drawing.Size(190, 40);
+            this.btnNavReports.TabIndex = 7;
+            this.btnNavReports.Text = "Reports";
+            this.btnNavReports.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnNavReports.UseVisualStyleBackColor = false;
             // 
             // pnlTopBar
             // 
@@ -212,6 +230,7 @@
             this.lblSemester.Text = "Semester";
             this.lblSemester.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.lblSemester.Name = "lblSemester";
+            this.lblSemester.Visible = false;
             this.lblSemester.TabIndex = 1;
             // 
             // btnSignOut
@@ -535,6 +554,7 @@
             this.pnlSidebar.Controls.Add(this.btnNavEligible);
             this.pnlSidebar.Controls.Add(this.btnNavSelection);
             this.pnlSidebar.Controls.Add(this.btnNavPlan);
+            this.pnlSidebar.Controls.Add(this.btnNavReports);
             this.pnlTopBar.Controls.Add(this.lblBreadcrumb);
             this.pnlTopBar.Controls.Add(this.lblSemester);
             this.pnlTopBar.Controls.Add(this.btnSignOut);
@@ -567,7 +587,7 @@
             this.MaximizeBox = false;
             this.Name = "MyCoursePlanForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS - My course plan";
+            this.Text = "SCAIS | My Course Plan";
             this.pnlSidebar.ResumeLayout(false);
             this.pnlSidebar.PerformLayout();
             this.pnlTopBar.ResumeLayout(false);
@@ -592,6 +612,7 @@
         private System.Windows.Forms.Button btnNavEligible;
         private System.Windows.Forms.Button btnNavSelection;
         private System.Windows.Forms.Button btnNavPlan;
+        private System.Windows.Forms.Button btnNavReports;
         private System.Windows.Forms.Panel pnlTopBar;
         private System.Windows.Forms.Label lblBreadcrumb;
         private System.Windows.Forms.Label lblSemester;

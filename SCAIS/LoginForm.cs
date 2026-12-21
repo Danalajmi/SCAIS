@@ -94,8 +94,8 @@ namespace SCAIS
                 }
                 else
                 {
-                    lblError.Text = result.Message;
                     txtPassword.Clear();
+                    lblError.Text = result.Message;
                     txtPassword.Focus();
                 }
             }

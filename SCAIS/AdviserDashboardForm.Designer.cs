@@ -568,7 +568,7 @@
             this.MaximizeBox = false;
             this.Name = "AdviserDashboardForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS | AdviserDashboard";
+            this.Text = "SCAIS | Adviser Dashboard";
             this.Load += new System.EventHandler(this.AdviserDashboardForm_Load);
             this.pnlSidebar.ResumeLayout(false);
             this.pnlSidebar.PerformLayout();

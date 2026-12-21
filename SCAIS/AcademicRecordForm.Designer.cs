@@ -38,6 +38,7 @@
             this.btnNavDashboard = new System.Windows.Forms.Button();
             this.btnNavPlan = new System.Windows.Forms.Button();
             this.btnNavProgress = new System.Windows.Forms.Button();
+            this.btnNavReports = new System.Windows.Forms.Button();
             this.pnlTopBar = new System.Windows.Forms.Panel();
             this.lblBreadcrumb = new System.Windows.Forms.Label();
             this.lblSemester = new System.Windows.Forms.Label();
@@ -78,6 +79,7 @@
             this.pnlSidebar.Controls.Add(this.btnNavDashboard);
             this.pnlSidebar.Controls.Add(this.btnNavPlan);
             this.pnlSidebar.Controls.Add(this.btnNavProgress);
+            this.pnlSidebar.Controls.Add(this.btnNavReports);
             this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
             this.pnlSidebar.Name = "pnlSidebar";
             this.pnlSidebar.Size = new System.Drawing.Size(230, 780);
@@ -159,6 +161,24 @@
             this.btnNavProgress.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavProgress.Text = "My progress";
             this.btnNavProgress.UseVisualStyleBackColor = false;
+            //
+            // btnNavReports
+            //
+            this.btnNavReports.BackColor = System.Drawing.Color.FromArgb(16, 36, 57);
+            this.btnNavReports.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnNavReports.FlatAppearance.BorderSize = 0;
+            this.btnNavReports.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnNavReports.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnNavReports.ForeColor = System.Drawing.Color.FromArgb(217, 226, 235);
+            this.btnNavReports.Location = new System.Drawing.Point(20, 276);
+            this.btnNavReports.Name = "btnNavReports";
+            this.btnNavReports.Padding = new System.Windows.Forms.Padding(11, 0, 0, 0);
+            this.btnNavReports.Size = new System.Drawing.Size(190, 40);
+            this.btnNavReports.TabIndex = 6;
+            this.btnNavReports.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnNavReports.Text = "Reports";
+            this.btnNavReports.UseVisualStyleBackColor = false;
+            this.btnNavReports.Click += new System.EventHandler(this.btnNavReports_Click);
             // 
             // pnlTopBar
             // 
@@ -178,7 +198,7 @@
             this.lblBreadcrumb.ForeColor = System.Drawing.Color.FromArgb(80, 99, 121);
             this.lblBreadcrumb.Location = new System.Drawing.Point(32, 20);
             this.lblBreadcrumb.Name = "lblBreadcrumb";
-            this.lblBreadcrumb.Text = "Academic Advising  /  Academic Record";
+            this.lblBreadcrumb.Text = "Student  /  My progress";
             // 
             // lblSemester
             // 
@@ -188,6 +208,7 @@
             this.lblSemester.ForeColor = System.Drawing.Color.FromArgb(36, 77, 129);
             this.lblSemester.Location = new System.Drawing.Point(468, 17);
             this.lblSemester.Name = "lblSemester";
+            this.lblSemester.Visible = false;
             this.lblSemester.Size = new System.Drawing.Size(135, 24);
             this.lblSemester.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.lblSemester.Text = "Semester 2 \u00B7 2026/27";
@@ -430,7 +451,7 @@
             this.MaximizeBox = false;
             this.Name = "AcademicRecordForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS";
+            this.Text = "SCAIS | My Progress";
             this.pnlSidebar.ResumeLayout(false);
             this.pnlSidebar.PerformLayout();
             this.pnlTopBar.ResumeLayout(false);
@@ -457,6 +478,7 @@
         private System.Windows.Forms.Button btnNavDashboard;
         private System.Windows.Forms.Button btnNavPlan;
         private System.Windows.Forms.Button btnNavProgress;
+        private System.Windows.Forms.Button btnNavReports;
         private System.Windows.Forms.Panel pnlTopBar;
         private System.Windows.Forms.Label lblBreadcrumb;
         private System.Windows.Forms.Label lblSemester;

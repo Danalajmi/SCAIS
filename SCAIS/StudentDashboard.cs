@@ -75,7 +75,7 @@ namespace SCAIS
 
         private void ApplyFigmaLayout()
         {
-            lblBreadcrumb.Text = "Academic Advising  /  Dashboard";
+            lblBreadcrumb.Text = "Student  /  Dashboard";
             lblTitle.Text = "Student dashboard";
 
             // The design has no "Assigned adviser" card.
@@ -513,17 +513,40 @@ namespace SCAIS
         {
             using (AcademicRecordForm form = new AcademicRecordForm(studentId))
             {
-                // Abort = the student pressed Sign out on the record screen.
+                DialogResult result = form.ShowDialog(this);
+                if (result == DialogResult.Abort)
+                {
+                    DialogResult = DialogResult.Cancel;
+                    Close();
+                    return;
+                }
+
+                if (result == DialogResult.Retry)
+                {
+                    ShowPlanNotReady();
+                }
+            }
+
+            // Back from My progress: show the latest data.
+            RefreshDashboard();
+        }
+
+        private void btnNavReports_Click(object sender, EventArgs e)
+        {
+            using (ReportsForm form = new ReportsForm(studentId))
+            {
                 if (form.ShowDialog(this) == DialogResult.Abort)
                 {
                     DialogResult = DialogResult.Cancel;
                     Close();
                     return;
                 }
-            }
 
-            // Back from My progress: show the latest data.
-            RefreshDashboard();
+                if (form.Destination == "Plan")
+                {
+                    ShowPlanNotReady();
+                }
+            }
         }
 
         private void pnlTopBar_Paint(object sender, PaintEventArgs e)

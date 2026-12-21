@@ -534,7 +534,7 @@ namespace SCAIS
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlContent);
             this.Name = "AdviseeProfileForm";
-            this.Text = "SCAIS | AdviseeProfile";
+            this.Text = "SCAIS | Advisee Profile";
             this.pnlSidebar.ResumeLayout(false);
             this.pnlTopBar.ResumeLayout(false);
             this.pnlContent.ResumeLayout(false);

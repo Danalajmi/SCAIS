@@ -242,7 +242,7 @@ namespace SCAIS
             this.lblBreadcrumb.Location = new Point(29, 16);
             this.lblBreadcrumb.Size = new Size(550, 26);
             this.lblBreadcrumb.TabIndex = 0;
-            this.lblBreadcrumb.Text = "Academic Advising  /  Manage Users";
+            this.lblBreadcrumb.Text = "Administration  /  Manage Users";
             this.lblBreadcrumb.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.lblBreadcrumb.ForeColor = Color.FromArgb(68, 87, 106);
             this.lblBreadcrumb.TextAlign = ContentAlignment.MiddleLeft;
@@ -892,7 +892,7 @@ namespace SCAIS
             this.BackColor = Color.FromArgb(241, 245, 248);
             this.ClientSize = new Size(1180, 780);
             this.Name = "ManageUsersForm";
-            this.Text = "SCAIS | ManageUsers";
+            this.Text = "SCAIS | Manage Users";
             this.pnlAdviser.ResumeLayout(false);
             this.pnlStudent.ResumeLayout(false);
             this.pnlChoice.ResumeLayout(false);
