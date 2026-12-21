@@ -20,6 +20,11 @@ public class CourseRequirement {
 	private int requirementId;
 	private RequirementType type;
 
+    public int RequirementId { get { return requirementId; } set { requirementId = value; } }
+    public int CourseId { get { return courseId; } set { courseId = value; } }
+    public int RelatedCourseId { get { return relatedCourseId; } set { relatedCourseId = value; } }
+    public RequirementType Type { get { return type; } set { type = value; } }
+
 	public CourseRequirement(){
 
 	}

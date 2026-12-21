@@ -26,6 +26,9 @@ public class Specialization {
 		set { name = value; }
 	}
 
+    public int SpecializationId { get { return specializationId; } set { specializationId = value; } }
+    public string Description { get { return description; } set { description = value; } }
+
 	public Specialization(){
 
 	}

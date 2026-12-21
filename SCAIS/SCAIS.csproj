@@ -63,6 +63,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AdminDashboardForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AdminDashboardForm.Designer.cs">
+      <DependentUpon>AdminDashboardForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="AdviseeProfileForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -87,6 +93,7 @@
     <Compile Include="AssignedAdviseesForm.Designer.cs">
       <DependentUpon>AssignedAdviseesForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Classes\AdminDashboardData.cs" />
     <Compile Include="Classes\AuthenticationService.cs" />
     <Compile Include="Classes\LoginResult.cs" />
     <Compile Include="Classes\PasswordHasher.cs" />
@@ -107,6 +114,8 @@
     <Compile Include="Classes\AdviserDashboard.cs" />
     <Compile Include="Classes\AdviserFactory.cs" />
     <Compile Include="Classes\AdvisingService.cs" />
+    <Compile Include="Classes\AdminManagementRepository.cs" />
+    <Compile Include="Classes\AdminManagementModels.cs" />
     <Compile Include="Classes\Course.cs" />
     <Compile Include="Classes\CourseAdvisingReport.cs" />
     <Compile Include="Classes\CourseAdvisingReportBuilder.cs" />
@@ -143,6 +152,23 @@
       <DependentUpon>LoginForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Classes\Program.cs" />
+    <Compile Include="AdminManagementUi.cs" />
+    <Compile Include="AdminManagementPresenter.cs" />
+    <Compile Include="AdminSpecializationDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ManageCoursesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ManageCoursesForm.Designer.cs">
+      <DependentUpon>ManageCoursesForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ManageSpecializationsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ManageSpecializationsForm.Designer.cs">
+      <DependentUpon>ManageSpecializationsForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="ManageUsersForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -203,6 +229,9 @@
     <Compile Include="StudentDashboard.Designer.cs">
       <DependentUpon>StudentDashboard.cs</DependentUpon>
     </Compile>
+    <EmbeddedResource Include="AdminDashboardForm.resx">
+      <DependentUpon>AdminDashboardForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="AdviseeProfileForm.resx">
       <DependentUpon>AdviseeProfileForm.cs</DependentUpon>
     </EmbeddedResource>
@@ -220,6 +249,12 @@
     </EmbeddedResource>
     <EmbeddedResource Include="LoginForm.resx">
       <DependentUpon>LoginForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManageCoursesForm.resx">
+      <DependentUpon>ManageCoursesForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManageSpecializationsForm.resx">
+      <DependentUpon>ManageSpecializationsForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="ManageUsersForm.resx">
       <DependentUpon>ManageUsersForm.cs</DependentUpon>

@@ -74,11 +74,22 @@ namespace SCAIS
                     }
                     else if (result.Role == UserRole.Administrator)
                     {
-                        ManageUsersForm form = new ManageUsersForm(result.UserId);
-
+                        // The administrator dashboard is the entry point for admin screens.
                         this.Hide();
-                        form.ShowDialog(this);
-                        this.Show();
+                        try
+                        {
+                            using (AdminDashboardForm form = new AdminDashboardForm(result.UserId))
+                            {
+                                form.ShowDialog(this);
+                            }
+                        }
+                        finally
+                        {
+                            this.Show();
+                            txtPassword.Clear();
+                            Result = null;
+                            DialogResult = DialogResult.None;
+                        }
                     }
                     else if (result.Role == UserRole.Student)
                     {
