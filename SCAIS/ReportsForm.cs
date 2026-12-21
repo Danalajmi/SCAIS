@@ -16,24 +16,6 @@ namespace SCAIS
             lblSemester.Text = "Student reports";
             lblSubtitle.Text = student > 0 ? "Student " + student : "Open Reports with a student ID.";
             btnGenerateAdvising.Enabled = btnGenerateProgression.Enabled = student > 0;
-            btnViewAdvising.Click += ViewSaved;
-            btnViewProgression.Click += ViewSaved;
-            btnNavDashboard.Click += delegate
-            {
-                NavigationTarget = AdviserNavigationTarget.Dashboard;
-                Close();
-            };
-            btnNavPlan.Click += delegate
-            {
-                NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
-                Close();
-            };
-            btnNavReport.Click += delegate { Close(); };
-            btnSignOut.Click += delegate
-            {
-                NavigationTarget = AdviserNavigationTarget.SignOut;
-                Close();
-            };
             ShowHistory(null);
             if (student > 0) Shown += delegate { RefreshHistory(); };
             Round(btnNavDashboard, 6);
@@ -101,38 +83,24 @@ namespace SCAIS
 
 
         private readonly int student;
-        private int adviserId;
-        private int semesterId;
-        public AdviserNavigationTarget NavigationTarget { get; private set; }
+
 
         private void btnGenerateAdvising_Click_1(object sender, EventArgs e)
         {
-            using (var report = adviserId > 0
-                ? new AdvisingReportForm(student, adviserId, semesterId)
-                : new AdvisingReportForm(student))
+            using (var report = new AdvisingReportForm(student, semesterContext))
             {
                 report.Generated += SaveReport;
-                report.ShowDialog(this);
-                if (PropagateNavigation(report))
-                {
-                    return;
-                }
+                if (!OpenReport(report)) return;
             }
             RefreshHistory();
         }
 
         private void btnGenerateProgression_Click(object sender, EventArgs e)
         {
-            using (var report = adviserId > 0
-                ? new ProgressReportForm(student, adviserId)
-                : new ProgressReportForm(student))
+            using (var report = new ProgressReportForm(student))
             {
                 report.Generated += SaveReport;
-                report.ShowDialog(this);
-                if (PropagateNavigation(report))
-                {
-                    return;
-                }
+                if (!OpenReport(report)) return;
             }
             RefreshHistory();
         }
@@ -141,17 +109,8 @@ namespace SCAIS
         {
             try
             {
-                if (adviserId > 0)
-                {
-                    ReportHistory.SaveForAdviser(
-                        student,
-                        adviserId,
-                        report);
-                }
-                else
-                {
-                    ReportHistory.Save(student,report);
-                }
+                if (adviserContext > 0) ReportHistory.SaveForAdviser(student, adviserContext, report);
+                else ReportHistory.Save(student,report);
             }
             catch (Exception ex)
             {
@@ -167,12 +126,7 @@ namespace SCAIS
         {
             try
             {
-                using (var rows = adviserId > 0
-                    ? ReportHistory.RecentForAdviser(student, adviserId)
-                    : ReportHistory.Recent(student))
-                {
-                    ShowHistory(rows);
-                }
+                using (var rows = ReportHistory.Recent(student)) ShowHistory(rows);
             }
             catch (Exception ex)
             {
@@ -210,18 +164,10 @@ namespace SCAIS
             if (button.Tag == null) return;
             try
             {
-                var saved = adviserId > 0
-                    ? ReportHistory.LoadForAdviser(
-                        student,
-                        (int)button.Tag,
-                        adviserId)
-                    : ReportHistory.Load(student,(int)button.Tag);
+                var saved = ReportHistory.Load(student,(int)button.Tag);
                 using (Form report = saved.Kind == "Advising"
                     ? (Form)new AdvisingReportForm(saved) : new ProgressReportForm(saved))
-                {
-                    report.ShowDialog(this);
-                    PropagateNavigation(report);
-                }
+                    if (!OpenReport(report)) return;
             }
             catch (Exception ex)
             {
@@ -231,42 +177,102 @@ namespace SCAIS
             }
         }
 
-        public ReportsForm(int studentId, int adviserId, int semesterId)
-            : this(studentId)
-        {
-            if (studentId <= 0 || adviserId <= 0 || semesterId <= 0)
-            {
-                throw new ArgumentOutOfRangeException(
-                    studentId <= 0 ? "studentId" :
-                    adviserId <= 0 ? "adviserId" : "semesterId");
-            }
-
-            this.adviserId = adviserId;
-            this.semesterId = semesterId;
-            lblSemester.Text = "Semester " + semesterId;
-            lblSubtitle.Text = "Adviser reports for student " + studentId;
-        }
-
-        private bool PropagateNavigation(Form report)
-        {
-            AdviserNavigationTarget target = report is AdvisingReportForm
-                ? ((AdvisingReportForm)report).NavigationTarget
-                : report is ProgressReportForm
-                    ? ((ProgressReportForm)report).NavigationTarget
-                    : AdviserNavigationTarget.None;
-            if (target == AdviserNavigationTarget.None)
-            {
-                return false;
-            }
-
-            NavigationTarget = target;
-            Close();
-            return true;
-        }
-
         private void pnlRecent_Paint(object sender, PaintEventArgs e)
         {
 
         }
+
+        public AdviserNavigationTarget NavigationTarget { get; private set; }
+        private int adviserContext;
+
+        internal void SetAdviser(int studentId, int adviserId)
+        {
+            ReportsForm.VerifyAssignment(studentId, adviserId);
+            adviserContext = adviserId;
+            btnNavPlan.Text = "Advisee review";
+            lblRole.Text = "ADVISER";
+        }
+
+        private void btnSignOut_Click(object sender, EventArgs e)
+        {
+            NavigationTarget = AdviserNavigationTarget.SignOut;
+            Destination = "SignOut";
+            if (adviserContext == 0) AdviserDashboardForm.ReturnToLogin(Owner);
+            DialogResult = DialogResult.Abort;
+            Close();
+        }
+
+        private void btnNavDashboard_Click(object sender, EventArgs e)
+        {
+            Destination = "Dashboard";
+            NavigationTarget = AdviserNavigationTarget.Dashboard;
+            Close();
+        }
+
+        private void btnNavPlan_Click(object sender, EventArgs e)
+        {
+            if (adviserContext > 0) NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
+            else Destination = "Plan";
+            Close();
+        }
+
+        public string Destination { get; private set; }
+
+        private void btnNavReport_Click(object sender, EventArgs e)
+        {
+            if (student > 0) RefreshHistory();
+        }
+
+        private int? semesterContext;
+        public ReportsForm(int studentId, int adviserId, int semesterId) : this(studentId)
+        {
+            SetAdviser(studentId, adviserId);
+            semesterContext = semesterId;
+        }
+
+        internal static void VerifyAssignment(int studentId, int adviserId)
+        {
+            if (adviserId <= 0 || studentId <= 0) throw new UnauthorizedAccessException();
+            using (var connection = new System.Data.SqlClient.SqlConnection(Properties.Settings.Default.SCAISConnectionString))
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = "SELECT 1 FROM dbo.Student WHERE StudentID=@student AND AdviserID=@adviser";
+                command.Parameters.Add("@student", System.Data.SqlDbType.Int).Value = studentId;
+                command.Parameters.Add("@adviser", System.Data.SqlDbType.Int).Value = adviserId;
+                connection.Open();
+                if (command.ExecuteScalar() == null) throw new UnauthorizedAccessException();
+            }
+        }
+
+        private bool OpenReport(Form report)
+        {
+            var advising = report as AdvisingReportForm;
+            var progress = report as ProgressReportForm;
+            if (adviserContext > 0)
+            {
+                if (advising != null) advising.SetAdviser(student, adviserContext);
+                else progress.SetAdviser(student, adviserContext);
+            }
+            Hide();
+            try
+            {
+                report.ShowDialog(this);
+                NavigationTarget = advising != null ? advising.NavigationTarget : progress.NavigationTarget;
+                Destination = advising != null ? advising.Destination : progress.Destination;
+            }
+            finally
+            {
+                if (NavigationTarget == AdviserNavigationTarget.None && Destination == null) Show();
+            }
+            if (NavigationTarget == AdviserNavigationTarget.None && Destination == null) return true;
+            if (NavigationTarget == AdviserNavigationTarget.SignOut)
+            {
+                if (adviserContext == 0) AdviserDashboardForm.ReturnToLogin(Owner);
+                DialogResult = DialogResult.Abort;
+            }
+            Close();
+            return false;
+        }
+
     }
 }

@@ -128,6 +128,7 @@ namespace SCAIS
             this.btnNavDashboard.Text = "Dashboard";
             this.btnNavDashboard.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavDashboard.UseVisualStyleBackColor = false;
+            this.btnNavDashboard.Click += new System.EventHandler(this.btnNavDashboard_Click);
             // 
             // btnNavPlan
             // 
@@ -146,6 +147,7 @@ namespace SCAIS
             this.btnNavPlan.Text = "Plan courses";
             this.btnNavPlan.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavPlan.UseVisualStyleBackColor = false;
+            this.btnNavPlan.Click += new System.EventHandler(this.btnNavPlan_Click);
             // 
             // btnNavReport
             // 
@@ -164,6 +166,7 @@ namespace SCAIS
             this.btnNavReport.Text = "Reports";
             this.btnNavReport.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavReport.UseVisualStyleBackColor = false;
+            this.btnNavReport.Click += new System.EventHandler(this.btnNavReport_Click);
             // 
             // pnlTopBar
             // 
@@ -186,7 +189,7 @@ namespace SCAIS
             this.lblBreadcrumb.Name = "lblBreadcrumb";
             this.lblBreadcrumb.Size = new System.Drawing.Size(400, 24);
             this.lblBreadcrumb.TabIndex = 0;
-            this.lblBreadcrumb.Text = "Academic Advising  /  Reports";
+            this.lblBreadcrumb.Text = "Student  /  Reports";
             this.lblBreadcrumb.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // lblSemester
@@ -217,6 +220,7 @@ namespace SCAIS
             this.btnSignOut.TabIndex = 2;
             this.btnSignOut.Text = "Sign out";
             this.btnSignOut.UseVisualStyleBackColor = false;
+            this.btnSignOut.Click += new System.EventHandler(this.btnSignOut_Click);
             // 
             // pnlContent
             // 
@@ -234,13 +238,13 @@ namespace SCAIS
             // 
             // lblTitle
             // 
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 30F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 31F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(39)))), ((int)(((byte)(55)))));
             this.lblTitle.Location = new System.Drawing.Point(0, 0);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(400, 45);
+            this.lblTitle.Size = new System.Drawing.Size(500, 47);
             this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "Reports";
+            this.lblTitle.Text = "Student Reports";
             this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // lblSubtitle
@@ -482,6 +486,7 @@ namespace SCAIS
             this.btnViewAdvising.TabIndex = 4;
             this.btnViewAdvising.Text = "View report";
             this.btnViewAdvising.UseVisualStyleBackColor = false;
+            this.btnViewAdvising.Click += new System.EventHandler(this.ViewSaved);
             // 
             // pnlRuleProgression
             // 
@@ -527,6 +532,7 @@ namespace SCAIS
             this.btnViewProgression.TabIndex = 8;
             this.btnViewProgression.Text = "View report";
             this.btnViewProgression.UseVisualStyleBackColor = false;
+            this.btnViewProgression.Click += new System.EventHandler(this.ViewSaved);
             // 
             // ReportsForm
             // 
@@ -540,7 +546,7 @@ namespace SCAIS
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlContent);
             this.Name = "ReportsForm";
-            this.Text = "SCAIS | Reports";
+            this.Text = "SCAIS | StudentReports";
             this.pnlSidebar.ResumeLayout(false);
             this.pnlTopBar.ResumeLayout(false);
             this.pnlContent.ResumeLayout(false);

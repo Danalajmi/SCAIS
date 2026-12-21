@@ -26,9 +26,6 @@ namespace SCAIS
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
 
             btnApproveRevisedPlan.Enabled = false;
-            btnNavDashboard.Click += btnNavDashboard_Click;
-            btnAdviseeReview.Click += btnAdviseeReview_Click;
-            btnSignOut.Click += btnSignOut_Click;
             StyleCourses();
             Shown += delegate { dgvModifiedCourses.ClearSelection(); };
             StyleNavigation(btnNavDashboard, false);
@@ -42,10 +39,6 @@ namespace SCAIS
             btnApproveRevisedPlan.ForeColor = Color.White;
             btnApproveRevisedPlan.FlatAppearance.BorderSize = 0;
             btnApproveRevisedPlan.BackColor = Color.FromArgb(225, 233, 240);
-            btnApproveRevisedPlan.EnabledChanged += delegate {
-                btnApproveRevisedPlan.BackColor = btnApproveRevisedPlan.Enabled
-                    ? Color.FromArgb(0, 101, 99) : Color.FromArgb(225, 233, 240);
-            };
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.UseVisualStyleBackColor = false;
             btnCancel.BackColor = Color.White;
@@ -133,6 +126,7 @@ namespace SCAIS
             colValidation.DataPropertyName = "Validation";
             colDecision.DataPropertyName = "Decision";
 
+            colDecision.ValueType = typeof(string);
             dgvModifiedCourses.DataSource = dt;
             ConfigureDecisionChoices();
         }
@@ -141,6 +135,7 @@ namespace SCAIS
         {
             try
             {
+                ConfigureDecisionChoices();
                 canModifyPlan = coursePlanService != null &&
                     coursePlanService.CanModifyPlan(coursePlanId);
                 txtAdviserRemarks.ReadOnly = !canModifyPlan;
@@ -191,16 +186,12 @@ namespace SCAIS
                     continue;
                 }
 
-                decisionCell.Items.Clear();
-                if (initialDecision == "Add recommendation")
-                {
-                    decisionCell.Items.Add("Add recommendation");
-                }
-                else
-                {
-                    decisionCell.Items.Add("Keep in plan");
-                }
-                decisionCell.Items.Add("Remove from plan");
+                // Autosizing can format a bound cell after each item change.
+                // Keep the active decision and the removal option valid throughout.
+                string unusedChoice = initialDecision == "Add recommendation"
+                    ? "Keep in plan" : "Add recommendation";
+                if (decisionCell.Items.Contains(unusedChoice))
+                    decisionCell.Items.Remove(unusedChoice);
             }
         }
 
@@ -531,7 +522,9 @@ namespace SCAIS
                             coursePlanService.CurrentSemesterId)
                         : new CoursePlanApprovedForm())
                 {
-                    approvedForm.ShowDialog(this);
+                    Hide();
+                    try { approvedForm.ShowDialog(this); }
+                    catch { Show(); throw; }
                     if (approvedForm.NavigationTarget != AdviserNavigationTarget.None)
                     {
                         NavigationTarget = approvedForm.NavigationTarget;
@@ -682,6 +675,13 @@ namespace SCAIS
             };
             card.SizeChanged += update;
             update(card, EventArgs.Empty);
+        }
+
+
+        private void btnApproveRevisedPlan_EnabledChanged(object sender, EventArgs e)
+        {
+            btnApproveRevisedPlan.BackColor = btnApproveRevisedPlan.Enabled
+                    ? Color.FromArgb(0, 101, 99) : Color.FromArgb(225, 233, 240);
         }
 
     }

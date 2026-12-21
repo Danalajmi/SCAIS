@@ -66,7 +66,7 @@
             this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
             this.pnlSidebar.Margin = new System.Windows.Forms.Padding(2);
             this.pnlSidebar.Name = "pnlSidebar";
-            this.pnlSidebar.Size = new System.Drawing.Size(239, 703);
+            this.pnlSidebar.Size = new System.Drawing.Size(239, 780);
             this.pnlSidebar.TabIndex = 4;
             // 
             // lblBrand
@@ -138,12 +138,15 @@
             this.btnAdviseeReview.Location = new System.Drawing.Point(19, 171);
             this.btnAdviseeReview.Margin = new System.Windows.Forms.Padding(2);
             this.btnAdviseeReview.Name = "btnAdviseeReview";
+            this.btnAdviseeReview.Click += new System.EventHandler(this.btnAdviseeReview_Click);
             this.btnAdviseeReview.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             this.btnAdviseeReview.Size = new System.Drawing.Size(178, 41);
             this.btnAdviseeReview.TabIndex = 4;
             this.btnAdviseeReview.Text = "Advisee Review";
             this.btnAdviseeReview.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnAdviseeReview.UseVisualStyleBackColor = false;
+            // 
+            // 
             // 
             // pnlTopBar
             // 
@@ -157,6 +160,8 @@
             this.pnlTopBar.Size = new System.Drawing.Size(941, 60);
             this.pnlTopBar.TabIndex = 5;
             // 
+            // 
+            // 
             // lblBreadcrumb
             // 
             this.lblBreadcrumb.AutoSize = true;
@@ -168,7 +173,7 @@
             this.lblBreadcrumb.Name = "lblBreadcrumb";
             this.lblBreadcrumb.Size = new System.Drawing.Size(227, 17);
             this.lblBreadcrumb.TabIndex = 0;
-            this.lblBreadcrumb.Text = "Academic Advising  /  Advisee Review";
+            this.lblBreadcrumb.Text = "Academic Advising  /  Assigned Advisees";
             // 
             // btnSignOut
             // 
@@ -181,6 +186,7 @@
             this.btnSignOut.Location = new System.Drawing.Point(774, 8);
             this.btnSignOut.Margin = new System.Windows.Forms.Padding(2);
             this.btnSignOut.Name = "btnSignOut";
+            this.btnSignOut.Click += new System.EventHandler(this.btnSignOut_Click);
             this.btnSignOut.Size = new System.Drawing.Size(88, 42);
             this.btnSignOut.TabIndex = 2;
             this.btnSignOut.Text = "Sign out";
@@ -190,7 +196,7 @@
             // 
             this.lblTitle.AutoSize = true;
             this.lblTitle.BackColor = System.Drawing.Color.Transparent;
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 22F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 31F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(61)))));
             this.lblTitle.Location = new System.Drawing.Point(30, 32);
             this.lblTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
@@ -210,7 +216,7 @@
             this.pnlContent.Location = new System.Drawing.Point(239, 60);
             this.pnlContent.Margin = new System.Windows.Forms.Padding(2);
             this.pnlContent.Name = "pnlContent";
-            this.pnlContent.Size = new System.Drawing.Size(941, 643);
+            this.pnlContent.Size = new System.Drawing.Size(941, 720);
             this.pnlContent.TabIndex = 6;
             // 
             // dgvAdvisees
@@ -276,6 +282,8 @@
             this.colCoursePlanID.ReadOnly = true;
             this.colCoursePlanID.Visible = false;
             // 
+            // 
+            // 
             // panel1
             // 
             this.panel1.Location = new System.Drawing.Point(-133, -71);
@@ -286,7 +294,7 @@
             // 
             // lblAdviserDetails
             // 
-            this.lblAdviserDetails.AutoEllipsis = true;
+            this.lblAdviserDetails.AutoSize = false;
             this.lblAdviserDetails.BackColor = System.Drawing.Color.Transparent;
             this.lblAdviserDetails.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblAdviserDetails.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
@@ -296,12 +304,13 @@
             this.lblAdviserDetails.Size = new System.Drawing.Size(825, 24);
             this.lblAdviserDetails.TabIndex = 1;
             this.lblAdviserDetails.Text = "Dr Samira Ali  · Assigned advisees  · Semester 2  · 2026/2027";
+            this.lblAdviserDetails.AutoEllipsis = true;
             // 
             // AssignedAdviseesForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1180, 703);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            this.ClientSize = new System.Drawing.Size(1180, 780);
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlSidebar);
@@ -309,7 +318,7 @@
             this.MinimizeBox = false;
             this.Name = "AssignedAdviseesForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS - Assigned Advisees";
+            this.Text = "SCAIS | AssignedAdvisees";
             this.Load += new System.EventHandler(this.AssignedAdviseesForm_Load_1);
             this.pnlSidebar.ResumeLayout(false);
             this.pnlSidebar.PerformLayout();

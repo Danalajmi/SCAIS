@@ -92,7 +92,7 @@
             this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
             this.pnlSidebar.Margin = new System.Windows.Forms.Padding(2);
             this.pnlSidebar.Name = "pnlSidebar";
-            this.pnlSidebar.Size = new System.Drawing.Size(233, 703);
+            this.pnlSidebar.Size = new System.Drawing.Size(233, 780);
             this.pnlSidebar.TabIndex = 3;
             this.pnlSidebar.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlSidebar_Paint);
             // 
@@ -189,7 +189,7 @@
             this.pnlContent.Location = new System.Drawing.Point(233, 60);
             this.pnlContent.Margin = new System.Windows.Forms.Padding(2);
             this.pnlContent.Name = "pnlContent";
-            this.pnlContent.Size = new System.Drawing.Size(947, 643);
+            this.pnlContent.Size = new System.Drawing.Size(947, 720);
             this.pnlContent.TabIndex = 5;
             // 
             // pnlRecentActivity
@@ -370,14 +370,14 @@
             // 
             this.lblTitle.AutoSize = true;
             this.lblTitle.BackColor = System.Drawing.Color.Transparent;
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 22F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 31F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(61)))));
             this.lblTitle.Location = new System.Drawing.Point(30, 32);
             this.lblTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(171, 41);
+            this.lblTitle.Size = new System.Drawing.Size(296, 42);
             this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "Dashboard";
+            this.lblTitle.Text = "Adviser Dashboard";
             // 
             // lblSubtitle
             // 
@@ -529,6 +529,7 @@
             this.btnSignOut.TabIndex = 2;
             this.btnSignOut.Text = "Sign out";
             this.btnSignOut.UseVisualStyleBackColor = false;
+            this.btnSignOut.Click += new System.EventHandler(this.btnSignOut_Click);
             // 
             // lblBreadcrumb
             // 
@@ -539,9 +540,9 @@
             this.lblBreadcrumb.Location = new System.Drawing.Point(30, 20);
             this.lblBreadcrumb.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblBreadcrumb.Name = "lblBreadcrumb";
-            this.lblBreadcrumb.Size = new System.Drawing.Size(203, 17);
+            this.lblBreadcrumb.Size = new System.Drawing.Size(250, 17);
             this.lblBreadcrumb.TabIndex = 0;
-            this.lblBreadcrumb.Text = "Academic Advising  /  Dashboard";
+            this.lblBreadcrumb.Text = "Academic Advising  /  Adviser Dashboard";
             // 
             // pnlTopBar
             // 
@@ -557,9 +558,9 @@
             // 
             // AdviserDashboardForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1180, 703);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            this.ClientSize = new System.Drawing.Size(1180, 780);
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlSidebar);
@@ -567,7 +568,7 @@
             this.MaximizeBox = false;
             this.Name = "AdviserDashboardForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS - Dashboard";
+            this.Text = "SCAIS | AdviserDashboard";
             this.Load += new System.EventHandler(this.AdviserDashboardForm_Load);
             this.pnlSidebar.ResumeLayout(false);
             this.pnlSidebar.PerformLayout();

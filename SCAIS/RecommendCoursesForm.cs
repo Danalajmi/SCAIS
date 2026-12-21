@@ -39,9 +39,6 @@ namespace SCAIS
                 0);
             dgvRecommendedCourses.CellContentClick +=
                 dgvRecommendedCourses_CellContentClick;
-            btnNavDashboard.Click += btnNavDashboard_Click;
-            btnAdviseeReview.Click += btnAdviseeReview_Click;
-            btnSignOut.Click += btnSignOut_Click;
             StyleCourses();
             StyleNavigation(btnNavDashboard, false);
             StyleNavigation(btnAdviseeReview, true);
@@ -53,10 +50,6 @@ namespace SCAIS
             lblSelectedCount.ForeColor = lblRecommendedCredits.ForeColor = Color.FromArgb(0, 101, 99);
             btnReviewRevisedPlan.BackColor = Color.FromArgb(0, 101, 99);
             btnReviewRevisedPlan.FlatAppearance.BorderSize = 0;
-            btnReviewRevisedPlan.EnabledChanged += delegate {
-                btnReviewRevisedPlan.BackColor = btnReviewRevisedPlan.Enabled
-                    ? Color.FromArgb(0, 101, 99) : Color.FromArgb(225, 233, 240);
-            };
             if (!btnReviewRevisedPlan.Enabled) btnReviewRevisedPlan.BackColor = Color.FromArgb(225, 233, 240);
             btnBackToReview.FlatStyle = FlatStyle.Flat;
             btnBackToReview.UseVisualStyleBackColor = false;
@@ -875,6 +868,13 @@ namespace SCAIS
             };
             card.SizeChanged += update;
             update(card, EventArgs.Empty);
+        }
+
+
+        private void btnReviewRevisedPlan_EnabledChanged(object sender, EventArgs e)
+        {
+            btnReviewRevisedPlan.BackColor = btnReviewRevisedPlan.Enabled
+                    ? Color.FromArgb(0, 101, 99) : Color.FromArgb(225, 233, 240);
         }
 
     }
