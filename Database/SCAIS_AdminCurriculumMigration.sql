@@ -17,18 +17,6 @@ BEGIN TRY
     IF COL_LENGTH(N'dbo.CurriculumCourse', N'RequirementCategory') IS NULL
         ALTER TABLE dbo.CurriculumCourse ADD RequirementCategory varchar(40) NULL;
 
-    -- Two semesters per study year; retain explicitly created empty years.
-    IF OBJECT_ID(N'dbo.Curriculum', N'U') IS NULL
-        THROW 50002, 'The Curriculum table is missing.', 1;
-    IF COL_LENGTH(N'dbo.Curriculum', N'PlannedYearCount') IS NULL
-        ALTER TABLE dbo.Curriculum ADD PlannedYearCount int NULL;
-    IF NOT EXISTS (SELECT 1 FROM sys.check_constraints
-                   WHERE name = N'CK_Curriculum_PlannedYearCount'
-                     AND parent_object_id = OBJECT_ID(N'dbo.Curriculum'))
-        EXEC(N'ALTER TABLE dbo.Curriculum WITH CHECK
-            ADD CONSTRAINT CK_Curriculum_PlannedYearCount
-            CHECK (PlannedYearCount IS NULL OR PlannedYearCount BETWEEN 1 AND 4)');
-
     -- Dynamic DDL resolves newly added columns after they have been created.
     IF NOT EXISTS (SELECT 1 FROM sys.check_constraints
                    WHERE name = N'CK_CurriculumCourse_RecommendedTerm'

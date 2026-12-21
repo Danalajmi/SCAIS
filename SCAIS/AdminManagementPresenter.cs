@@ -263,26 +263,47 @@ namespace SCAIS
             };
 
             form.CurriculumViewRequested+=delegate { Run(form,()=>LoadCurriculum(form)); };
-            form.AddYearRequested+=delegate
+            form.CurriculumEditorRequested+=delegate
             {
-                Run(form,() =>
+                Run(form,()=>
                 {
-                    int id=RequireId(form.ActiveSpecializationId,"a specialization");
-                    service.AddCurriculumYear(id);
-                    Changed();
-                    LoadCurriculum(form);
+                    form.BindSpecializationChoices(Choices(ReadCached("track-choices",service.GetSpecializationChoices)));
+                    form.BindCourseChoices(Choices(ReadCached("course-choices",service.GetCourseChoices)));
+                    form.SetSchedulingSupport(service.SupportsCurriculumScheduling());
+                    form.SetCurriculumEditor(form.ActiveSpecializationId,null,"","Not specified",null);
+                    RefreshCurriculumEntry(form);
                 });
             };
+
+            form.CurriculumSelectionChanged+=delegate { Run(form,()=>RefreshCurriculumEntry(form)); };
             form.CurriculumSaveRequested+=delegate
             {
-                Run(form,() =>
+                Run(form,()=>
                 {
-                    int id=RequireId(form.ActiveSpecializationId,"a specialization");
-                    service.SaveCurriculumPlan(id,form.OriginalEntries,form.StagedEntries);
+                    int specializationId=RequireId(form.CurriculumSpecializationId,"a specialization");
+                    int courseId=RequireId(form.CurriculumCourseId,"a course");
+                    Specialization specialization=service.GetSpecialization(specializationId);
+                    if (specialization==null) throw new InvalidOperationException("The specialization no longer exists.");
+                    AdminCurriculumEntry entry=new AdminCurriculumEntry {SpecializationId=specializationId,CourseId=courseId,
+                        Category=ParseCategory(form.RequirementCategoryText),RecommendedTerm=ParseTerm(form.RecommendedTermText),
+                        PrecedingCourseId=form.PrecedingCourseId};
+                    service.SaveCurriculumEntry(entry);
+                    form.ShowCurriculumSaved(specializationId,specialization.Name);
                     Changed();
-                    form.MarkPlanSaved();
-                    LoadCurriculum(form);
-                    MessageBox.Show(Owner(form),"Curriculum saved.","SCAIS",MessageBoxButtons.OK,MessageBoxIcon.Information);
+                });
+            };
+
+            form.CurriculumRemoveRequested+=delegate
+            {
+                Run(form,()=>
+                {
+                    int specializationId=RequireId(form.CurriculumSpecializationId,"a specialization");
+                    int courseId=RequireId(form.CurriculumCourseId,"a course");
+                    if (!Confirm(form,"Remove this course from the selected curriculum? The catalog course will remain.")) return;
+                    if (!service.RemoveCurriculumEntry(specializationId,courseId))
+                        throw new InvalidOperationException("This course is not currently in that curriculum.");
+                    Changed();
+                    form.ReturnToCurriculum(specializationId);
                 });
             };
         }
@@ -303,11 +324,85 @@ namespace SCAIS
             form.ShowSpecializations();
         }
 
+        private void RefreshCurriculumEntry(ManageSpecializationsForm form)
+        {
+            int? specializationId=form.CurriculumSpecializationId;
+            int? courseId=form.CurriculumCourseId;
+            List<AdminCurriculumEntry> entries=specializationId.HasValue
+                ?ReadCached("curriculum:"+specializationId.Value,()=>service.GetCurriculumEntries(specializationId.Value)):new List<AdminCurriculumEntry>();
+            form.BindPrecedingChoices(entries.Where(e=>e.CourseId!=courseId)
+                .Select(e=>new AdminLookupItem(e.CourseId,e.CourseDisplay)));
+            AdminCurriculumEntry entry=entries.FirstOrDefault(e=>e.CourseId==courseId);
+            if (entry!=null)
+            {
+                form.SetCurriculumEditor(specializationId,courseId,entry.Category.ToString(),
+                    entry.RecommendedTerm.HasValue?"Semester "+entry.RecommendedTerm.Value:"Not specified",entry.PrecedingCourseId);
+            }
+            else
+            {
+                Course course=courseId.HasValue?service.GetCourse(courseId.Value):null;
+                form.SetCurriculumEditor(specializationId,courseId,course==null?"":course.Category.ToString(),"Not specified",null);
+            }
+        }
+
+        private static int? ParseTerm(string value)
+        {
+            if (String.IsNullOrWhiteSpace(value) || value=="Not specified") return null;
+            int term;
+            if (value.StartsWith("Semester ",StringComparison.Ordinal) && Int32.TryParse(value.Substring(9),out term))
+                return term;
+            throw new ArgumentException("Select a valid recommended term.");
+        }
+
         private void LoadCurriculum(ManageSpecializationsForm form)
         {
             int id=RequireId(form.ActiveSpecializationId,"a specialization");
-            // Always load a fresh editing snapshot; a save checks it again inside the transaction.
-            form.SetPlan(service.GetCurriculumPlan(id));
+            Specialization specialization=service.GetSpecialization(id);
+            if (specialization==null) throw new InvalidOperationException("The specialization no longer exists.");
+            List<AdminCurriculumEntry> entries=ReadCached("curriculum:"+id,()=>service.GetCurriculumEntries(id));
+            Dictionary<int,AdminCurriculumEntry> byId=entries.ToDictionary(e=>e.CourseId);
+            Dictionary<int,int> levels=new Dictionary<int,int>();
+            foreach (AdminCurriculumEntry entry in entries)
+                SuggestedLevel(entry,byId,levels,new HashSet<int>());
+
+            List<AdminCurriculumEntry> ordered=entries.OrderBy(e=>e.RecommendedTerm??levels[e.CourseId])
+                .ThenBy(e=>levels[e.CourseId]).ThenBy(e=>e.CourseDisplay).ToList();
+            List<CurriculumDisplayItem> cards=new List<CurriculumDisplayItem>();
+            int? previous=null;
+            foreach (AdminCurriculumEntry entry in ordered)
+            {
+                bool linked=previous.HasValue && (entry.PrecedingCourseId==previous || entry.PrerequisiteIds.Contains(previous.Value));
+                // A dependency depth is not an academic semester. Only saved values
+                // are allowed to be displayed as study semesters.
+                string term=entry.RecommendedTerm.HasValue?"Study semester "+entry.RecommendedTerm.Value:
+                    "Suggested step "+levels[entry.CourseId];
+                cards.Add(new CurriculumDisplayItem(term,entry.CourseDisplay,
+                    entry.Category+" · "+entry.DependencyText,linked));
+                previous=entry.CourseId;
+            }
+            form.RenderCurriculum(specialization.Name,cards);
+        }
+
+        // Untimed legacy rows get a display-only suggestion from prerequisite depth,
+        // not a fabricated database value. Explicitly saved terms always take precedence.
+        private static int SuggestedLevel(AdminCurriculumEntry entry,Dictionary<int,AdminCurriculumEntry> byId,
+            Dictionary<int,int> levels,HashSet<int> visiting)
+        {
+            int level;
+            if (levels.TryGetValue(entry.CourseId,out level)) return level;
+            if (!visiting.Add(entry.CourseId)) return 1; // tolerate an old invalid graph in the read view
+            level=1;
+            List<int> dependencies=new List<int>(entry.PrerequisiteIds);
+            if (entry.PrecedingCourseId.HasValue) dependencies.Add(entry.PrecedingCourseId.Value);
+            foreach (int id in dependencies.Distinct())
+            {
+                AdminCurriculumEntry prior;
+                if (byId.TryGetValue(id,out prior))
+                    level=Math.Max(level,(prior.RecommendedTerm??SuggestedLevel(prior,byId,levels,visiting))+1);
+            }
+            visiting.Remove(entry.CourseId);
+            levels[entry.CourseId]=level;
+            return level;
         }
     }
 }

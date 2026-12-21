@@ -447,7 +447,7 @@ internal sealed class AdminManagementRepository
             string fields = HasCurriculumFields()
                 ? "COALESCE(cc.RequirementCategory,c.CourseCategory) AS Category, cc.RecommendedTerm, cc.PrecedingCourseID"
                 : "c.CourseCategory AS Category, CAST(NULL AS int) AS RecommendedTerm, CAST(NULL AS int) AS PrecedingCourseID";
-            DataTable table = Table(@"SELECT cc.CourseID,c.CourseCode+' - '+ISNULL(c.Title,'') AS Course,c.CreditHours," + fields + @"
+            DataTable table = Table(@"SELECT cc.CourseID,c.CourseCode+' - '+ISNULL(c.Title,'') AS Course," + fields + @"
                 FROM dbo.Curriculum cu JOIN dbo.CurriculumCourse cc ON cc.CurriculumID=cu.CurriculumID
                 JOIN dbo.Course c ON c.CourseID=cc.CourseID WHERE cu.SpecializationID=@Spec ORDER BY c.CourseCode",Int("@Spec",specId));
             List<CourseRequirement> rules = Requirements();
@@ -458,7 +458,7 @@ internal sealed class AdminManagementRepository
             {
                 AdminCurriculumEntry entry = new AdminCurriculumEntry
                 {
-                    SpecializationId=specId,CourseId=I(r,"CourseID"),CourseDisplay=S(r,"Course"),CreditHours=N(r,"CreditHours")??0,
+                    SpecializationId=specId,CourseId=I(r,"CourseID"),CourseDisplay=S(r,"Course"),
                     Category=Category(r,"Category"),RecommendedTerm=N(r,"RecommendedTerm"),PrecedingCourseId=N(r,"PrecedingCourseID")
                 };
                 List<CourseRequirement> outgoing = rules.Where(x=>x.CourseId==entry.CourseId).ToList();
@@ -473,78 +473,6 @@ internal sealed class AdminManagementRepository
                 entries.Add(entry);
             }
             return entries;
-        }
-
-        internal bool HasPlannedYearField()
-        {
-            return Number("SELECT CASE WHEN COL_LENGTH('dbo.Curriculum','PlannedYearCount') IS NULL THEN 0 ELSE 1 END") == 1;
-        }
-
-        internal int PlannedYears(int specId, List<AdminCurriculumEntry> entries)
-        {
-            int highest = entries.Select(e => e.RecommendedTerm ?? 0).DefaultIfEmpty(0).Max();
-            int years = Math.Max(1, (highest + 1) / 2);
-            if (HasPlannedYearField())
-            {
-                DataTable table = Table("SELECT PlannedYearCount FROM dbo.Curriculum WHERE SpecializationID=@Spec", Int("@Spec", specId));
-                if (table.Rows.Count != 0)
-                    years = Math.Max(years, N(table.Rows[0], "PlannedYearCount") ?? 1);
-            }
-            return years;
-        }
-
-        internal void SetPlannedYears(int specId, int years)
-        {
-            int id = EnsureCurriculum(specId);
-            Execute("UPDATE dbo.Curriculum SET PlannedYearCount=@Years WHERE CurriculumID=@ID",
-                Int("@Years", years), Int("@ID", id));
-        }
-
-        internal List<AdminCurriculumCourseOption> CurriculumCatalog(int specializationId)
-        {
-            // Keep the full catalog for dependency labels, but mark only relevant add-course choices.
-            DataTable table = Table(@"SELECT c.CourseID, c.CourseCode+' - '+ISNULL(c.Title,'') AS Display,
-                    c.CourseCategory, c.CreditHours,
-                    CASE WHEN c.CourseCategory='Core'
-                      OR EXISTS (SELECT 1 FROM dbo.SpecializationCourse sc
-                                 WHERE sc.CourseID=c.CourseID AND sc.SpecializationID=@Spec)
-                      OR (c.CourseCategory='Elective' AND NOT EXISTS
-                          (SELECT 1 FROM dbo.SpecializationCourse sc WHERE sc.CourseID=c.CourseID))
-                    THEN 1 ELSE 0 END AS RelevantToTrack
-                    FROM dbo.Course c ORDER BY c.CourseCode", Int("@Spec",specializationId));
-            return table.Rows.Cast<DataRow>().Select(r => new AdminCurriculumCourseOption
-            {
-                CourseId=I(r,"CourseID"), Display=S(r,"Display"), Category=Category(r,"CourseCategory"),
-                CreditHours=N(r,"CreditHours")??0, RelevantToTrack=B(r,"RelevantToTrack")
-            }).ToList();
-        }
-
-        internal List<AdminCurriculumOffering> CurriculumOfferings()
-        {
-            DataTable table=Table(@"SELECT co.CourseID, s.AcademicYear, s.Name, co.IsAvailable
-                FROM dbo.CourseOffering co JOIN dbo.Semester s ON s.SemesterID=co.SemesterID");
-            return table.Rows.Cast<DataRow>().Select(r=>new AdminCurriculumOffering
-            {
-                CourseId=I(r,"CourseID"), AcademicYear=S(r,"AcademicYear"),
-                SemesterName=S(r,"Name"), Published=B(r,"IsAvailable")
-            }).ToList();
-        }
-
-        internal void UpdateCurriculumSchedule(AdminCurriculumEntry entry)
-        {
-            Execute(@"UPDATE cc SET RecommendedTerm=@Term,PrecedingCourseID=@Preceding
-                    FROM dbo.CurriculumCourse cc JOIN dbo.Curriculum cu ON cu.CurriculumID=cc.CurriculumID
-                    WHERE cu.SpecializationID=@Spec AND cc.CourseID=@Course",
-                Int("@Term",entry.RecommendedTerm),Int("@Preceding",entry.PrecedingCourseId),
-                Int("@Spec",entry.SpecializationId),Int("@Course",entry.CourseId));
-        }
-
-        internal void ClearCurriculumPreceding(int specId, int courseId)
-        {
-            Execute(@"UPDATE cc SET PrecedingCourseID=NULL
-                    FROM dbo.CurriculumCourse cc JOIN dbo.Curriculum cu ON cu.CurriculumID=cc.CurriculumID
-                    WHERE cu.SpecializationID=@Spec AND cc.CourseID=@Course",
-                Int("@Spec",specId),Int("@Course",courseId));
         }
 
         internal void EnsureCurriculumCourse(int specId, int courseId)

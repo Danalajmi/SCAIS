@@ -22,5 +22,4 @@ FROM dbo.CourseRequirement WHERE CourseID=RelatedCourseID;
 -- These fields are NULL for old unplanned curriculum rows by design.
 SELECT COL_LENGTH('dbo.CurriculumCourse','RecommendedTerm') AS RecommendedTermBytes,
        COL_LENGTH('dbo.CurriculumCourse','PrecedingCourseID') AS PrecedingCourseBytes,
-       COL_LENGTH('dbo.CurriculumCourse','RequirementCategory') AS RequirementCategoryBytes,
-       COL_LENGTH('dbo.Curriculum','PlannedYearCount') AS PlannedYearCountBytes;
+       COL_LENGTH('dbo.CurriculumCourse','RequirementCategory') AS RequirementCategoryBytes;
