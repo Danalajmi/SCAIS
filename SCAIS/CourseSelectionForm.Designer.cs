@@ -517,7 +517,7 @@
             this.MaximizeBox = false;
             this.Name = "CourseSelectionForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS - Course selection";
+            this.Text = "SCAIS | Course Selection";
             this.pnlSidebar.ResumeLayout(false);
             this.pnlSidebar.PerformLayout();
             this.pnlTopBar.ResumeLayout(false);

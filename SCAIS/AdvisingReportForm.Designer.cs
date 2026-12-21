@@ -168,7 +168,7 @@ namespace SCAIS
             this.lblBreadcrumb.Location = new Point(29, 14);
             this.lblBreadcrumb.Size = new Size(400, 24);
             this.lblBreadcrumb.TabIndex = 0;
-            this.lblBreadcrumb.Text = "Academic Advising  /  Course Advising Report";
+            this.lblBreadcrumb.Text = "Student  /  Reports  /  Course Advising Report";
             this.lblBreadcrumb.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.lblBreadcrumb.ForeColor = Color.FromArgb(68, 87, 106);
             this.lblBreadcrumb.TextAlign = ContentAlignment.MiddleLeft;
@@ -552,7 +552,7 @@ namespace SCAIS
             this.BackColor = Color.FromArgb(241, 245, 248);
             this.ClientSize = new Size(1180, 780);
             this.Name = "AdvisingReportForm";
-            this.Text = "SCAIS | CourseAdvisingReport";
+            this.Text = "SCAIS | Course Advising Report";
             this.pnlActions.ResumeLayout(false);
             this.pnlNotes.ResumeLayout(false);
             this.pnlCourses.ResumeLayout(false);

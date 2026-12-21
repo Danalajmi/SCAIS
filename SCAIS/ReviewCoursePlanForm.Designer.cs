@@ -454,7 +454,7 @@
             this.Margin = new System.Windows.Forms.Padding(4);
             this.Name = "ReviewCoursePlanForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS | ReviewCoursePlan";
+            this.Text = "SCAIS | Review Course Plan";
             this.Load += new System.EventHandler(this.ReviewCoursePlanForm_Load);
             this.pnlContent.ResumeLayout(false);
             this.pnlContent.PerformLayout();

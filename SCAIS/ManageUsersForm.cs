@@ -283,8 +283,8 @@ namespace SCAIS
             pnlEditor.Visible=panel==pnlEditor;
             panel.BringToFront();
             lblTitle.Text = title;
-            Text = "SCAIS | " + title.Replace(" ", "");
-            lblBreadcrumb.Text = "Academic Advising  /  " + title;
+            Text = "SCAIS | " + title;
+            lblBreadcrumb.Text = "Administration  /  " + title;
             lblSubtitle.Text=subtitle;
         }
 

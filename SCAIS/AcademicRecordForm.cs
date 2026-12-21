@@ -73,7 +73,7 @@ namespace SCAIS
         // COURSE / TERM / STATUS / CREDITS.
         private void ApplyFigmaLayout()
         {
-            lblBreadcrumb.Text = "Academic Advising  /  My progress";
+            lblBreadcrumb.Text = "Student  /  My progress";
             lblTitle.Text = "My progress";
 
             pnlCard1.Visible = false;

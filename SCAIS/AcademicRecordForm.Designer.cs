@@ -198,7 +198,7 @@
             this.lblBreadcrumb.ForeColor = System.Drawing.Color.FromArgb(80, 99, 121);
             this.lblBreadcrumb.Location = new System.Drawing.Point(32, 20);
             this.lblBreadcrumb.Name = "lblBreadcrumb";
-            this.lblBreadcrumb.Text = "Academic Advising  /  Academic Record";
+            this.lblBreadcrumb.Text = "Student  /  My progress";
             // 
             // lblSemester
             // 
@@ -451,7 +451,7 @@
             this.MaximizeBox = false;
             this.Name = "AcademicRecordForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS";
+            this.Text = "SCAIS | My Progress";
             this.pnlSidebar.ResumeLayout(false);
             this.pnlSidebar.PerformLayout();
             this.pnlTopBar.ResumeLayout(false);

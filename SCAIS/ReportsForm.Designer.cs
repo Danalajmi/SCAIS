@@ -547,7 +547,7 @@ namespace SCAIS
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlContent);
             this.Name = "ReportsForm";
-            this.Text = "SCAIS | StudentReports";
+            this.Text = "SCAIS | Student Reports";
             this.pnlSidebar.ResumeLayout(false);
             this.pnlTopBar.ResumeLayout(false);
             this.pnlContent.ResumeLayout(false);

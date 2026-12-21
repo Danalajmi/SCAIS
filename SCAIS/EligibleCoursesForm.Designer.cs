@@ -478,7 +478,7 @@
             this.MaximizeBox = false;
             this.Name = "EligibleCoursesForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS - Eligible courses";
+            this.Text = "SCAIS | Eligible Courses";
             this.pnlSidebar.ResumeLayout(false);
             this.pnlSidebar.PerformLayout();
             this.pnlTopBar.ResumeLayout(false);

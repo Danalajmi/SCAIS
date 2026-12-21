@@ -191,6 +191,7 @@ namespace SCAIS
             adviserContext = adviserId;
             btnNavPlan.Text = "Advisee review";
             lblRole.Text = "ADVISER";
+            lblBreadcrumb.Text = "Academic Advising  /  Student Reports";
         }
 
         private void btnSignOut_Click(object sender, EventArgs e)

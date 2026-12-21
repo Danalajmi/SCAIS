@@ -408,7 +408,7 @@
             this.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.Name = "RecommendCoursesForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS | RecommendCourses";
+            this.Text = "SCAIS | Recommend Courses";
             this.Load += new System.EventHandler(this.RecommendCourseForm_Load);
             this.pnlTopBar.ResumeLayout(false);
             this.pnlTopBar.PerformLayout();

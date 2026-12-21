@@ -497,7 +497,7 @@
             this.MaximizeBox = false;
             this.Name = "StudentDashboardForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS - Dashboard";
+            this.Text = "SCAIS | Student Dashboard";
             this.pnlSidebar.ResumeLayout(false);
             this.pnlSidebar.PerformLayout();
             this.pnlTopBar.ResumeLayout(false);

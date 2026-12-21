@@ -75,7 +75,7 @@ namespace SCAIS
 
         private void ApplyFigmaLayout()
         {
-            lblBreadcrumb.Text = "Academic Advising  /  Dashboard";
+            lblBreadcrumb.Text = "Student  /  Dashboard";
             lblTitle.Text = "Student dashboard";
 
             // The design has no "Assigned adviser" card.

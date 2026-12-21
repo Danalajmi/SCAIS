@@ -587,7 +587,7 @@
             this.MaximizeBox = false;
             this.Name = "MyCoursePlanForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS - My course plan";
+            this.Text = "SCAIS | My Course Plan";
             this.pnlSidebar.ResumeLayout(false);
             this.pnlSidebar.PerformLayout();
             this.pnlTopBar.ResumeLayout(false);
