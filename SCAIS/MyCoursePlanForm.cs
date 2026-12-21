@@ -56,10 +56,18 @@ namespace SCAIS
             btnNavDashboard.Click += delegate { Navigate(StudentNavigationTarget.Dashboard); };
             btnNavEligible.Click += delegate { Navigate(StudentNavigationTarget.EligibleCourses); };
             btnNavSelection.Click += delegate { Navigate(StudentNavigationTarget.CourseSelection); };
+            btnNavProgress.Click += delegate
+            {
+                StudentNavigationTarget target = StudentUi.OpenProgress(this, session);
+                if (target != StudentNavigationTarget.None &&
+                    target != StudentNavigationTarget.MyCoursePlan)
+                    Navigate(target);
+            };
             btnNavReports.Click += delegate
             {
                 StudentNavigationTarget target = StudentUi.OpenReports(this, session);
-                if (target != StudentNavigationTarget.None)
+                if (target != StudentNavigationTarget.None &&
+                    target != StudentNavigationTarget.MyCoursePlan)
                 {
                     Navigate(target);
                 }

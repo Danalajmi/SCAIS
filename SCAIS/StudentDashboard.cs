@@ -606,7 +606,11 @@ namespace SCAIS
                     return;
                 }
 
-                if (form.Destination == "Plan")
+                if (form.Destination == "Progress")
+                {
+                    btnNavProgress_Click(sender, e);
+                }
+                else if (form.Destination == "Plan")
                 {
                     OpenStudentPlanning(StudentNavigationTarget.MyCoursePlan);
                 }

@@ -22,6 +22,7 @@ namespace SCAIS
             this.lblRole = new System.Windows.Forms.Label();
             this.btnNavDashboard = new System.Windows.Forms.Button();
             this.btnNavPlan = new System.Windows.Forms.Button();
+            this.btnNavProgress = new System.Windows.Forms.Button();
             this.btnNavReport = new System.Windows.Forms.Button();
             this.pnlTopBar = new System.Windows.Forms.Panel();
             this.lblBreadcrumb = new System.Windows.Forms.Label();
@@ -72,6 +73,7 @@ namespace SCAIS
             this.pnlSidebar.Controls.Add(this.lblRole);
             this.pnlSidebar.Controls.Add(this.btnNavDashboard);
             this.pnlSidebar.Controls.Add(this.btnNavPlan);
+            this.pnlSidebar.Controls.Add(this.btnNavProgress);
             this.pnlSidebar.Controls.Add(this.btnNavReport);
             this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
             this.pnlSidebar.Name = "pnlSidebar";
@@ -144,10 +146,29 @@ namespace SCAIS
             this.btnNavPlan.Padding = new System.Windows.Forms.Padding(8, 0, 0, 0);
             this.btnNavPlan.Size = new System.Drawing.Size(190, 41);
             this.btnNavPlan.TabIndex = 4;
-            this.btnNavPlan.Text = "Plan courses";
+            this.btnNavPlan.Text = "Plan Courses";
             this.btnNavPlan.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavPlan.UseVisualStyleBackColor = false;
             this.btnNavPlan.Click += new System.EventHandler(this.btnNavPlan_Click);
+            //
+            // btnNavProgress
+            //
+            this.btnNavProgress.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(37)))), ((int)(((byte)(57)))));
+            this.btnNavProgress.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnNavProgress.FlatAppearance.BorderSize = 0;
+            this.btnNavProgress.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(82)))), ((int)(((byte)(117)))));
+            this.btnNavProgress.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnNavProgress.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.btnNavProgress.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(205)))), ((int)(((byte)(219)))), ((int)(((byte)(234)))));
+            this.btnNavProgress.Location = new System.Drawing.Point(20, 222);
+            this.btnNavProgress.Name = "btnNavProgress";
+            this.btnNavProgress.Padding = new System.Windows.Forms.Padding(8, 0, 0, 0);
+            this.btnNavProgress.Size = new System.Drawing.Size(190, 41);
+            this.btnNavProgress.TabIndex = 5;
+            this.btnNavProgress.Text = "My Progress";
+            this.btnNavProgress.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnNavProgress.UseVisualStyleBackColor = false;
+            this.btnNavProgress.Click += new System.EventHandler(this.btnNavProgress_Click);
             // 
             // btnNavReport
             // 
@@ -158,11 +179,11 @@ namespace SCAIS
             this.btnNavReport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNavReport.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
             this.btnNavReport.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnNavReport.Location = new System.Drawing.Point(20, 222);
+            this.btnNavReport.Location = new System.Drawing.Point(20, 276);
             this.btnNavReport.Name = "btnNavReport";
             this.btnNavReport.Padding = new System.Windows.Forms.Padding(8, 0, 0, 0);
             this.btnNavReport.Size = new System.Drawing.Size(190, 41);
-            this.btnNavReport.TabIndex = 5;
+            this.btnNavReport.TabIndex = 6;
             this.btnNavReport.Text = "Reports";
             this.btnNavReport.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavReport.UseVisualStyleBackColor = false;
@@ -566,6 +587,7 @@ namespace SCAIS
         private Label lblRole;
         private Button btnNavDashboard;
         private Button btnNavPlan;
+        private Button btnNavProgress;
         private Button btnNavReport;
         private Panel pnlTopBar;
         private Label lblBreadcrumb;

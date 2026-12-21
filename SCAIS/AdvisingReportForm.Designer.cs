@@ -22,6 +22,7 @@ namespace SCAIS
             this.lblRole = new Label();
             this.btnNavDashboard = new Button();
             this.btnNavPlan = new Button();
+            this.btnNavProgress = new Button();
             this.btnNavReport = new Button();
             this.pnlTopBar = new Panel();
             this.lblBreadcrumb = new Label();
@@ -130,7 +131,7 @@ namespace SCAIS
             this.btnNavPlan.Size = new Size(190, 41);
             this.btnNavPlan.TabIndex = 4;
             this.btnNavPlan.BackColor = Color.FromArgb(16, 37, 57);
-            this.btnNavPlan.Text = "Plan courses";
+            this.btnNavPlan.Text = "Plan Courses";
             this.btnNavPlan.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.btnNavPlan.ForeColor = Color.FromArgb(205, 219, 234);
             this.btnNavPlan.TextAlign = ContentAlignment.MiddleLeft;
@@ -140,12 +141,31 @@ namespace SCAIS
             this.btnNavPlan.Cursor = Cursors.Hand;
             this.btnNavPlan.Padding = new Padding(8, 0, 0, 0);
             this.btnNavPlan.FlatAppearance.MouseOverBackColor = Color.FromArgb(41, 82, 117);
+            //
+            // btnNavProgress
+            //
+            this.btnNavProgress.Name = "btnNavProgress";
+            this.btnNavProgress.Click += new System.EventHandler(this.btnNavProgress_Click);
+            this.btnNavProgress.Location = new Point(20, 222);
+            this.btnNavProgress.Size = new Size(190, 41);
+            this.btnNavProgress.TabIndex = 5;
+            this.btnNavProgress.BackColor = Color.FromArgb(16, 37, 57);
+            this.btnNavProgress.Text = "My Progress";
+            this.btnNavProgress.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.btnNavProgress.ForeColor = Color.FromArgb(205, 219, 234);
+            this.btnNavProgress.TextAlign = ContentAlignment.MiddleLeft;
+            this.btnNavProgress.UseVisualStyleBackColor = false;
+            this.btnNavProgress.FlatStyle = FlatStyle.Flat;
+            this.btnNavProgress.FlatAppearance.BorderSize = 0;
+            this.btnNavProgress.Cursor = Cursors.Hand;
+            this.btnNavProgress.Padding = new Padding(8, 0, 0, 0);
+            this.btnNavProgress.FlatAppearance.MouseOverBackColor = Color.FromArgb(41, 82, 117);
             // btnNavReport
             this.btnNavReport.Name = "btnNavReport";
             this.btnNavReport.Click += new System.EventHandler(this.btnNavReport_Click);
-            this.btnNavReport.Location = new Point(20, 222);
+            this.btnNavReport.Location = new Point(20, 276);
             this.btnNavReport.Size = new Size(190, 41);
-            this.btnNavReport.TabIndex = 5;
+            this.btnNavReport.TabIndex = 6;
             this.btnNavReport.BackColor = Color.FromArgb(33, 62, 85);
             this.btnNavReport.Text = "Reports";
             this.btnNavReport.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
@@ -520,6 +540,7 @@ namespace SCAIS
             this.pnlSidebar.Controls.Add(this.lblRole);
             this.pnlSidebar.Controls.Add(this.btnNavDashboard);
             this.pnlSidebar.Controls.Add(this.btnNavPlan);
+            this.pnlSidebar.Controls.Add(this.btnNavProgress);
             this.pnlSidebar.Controls.Add(this.btnNavReport);
             this.pnlTopBar.Controls.Add(this.lblBreadcrumb);
             this.pnlTopBar.Controls.Add(this.lblSemester);
@@ -585,6 +606,7 @@ namespace SCAIS
         private Label lblRole;
         private Button btnNavDashboard;
         private Button btnNavPlan;
+        private Button btnNavProgress;
         private Button btnNavReport;
         private Panel pnlTopBar;
         private Label lblBreadcrumb;

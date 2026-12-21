@@ -18,6 +18,7 @@ namespace SCAIS
             InitializeComponent();
             Round(btnNavDashboard, 6);
             Round(btnNavPlan, 6);
+            Round(btnNavProgress, 6);
             Round(btnNavReport, 6);
             Round(lblSemester, 6);
             Round(btnSignOut, 7);
@@ -205,6 +206,8 @@ namespace SCAIS
             ReportsForm.VerifyAssignment(studentId, adviserId);
             adviserContext = adviserId;
             btnNavPlan.Text = "Advisee review";
+            btnNavProgress.Visible = false;
+            btnNavReport.Location = btnNavProgress.Location;
             lblRole.Text = "ADVISER";
             lblBreadcrumb.Text = "Academic Advising  /  Course Advising Report";
         }
@@ -229,6 +232,12 @@ namespace SCAIS
         {
             if (adviserContext > 0) NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
             else Destination = "Plan";
+            Close();
+        }
+
+        private void btnNavProgress_Click(object sender, EventArgs e)
+        {
+            Destination = "Progress";
             Close();
         }
 

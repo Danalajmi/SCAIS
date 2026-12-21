@@ -219,6 +219,21 @@ namespace SCAIS
     /// </summary>
     public static class StudentUi
     {
+        internal static StudentNavigationTarget OpenProgress(
+            Form owner, StudentSession session)
+        {
+            using (var progress = new AcademicRecordForm(session))
+            {
+                switch (progress.ShowDialog(owner))
+                {
+                    case DialogResult.Abort: return StudentNavigationTarget.SignOut;
+                    case DialogResult.OK: return StudentNavigationTarget.Dashboard;
+                    case DialogResult.Retry: return StudentNavigationTarget.MyCoursePlan;
+                    default: return StudentNavigationTarget.None;
+                }
+            }
+        }
+
         internal static StudentNavigationTarget OpenReports(
             Form owner, StudentSession session)
         {
@@ -245,9 +260,14 @@ namespace SCAIS
                     return StudentNavigationTarget.Dashboard;
                 }
 
+                if (reports.Destination == "Progress")
+                {
+                    return OpenProgress(owner, session);
+                }
+
                 if (reports.Destination == "Plan")
                 {
-                    return StudentNavigationTarget.EligibleCourses;
+                    return StudentNavigationTarget.MyCoursePlan;
                 }
 
                 return StudentNavigationTarget.None;

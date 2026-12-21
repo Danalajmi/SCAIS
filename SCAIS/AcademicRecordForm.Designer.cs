@@ -123,6 +123,7 @@
             this.btnNavDashboard.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnNavDashboard.ForeColor = System.Drawing.Color.FromArgb(217, 226, 235);
             this.btnNavDashboard.Location = new System.Drawing.Point(20, 114);
+            this.btnNavDashboard.TabIndex = 3;
             this.btnNavDashboard.Name = "btnNavDashboard";
             this.btnNavDashboard.Padding = new System.Windows.Forms.Padding(11, 0, 0, 0);
             this.btnNavDashboard.Size = new System.Drawing.Size(190, 40);
@@ -139,11 +140,12 @@
             this.btnNavPlan.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnNavPlan.ForeColor = System.Drawing.Color.FromArgb(217, 226, 235);
             this.btnNavPlan.Location = new System.Drawing.Point(20, 168);
+            this.btnNavPlan.TabIndex = 4;
             this.btnNavPlan.Name = "btnNavPlan";
             this.btnNavPlan.Padding = new System.Windows.Forms.Padding(11, 0, 0, 0);
             this.btnNavPlan.Size = new System.Drawing.Size(190, 40);
             this.btnNavPlan.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnNavPlan.Text = "Plan courses";
+            this.btnNavPlan.Text = "Plan Courses";
             this.btnNavPlan.UseVisualStyleBackColor = false;
             // 
             // btnNavProgress
@@ -155,11 +157,12 @@
             this.btnNavProgress.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnNavProgress.ForeColor = System.Drawing.Color.FromArgb(255, 255, 255);
             this.btnNavProgress.Location = new System.Drawing.Point(20, 222);
+            this.btnNavProgress.TabIndex = 5;
             this.btnNavProgress.Name = "btnNavProgress";
             this.btnNavProgress.Padding = new System.Windows.Forms.Padding(11, 0, 0, 0);
             this.btnNavProgress.Size = new System.Drawing.Size(190, 40);
             this.btnNavProgress.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnNavProgress.Text = "My progress";
+            this.btnNavProgress.Text = "My Progress";
             this.btnNavProgress.UseVisualStyleBackColor = false;
             //
             // btnNavReports

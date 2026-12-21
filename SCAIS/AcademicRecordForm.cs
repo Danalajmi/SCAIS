@@ -46,6 +46,11 @@ namespace SCAIS
             ApplyFigmaLayout();
 
             btnNavDashboard.Click += btnNavDashboard_Click;
+            btnNavPlan.Click += delegate
+            {
+                DialogResult = DialogResult.Retry;
+                Close();
+            };
             btnSignOut.Click += btnSignOut_Click;
             dgvCourses.CellPainting += dgvCourses_CellPainting;
             Load += AcademicRecordForm_Load;

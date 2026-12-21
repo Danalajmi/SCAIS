@@ -157,7 +157,7 @@
             this.btnNavPlan.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             this.btnNavPlan.Size = new System.Drawing.Size(190, 40);
             this.btnNavPlan.TabIndex = 4;
-            this.btnNavPlan.Text = "Plan courses";
+            this.btnNavPlan.Text = "Plan Courses";
             this.btnNavPlan.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavPlan.UseVisualStyleBackColor = false;
             this.btnNavPlan.Click += new System.EventHandler(this.btnNavPlan_Click);
@@ -176,7 +176,7 @@
             this.btnNavProgress.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             this.btnNavProgress.Size = new System.Drawing.Size(190, 40);
             this.btnNavProgress.TabIndex = 5;
-            this.btnNavProgress.Text = "My progress";
+            this.btnNavProgress.Text = "My Progress";
             this.btnNavProgress.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavProgress.UseVisualStyleBackColor = false;
             this.btnNavProgress.Click += new System.EventHandler(this.btnNavProgress_Click);
