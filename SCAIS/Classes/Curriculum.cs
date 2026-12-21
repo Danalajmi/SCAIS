@@ -8,6 +8,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Text;
 using System.IO;
 
@@ -17,15 +18,54 @@ public class Curriculum {
 
 	private int curriculumId;
 	private int specializationId;
-	public Course m_Course;
+	private int durationYears;
+	private readonly List<CurriculumCourse> courses = new List<CurriculumCourse>();
+	private readonly ReadOnlyCollection<CurriculumCourse> courseView;
 	public Specialization m_Specialization;
 
-	public Curriculum(){
-
+	public Curriculum(int durationYears){
+		courseView = courses.AsReadOnly();
+		DurationYears = durationYears;
 	}
 
-	~Curriculum(){
+	public int CurriculumId
+	{
+		get { return curriculumId; }
+		set { curriculumId = value; }
+	}
 
+	public int SpecializationId
+	{
+		get { return specializationId; }
+		set { specializationId = value; }
+	}
+
+	public int DurationYears
+	{
+		get { return durationYears; }
+		set
+		{
+			if (value <= 0)
+				throw new ArgumentOutOfRangeException("value", "Duration must be positive.");
+			foreach (CurriculumCourse course in courses)
+			{
+				if (course.RecommendedYear > value)
+					throw new ArgumentOutOfRangeException("value", "A course is scheduled beyond this duration.");
+			}
+			durationYears = value;
+		}
+	}
+
+	public IReadOnlyList<CurriculumCourse> Courses
+	{
+		get { return courseView; }
+	}
+
+	public CurriculumCourse AddCourse(Course course, int recommendedYear, int recommendedTerm)
+	{
+		CurriculumCourse entry = new CurriculumCourse(this, course, recommendedYear, recommendedTerm);
+		courses.Add(entry);
+		return entry;
 	}
 
 }//end Curriculum

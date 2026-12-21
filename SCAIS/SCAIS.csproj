@@ -127,6 +127,7 @@
     <Compile Include="Classes\CoursePlanSubject.cs" />
     <Compile Include="Classes\CourseRequirement.cs" />
     <Compile Include="Classes\Curriculum.cs" />
+    <Compile Include="Classes\CurriculumCourse.cs" />
     <Compile Include="Classes\EligibilityService.cs" />
     <Compile Include="Classes\Enrollment.cs" />
     <Compile Include="Classes\EnrollmentStatus.cs" />
