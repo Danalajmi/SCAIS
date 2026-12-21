@@ -59,6 +59,7 @@ namespace SCAIS
         {
             InitializeComponent();
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
+            StyleAdvisees();
             this.coursePlanService = coursePlanService;
             this.action = action;
             this.adviserFullName = adviserFullName ?? string.Empty;
@@ -74,11 +75,133 @@ namespace SCAIS
                     ? new AdvisingService(semesterId)
                     : null);
             btnAdviseeReview.Click += btnAdviseeReview_Click;
-            btnReports.Click += btnReports_Click;
+           
             btnSignOut.Click += btnSignOut_Click;
-            btnOpenAdvisingReport.Click += btnOpenAdvisingReport_Click;
-            dgvAdvisees.SelectionChanged += dgvAdvisees_SelectionChanged;
+            
+   
             ApplyActionContext();
+        }
+
+        private void StyleAdvisees()
+        {
+            var grid = dgvAdvisees;
+            grid.EnableHeadersVisualStyles = false;
+            grid.BorderStyle = BorderStyle.None;
+            grid.CellBorderStyle = DataGridViewCellBorderStyle.None;
+            grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            grid.ColumnHeadersHeight = 40;
+            grid.RowTemplate.Height = 52;
+            grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
+            grid.AllowUserToResizeColumns = false;
+            var ink = Color.FromArgb(22, 41, 67);
+            var header = Color.FromArgb(233, 240, 245);
+            var padding = new Padding(15, 0, 4, 0);
+            grid.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle {
+                BackColor = header, SelectionBackColor = header, Padding = padding,
+                ForeColor = Color.FromArgb(77, 100, 128),
+                SelectionForeColor = Color.FromArgb(77, 100, 128),
+                Alignment = DataGridViewContentAlignment.MiddleLeft,
+                Font = new Font("Segoe UI", 8.25f, FontStyle.Bold)
+            };
+            grid.DefaultCellStyle = new DataGridViewCellStyle {
+                ForeColor = ink, BackColor = Color.White, Padding = padding,
+                SelectionBackColor = Color.FromArgb(221, 236, 249), SelectionForeColor = ink,
+                Font = new Font("Segoe UI", 9.75f),
+                Alignment = DataGridViewContentAlignment.MiddleLeft
+            };
+            grid.RowsDefaultCellStyle = new DataGridViewCellStyle();
+            grid.AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle {
+                BackColor = Color.FromArgb(248, 250, 252)
+            };
+            colStudent.DefaultCellStyle.Font = new Font("Segoe UI", 9.75f, FontStyle.Bold);
+            colStudent.FillWeight = 248;
+            colSpecialization.FillWeight = 170;
+            colStatus.FillWeight = 190;
+            colAction.FillWeight = 250;
+            colAction.DefaultCellStyle.Padding = new Padding(15, 5, 15, 5);
+            foreach (DataGridViewColumn column in grid.Columns)
+                column.SortMode = DataGridViewColumnSortMode.NotSortable;
+            grid.CellPainting += PaintProfileButton;
+            grid.DataBindingComplete += delegate { FitAdvisees(); };
+            pnlContent.Resize += delegate { FitAdvisees(); };
+            pnlContent.Paint += delegate(object sender, PaintEventArgs e) {
+                var bounds = grid.Bounds;
+                bounds.Inflate(1, 1);
+                bounds.Width--;
+                bounds.Height--;
+                e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                using (var path = TableOutline(bounds, 8))
+                using (var pen = new Pen(Color.FromArgb(213, 225, 239)))
+                    e.Graphics.DrawPath(pen, path);
+            };
+            FitAdvisees();
+        }
+
+        private static System.Drawing.Drawing2D.GraphicsPath TableOutline(Rectangle r, int radius)
+        {
+            var path = new System.Drawing.Drawing2D.GraphicsPath();
+            int d = radius * 2;
+            path.AddArc(r.Left, r.Top, d, d, 180, 90);
+            path.AddArc(r.Right - d, r.Top, d, d, 270, 90);
+            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            path.AddArc(r.Left, r.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
+        private void FitAdvisees()
+        {
+            var grid = dgvAdvisees;
+            int top = lblAdviserDetails.Bottom + 16;
+            int rows = Math.Max(1, (pnlContent.ClientSize.Height - top - 116) / 52);
+            grid.SetBounds(lblTitle.Left + 1, top, Math.Max(540, Math.Min(858,
+                pnlContent.ClientSize.Width - 64)), 40 + 52 * Math.Min(rows, Math.Max(1, grid.RowCount)));
+            using (var path = TableOutline(grid.ClientRectangle, 7))
+                grid.Region = new Region(path);
+           
+            pnlContent.Invalidate();
+        }
+
+        private void PaintProfileButton(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.ColumnIndex < 0) return;
+            if (e.RowIndex < 0)
+            {
+                using (var fill = new SolidBrush(Color.FromArgb(233, 240, 245)))
+                    e.Graphics.FillRectangle(fill, e.CellBounds);
+                var label = e.CellBounds;
+                label.X += 15;
+                label.Width -= 18;
+                TextRenderer.DrawText(e.Graphics, dgvAdvisees.Columns[e.ColumnIndex].HeaderText,
+                    dgvAdvisees.ColumnHeadersDefaultCellStyle.Font, label, Color.FromArgb(77, 100, 128),
+                    TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+                e.Handled = true;
+                return;
+            }
+            if (e.ColumnIndex != colAction.Index) return;
+            Color background = e.RowIndex % 2 == 0
+    ? Color.White
+    : Color.FromArgb(248, 250, 252);
+            using (var fill = new SolidBrush(background))
+                e.Graphics.FillRectangle(fill, e.CellBounds);
+            var box = new Rectangle(e.CellBounds.Left + 15, e.CellBounds.Top + 5,
+                Math.Min(144, e.CellBounds.Width - 30), e.CellBounds.Height - 11);
+            var state = e.Graphics.Save();
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using (var path = TableOutline(box, 6))
+            using (var pen = new Pen(Color.FromArgb(211, 225, 242)))
+            {
+                e.Graphics.FillPath(Brushes.White, path);
+                e.Graphics.DrawPath(pen, path);
+            }
+            e.Graphics.Restore(state);
+            TextRenderer.DrawText(e.Graphics, "View profile", colStudent.DefaultCellStyle.Font,
+                box, Color.FromArgb(22, 41, 67), TextFormatFlags.HorizontalCenter |
+                TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            if (dgvAdvisees.Focused && dgvAdvisees.CurrentCellAddress == new Point(e.ColumnIndex, e.RowIndex))
+                ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(box, -4, -4));
+            e.Handled = true;
         }
 
         private void LoadAdvisees()
@@ -134,7 +257,7 @@ namespace SCAIS
             foreach (Student advisee in advisees)
             {
                 DataRow row = table.NewRow();
-                row["StudentName"] = advisee.FullName;
+                row["StudentName"] = advisee.FullName + " · BIT-" + advisee.StudentId;
                 row["Specialization"] =
                     advisee.m_Specialization.Name;
                 row["StudentID"] = advisee.StudentId;
@@ -263,39 +386,30 @@ namespace SCAIS
                     ? "Assigned advisees"
                     : adviserFullName + " · Assigned advisees") +
                 " · Semester " + semesterId;
-            lblSemester.Text = "Semester " + semesterId;
+
+           
 
             switch (action)
             {
                 case AdviserAdviseeAction.Reports:
                     lblTitle.Text = "Student reports";
-                    btnOpenAdvisingReport.Text = "Open reports";
-                    btnOpenAdvisingReport.Visible = true;
                     break;
+
                 case AdviserAdviseeAction.Progression:
                     lblTitle.Text = "Select a student";
-                    btnOpenAdvisingReport.Text = "Open progression report";
-                    btnOpenAdvisingReport.Visible = true;
                     break;
+
                 case AdviserAdviseeAction.Status:
                     lblTitle.Text = "Semester advising status";
-                    btnOpenAdvisingReport.Visible = false;
                     break;
+
                 default:
                     lblTitle.Text = "Assigned Advisees";
-                    btnOpenAdvisingReport.Text = "Open advising report";
-                    btnOpenAdvisingReport.Visible = true;
                     break;
             }
-
-            btnOpenAdvisingReport.Enabled = false;
         }
 
-        private void dgvAdvisees_SelectionChanged(object sender, EventArgs e)
-        {
-            btnOpenAdvisingReport.Enabled =
-                dgvAdvisees.SelectedRows.Count > 0;
-        }
+
 
         private void btnOpenAdvisingReport_Click(object sender, EventArgs e)
         {
