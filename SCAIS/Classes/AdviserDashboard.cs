@@ -65,7 +65,8 @@ public class AdviserDashboard : ICoursePlanObserver {
 	/// <param name="status"></param>
 	public void Update(int planId, PlanStatus status){
 		if (planId > 0 &&
-			status == PlanStatus.Approved &&
+			(status == PlanStatus.Approved ||
+				status == PlanStatus.Submitted) &&
 			RefreshDashboardAction != null)
 		{
 			RefreshDashboardAction();

@@ -142,6 +142,8 @@
     <Compile Include="Classes\Specialization.cs" />
     <Compile Include="Classes\Student.cs" />
     <Compile Include="Classes\StudentDashboard.cs" />
+    <Compile Include="Classes\StudentRepository.cs" />
+    <Compile Include="Classes\StudentNavigator.cs" />
     <Compile Include="Classes\StudentFactory.cs" />
     <Compile Include="Classes\User.cs" />
     <Compile Include="Classes\UserFactory.cs" />
@@ -194,6 +196,24 @@
     </Compile>
     <Compile Include="RecommendCoursesForm.Designer.cs">
       <DependentUpon>RecommendCoursesForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="EligibleCoursesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EligibleCoursesForm.Designer.cs">
+      <DependentUpon>EligibleCoursesForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CourseSelectionForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CourseSelectionForm.Designer.cs">
+      <DependentUpon>CourseSelectionForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="MyCoursePlanForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MyCoursePlanForm.Designer.cs">
+      <DependentUpon>MyCoursePlanForm.cs</DependentUpon>
     </Compile>
     <Compile Include="ReviewCoursePlanForm.cs">
       <SubType>Form</SubType>
@@ -257,6 +277,15 @@
     <EmbeddedResource Include="RecommendCoursesForm.resx">
       <DependentUpon>RecommendCoursesForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="EligibleCoursesForm.resx">
+      <DependentUpon>EligibleCoursesForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CourseSelectionForm.resx">
+      <DependentUpon>CourseSelectionForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="MyCoursePlanForm.resx">
+      <DependentUpon>MyCoursePlanForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="ReviewCoursePlanForm.resx">
       <DependentUpon>ReviewCoursePlanForm.cs</DependentUpon>
     </EmbeddedResource>
@@ -304,8 +333,8 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="SCAIS_log.ldf">
-      <DependentUpon>SCAIS.mdf</DependentUpon>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <DependentUpon>SCAIS.mdf</DependentUpon>
     </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
