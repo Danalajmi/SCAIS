@@ -18,7 +18,8 @@ namespace SCAIS
         private readonly Dictionary<int, string> initialDecisions =
             new Dictionary<int, string>();
         private string initialAdviserRemarks = string.Empty;
-        private bool approvalCompleted;
+        /// <summary>Indicates whether the revised plan was committed before navigation.</summary>
+        internal bool ApprovalCompleted { get; private set; }
 
         public AdviserNavigationTarget NavigationTarget { get; private set; }
 
@@ -393,7 +394,7 @@ namespace SCAIS
             object sender,
             FormClosingEventArgs e)
         {
-            if (approvalCompleted || !HasUnsavedChanges())
+            if (ApprovalCompleted || !HasUnsavedChanges())
             {
                 return;
             }
@@ -527,7 +528,7 @@ namespace SCAIS
                     return;
                 }
 
-                approvalCompleted = true;
+                ApprovalCompleted = true;
                 using (CoursePlanApprovedForm approvedForm =
                     studentId > 0
                         ? new CoursePlanApprovedForm(

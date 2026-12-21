@@ -690,14 +690,6 @@ namespace SCAIS
             e.Handled = true;
         }
 
-        // Only dismiss an authenticated modal dashboard. The login window owns it.
-        internal static void ReturnToLogin(Form dashboard)
-        {
-            if (dashboard == null || dashboard.IsDisposed || !dashboard.Modal ||
-                dashboard.GetType().Name.IndexOf("Dashboard", StringComparison.OrdinalIgnoreCase) < 0) return;
-            dashboard.BeginInvoke(new Action(dashboard.Close));
-        }
-
         private void btnSignOut_Click(object sender, EventArgs e)
         {
             DialogResult = DialogResult.Cancel;

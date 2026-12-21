@@ -518,7 +518,6 @@ namespace SCAIS
         private void btnSignOut_Click(object sender, EventArgs e)
         {
             Destination = "SignOut";
-            AdviserDashboardForm.ReturnToLogin(Owner);
             DialogResult = DialogResult.Cancel;
             Close();
         }

@@ -6,16 +6,7 @@ using System.Windows.Forms;
 
 namespace SCAIS
 {
-    /// <summary>
-    /// Student screen 5: the student ticks preferred courses and can save a
-    /// draft or submit the plan to the adviser. A new plan starts with
-    /// nothing ticked and each save or submit creates another plan. When the
-    /// student opens a draft or a plan the adviser returned, that plan's
-    /// courses are shown and saving or submitting updates the same plan. The prerequisite and
-    /// corequisite rules are checked when the plan is submitted; a plan that
-    /// breaks a rule is not submitted and the problems are listed.
-    /// Submitting notifies the observer (StudentDashboard).
-    /// </summary>
+    /// <summary>Edits drafts and returned plans in place. Copied plans receive a new identity on save.</summary>
     public partial class CourseSelectionForm : Form, IStudentPage
     {
         private readonly StudentSession session;
@@ -91,6 +82,7 @@ namespace SCAIS
             btnSignOut.Click += delegate { Navigate(StudentNavigationTarget.SignOut); };
         }
 
+        /// <summary>Restores the editing context and subscribes to plan status changes.</summary>
         private void CourseSelectionForm_Load(object sender, EventArgs e)
         {
             if (session == null)
@@ -109,11 +101,11 @@ namespace SCAIS
                 session.StudentId;
             lblSemester.Text = session.SemesterLabel;
 
-            // Observer: the subject calls Update() when the plan changes.
             session.Observer.StatusChanged = OnPlanStatusChanged;
 
             editPlanId = session.EditPlanId;
             copyFromPlanId = session.CopyFromPlanId;
+            // A plan from another semester must start with an empty selection.
             session.EditPlanId = 0;
             session.CopyFromPlanId = 0;
 
@@ -136,7 +128,7 @@ namespace SCAIS
         }
 
         /// <summary>
-        /// Records Exit when the window is closed with the X button, so the app quits.
+        /// Releases the active page’s status callback before the next planning page opens.
         /// </summary>
         private void CourseSelectionForm_FormClosed(
             object sender,
@@ -148,7 +140,7 @@ namespace SCAIS
             }
         }
 
-        /// <summary>Observer callback: the plan changed status.</summary>
+        /// <summary>Stores the save or submission notice for display after the service returns.</summary>
         private void OnPlanStatusChanged(int changedPlanId, PlanStatus status)
         {
             if (status == PlanStatus.Submitted)
@@ -417,6 +409,7 @@ namespace SCAIS
                 editable && selectedIds.Count > 0 && pendingPlanId == 0;
         }
 
+        /// <summary>Saves the chosen offerings and keeps an existing draft open for further edits.</summary>
         private void btnSaveDraft_Click(object sender, EventArgs e)
         {
             int savedPlanId;
@@ -450,7 +443,6 @@ namespace SCAIS
             submitIssues = string.Empty;
             if (editPlanId > 0)
             {
-                // Still modifying the same plan.
                 UpdateSummary();
                 ShowMessage(
                     "Plan " + PlanTag(savedPlanId) + " was saved. It has not been " +
@@ -471,6 +463,7 @@ namespace SCAIS
                 false);
         }
 
+        /// <summary>Submits the selected offerings and keeps the editor open if validation fails.</summary>
         private void btnSubmit_Click(object sender, EventArgs e)
         {
             DialogResult confirm = MessageBox.Show(
@@ -490,10 +483,7 @@ namespace SCAIS
             bool submitted;
             try
             {
-                // Build the plan the student is working on and hand it to the
-                // service (SubmitPlan in the sequence diagram). The service
-                // validates it, the plan submits itself, then it is saved and
-                // the observers are notified.
+                // Preserve the returned plan’s identity so resubmission updates the original record.
                 CoursePlan plan = new CoursePlan();
                 plan.PlanId = editPlanId;
                 plan.Status = planStatus == "NeedsRevision"
@@ -526,10 +516,7 @@ namespace SCAIS
 
             if (!submitted)
             {
-                // Validation runs inside the submit: a failed rule blocks it
-                // and nothing is sent to the adviser.
-                // Pop-up first so the failure cannot be missed; the reasons
-                // are listed in the panel once it is closed.
+                // Keep validation issues visible after the warning is dismissed.
                 MessageBox.Show(
                     "Submission failed.",
                     "Submit plan",
@@ -554,6 +541,7 @@ namespace SCAIS
             Navigate(StudentNavigationTarget.MyCoursePlan);
         }
 
+        /// <summary>Colours the eligibility column using the service’s selection decision.</summary>
         private void dgvCourses_CellFormatting(
             object sender,
             DataGridViewCellFormattingEventArgs e)

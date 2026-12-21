@@ -5,17 +5,21 @@ using System.Windows.Forms;
 
 namespace SCAIS
 {
+    /// <summary>Generates reports and reopens saved snapshots for students and their assigned advisers.</summary>
     public partial class ReportsForm : Form
     {
+        /// <summary>Provides the parameterless entry point for the form designer.</summary>
         public ReportsForm() : this(0, false)
         {
             AuthenticatedUserContext.RequireStudent(0);
         }
 
+        /// <summary>Opens report history under the student’s own identity.</summary>
         public ReportsForm(int studentId) : this(studentId, false)
         {
         }
 
+        /// <summary>Checks the entry role before enabling report generation.</summary>
         private ReportsForm(int studentId, bool adviserEntry)
         {
             if (adviserEntry)
@@ -46,6 +50,7 @@ namespace SCAIS
             this.StartPosition = FormStartPosition.CenterScreen;
         }
 
+        /// <summary>Builds a rounded path with a diameter that fits the control.</summary>
         private static GraphicsPath Outline(int width, int height, int radius)
         {
             int d = Math.Min(2 * radius, Math.Min(width, height));
@@ -58,6 +63,7 @@ namespace SCAIS
             return path;
         }
 
+        /// <summary>Updates the control’s rounded region when its dimensions change.</summary>
         private void Round(Control control, int radius)
         {
             EventHandler resize = delegate
@@ -97,6 +103,7 @@ namespace SCAIS
         private readonly int student;
 
 
+        /// <summary>Generates an advising snapshot for the current semester context.</summary>
         private void btnGenerateAdvising_Click_1(object sender, EventArgs e)
         {
             using (var report = new AdvisingReportForm(student, semesterContext))
@@ -107,6 +114,7 @@ namespace SCAIS
             RefreshHistory();
         }
 
+        /// <summary>Generates a progression snapshot and refreshes history on return.</summary>
         private void btnGenerateProgression_Click(object sender, EventArgs e)
         {
             using (var report = new ProgressReportForm(student))
@@ -117,6 +125,7 @@ namespace SCAIS
             RefreshHistory();
         }
 
+        /// <summary>Stores a generated snapshot under the current role without blocking viewing if storage fails.</summary>
         private void SaveReport(ReportSnapshot report)
         {
             try
@@ -134,6 +143,7 @@ namespace SCAIS
             }
         }
 
+        /// <summary>Reloads recent reports and clears stale links if the query fails.</summary>
         private void RefreshHistory()
         {
             try
@@ -148,6 +158,7 @@ namespace SCAIS
             }
         }
 
+        /// <summary>Binds the two most recent snapshots to their view buttons by report ID.</summary>
         private void ShowHistory(System.Data.DataTable rows)
         {
             var titles = new[] {lblRecentAdvising,lblRecentProgression};
@@ -157,6 +168,7 @@ namespace SCAIS
             {
                 bool found = rows != null && i < rows.Rows.Count;
                 buttons[i].Visible = dates[i].Visible = found;
+                // History is ordered by date, so either slot can hold either report type.
                 buttons[i].Tag = found ? rows.Rows[i]["ReportID"] : null;
                 titles[i].Text = i == 0 ? "No reports generated yet." : "";
                 dates[i].Text = "";
@@ -170,6 +182,7 @@ namespace SCAIS
             pnlRuleProgression.Visible = rows != null && rows.Rows.Count > 1;
         }
 
+        /// <summary>Opens the selected snapshot without generating a new history entry.</summary>
         private void ViewSaved(object sender, EventArgs e)
         {
             var button = (Button)sender;
@@ -197,6 +210,7 @@ namespace SCAIS
         public AdviserNavigationTarget NavigationTarget { get; private set; }
         private int adviserContext;
 
+        /// <summary>Verifies the adviser assignment and switches the sidebar to adviser navigation.</summary>
         internal void SetAdviser(int studentId, int adviserId)
         {
             AuthenticatedUserContext.RequireAdviser(adviserId);
@@ -209,15 +223,16 @@ namespace SCAIS
             lblBreadcrumb.Text = "Academic Advising  /  Student Reports";
         }
 
+        /// <summary>Propagates sign-out to the owning window.</summary>
         private void btnSignOut_Click(object sender, EventArgs e)
         {
             NavigationTarget = AdviserNavigationTarget.SignOut;
             Destination = "SignOut";
-            if (adviserContext == 0) AdviserDashboardForm.ReturnToLogin(Owner);
             DialogResult = DialogResult.Abort;
             Close();
         }
 
+        /// <summary>Returns to the dashboard for the current role.</summary>
         private void btnNavDashboard_Click(object sender, EventArgs e)
         {
             Destination = "Dashboard";
@@ -225,6 +240,7 @@ namespace SCAIS
             Close();
         }
 
+        /// <summary>Routes students to their plans and advisers to their assigned advisees.</summary>
         private void btnNavPlan_Click(object sender, EventArgs e)
         {
             if (adviserContext > 0) NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
@@ -232,6 +248,7 @@ namespace SCAIS
             Close();
         }
 
+        /// <summary>Requests the academic record through the student navigation flow.</summary>
         private void btnNavProgress_Click(object sender, EventArgs e)
         {
             Destination = "Progress";
@@ -240,12 +257,14 @@ namespace SCAIS
 
         public string Destination { get; private set; }
 
+        /// <summary>Refreshes history when Reports is selected again.</summary>
         private void btnNavReport_Click(object sender, EventArgs e)
         {
             if (student > 0) RefreshHistory();
         }
 
         private int? semesterContext;
+        /// <summary>Opens reports for an assigned advisee and a specific semester.</summary>
         public ReportsForm(int studentId, int adviserId, int semesterId)
             : this(studentId, true)
         {
@@ -256,6 +275,7 @@ namespace SCAIS
             semesterContext = semesterId;
         }
 
+        /// <summary>Rejects access unless the student is assigned to the specified adviser.</summary>
         internal static void VerifyAssignment(int studentId, int adviserId)
         {
             if (adviserId <= 0 || studentId <= 0) throw new UnauthorizedAccessException();
@@ -270,6 +290,7 @@ namespace SCAIS
             }
         }
 
+        /// <summary>Returns true when the report closes back to history and false when navigation leaves Reports.</summary>
         private bool OpenReport(Form report)
         {
             var advising = report as AdvisingReportForm;
@@ -288,12 +309,13 @@ namespace SCAIS
             }
             finally
             {
+                // Only a return to history should reveal this window. Other destinations belong to the caller.
                 if (NavigationTarget == AdviserNavigationTarget.None && Destination == null) Show();
             }
             if (NavigationTarget == AdviserNavigationTarget.None && Destination == null) return true;
+            // The owner handles sign-out after this modal dialog has unwound.
             if (NavigationTarget == AdviserNavigationTarget.SignOut)
             {
-                if (adviserContext == 0) AdviserDashboardForm.ReturnToLogin(Owner);
                 DialogResult = DialogResult.Abort;
             }
             Close();

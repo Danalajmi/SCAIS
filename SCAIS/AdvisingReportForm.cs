@@ -10,8 +10,10 @@ using System.Windows.Forms;
 
 namespace SCAIS
 {
+    /// <summary>Displays course eligibility and adviser notes from a live or saved report.</summary>
     public partial class AdvisingReportForm : Form
     {
+        /// <summary>Initializes the report controls before any student data is loaded.</summary>
         public AdvisingReportForm()
         {
             AuthenticatedUserContext.RequireReportRole();
@@ -52,6 +54,7 @@ namespace SCAIS
         private readonly FlowLayoutPanel list = new FlowLayoutPanel();
         private readonly ReportPdf.Content reportRows = new ReportPdf.Content();
 
+        /// <summary>Checks report access when the form is shown and generates a fresh snapshot.</summary>
         public AdvisingReportForm(int studentID, int? semesterID = null) : this()
         {
             lblSubtitle.Text = "Loading student " + studentID + "…";
@@ -79,6 +82,7 @@ namespace SCAIS
                     var director = new ReportDirector();
                     director.SetBuilder(new CourseAdvisingReportBuilder(semesterID));
                     var saved = await Task.Run(() => director.ConstructReport(studentID).Snapshot);
+                    // The student may have closed the dialog while the report was being built.
                     if (!IsDisposed && Visible)
                     {
                         Display(saved);
@@ -88,6 +92,7 @@ namespace SCAIS
                 catch (Exception ex)
                 {
                     System.Diagnostics.Trace.TraceError(ex.ToString());
+                    // The student may have closed the dialog while the report was being built.
                     if (!IsDisposed && Visible) lblSubtitle.Text = "Report unavailable. Check the student ID and database connection.";
                 }
             };
@@ -95,6 +100,7 @@ namespace SCAIS
 
         internal event Action<ReportSnapshot> Generated;
 
+        /// <summary>Displays long adviser notes in a scrollable, read-only field.</summary>
         private void ShowNotes()
         {
             var notes = new TextBox {
@@ -107,11 +113,13 @@ namespace SCAIS
             pnlNotes.Controls.Add(notes);
         }
 
+        /// <summary>Displays a saved snapshot without querying current course data.</summary>
         internal AdvisingReportForm(ReportSnapshot saved) : this()
         {
             Display(saved);
         }
 
+        /// <summary>Populates the advising view and export rows from the same snapshot.</summary>
         private void Display(ReportSnapshot saved)
         {
             lblSubtitle.Text = saved.Get("Subtitle");
@@ -132,6 +140,7 @@ namespace SCAIS
             btnProfilePdf.Enabled = btnDownload.Enabled = true;
         }
 
+        /// <summary>Adds a course or a full-width status message to the report and PDF data.</summary>
         private void AddLine(DataRow course, string status, bool eligible)
         {
             string code = course == null ? "" : course["CourseCode"].ToString();
@@ -139,6 +148,7 @@ namespace SCAIS
             reportRows.Rows.Add(new ReportPdf.Course { Code = code, Title = title, Status = status });
             int w = list.Width - SystemInformation.VerticalScrollBarWidth - 4;
             var row = new Panel { Width=w, Height=50, Margin=Padding.Empty };
+            // Long eligibility explanations need the full row width.
             bool detail = course == null || status.Length > 12;
             if (course != null)
             {
@@ -157,12 +167,14 @@ namespace SCAIS
             list.Controls.Add(row);
         }
 
+        /// <summary>Creates a report cell with the requested bounds and text colour.</summary>
         private Label Field(string text,int x,int y,int w,int h,Color color)
         {
             return new Label {Text=text, Left=x, Top=y, Width=w, Height=h, Font=lblCourse0.Font,
                 AutoEllipsis=true, UseMnemonic=false, ForeColor=color, TextAlign=ContentAlignment.MiddleLeft};
         }
 
+        /// <summary>Builds a rounded path with a diameter that fits the control.</summary>
         private static GraphicsPath Outline(int width, int height, int radius)
         {
             int d = Math.Min(2 * radius, Math.Min(width, height));
@@ -175,6 +187,7 @@ namespace SCAIS
             return path;
         }
 
+        /// <summary>Updates the control’s rounded region when its dimensions change.</summary>
         private void Round(Control control, int radius)
         {
             EventHandler resize = delegate
@@ -200,6 +213,7 @@ namespace SCAIS
         public AdviserNavigationTarget NavigationTarget { get; private set; }
         private int adviserContext;
 
+        /// <summary>Verifies the adviser assignment and switches the sidebar to adviser navigation.</summary>
         internal void SetAdviser(int studentId, int adviserId)
         {
             AuthenticatedUserContext.RequireAdviser(adviserId);
@@ -212,15 +226,16 @@ namespace SCAIS
             lblBreadcrumb.Text = "Academic Advising  /  Course Advising Report";
         }
 
+        /// <summary>Propagates sign-out to the owning window.</summary>
         private void btnSignOut_Click(object sender, EventArgs e)
         {
             NavigationTarget = AdviserNavigationTarget.SignOut;
             Destination = "SignOut";
-            if (adviserContext == 0) AdviserDashboardForm.ReturnToLogin(Owner);
             DialogResult = DialogResult.Abort;
             Close();
         }
 
+        /// <summary>Returns to the dashboard for the current role.</summary>
         private void btnNavDashboard_Click(object sender, EventArgs e)
         {
             Destination = "Dashboard";
@@ -228,6 +243,7 @@ namespace SCAIS
             Close();
         }
 
+        /// <summary>Routes students to their plans and advisers to their assigned advisees.</summary>
         private void btnNavPlan_Click(object sender, EventArgs e)
         {
             if (adviserContext > 0) NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
@@ -235,6 +251,7 @@ namespace SCAIS
             Close();
         }
 
+        /// <summary>Requests the academic record through the student navigation flow.</summary>
         private void btnNavProgress_Click(object sender, EventArgs e)
         {
             Destination = "Progress";
@@ -243,11 +260,13 @@ namespace SCAIS
 
         public string Destination { get; private set; }
 
+        /// <summary>Opens the report in the verified adviser context.</summary>
         public AdvisingReportForm(int studentId, int adviserId, int semesterId) : this(studentId, (int?)semesterId)
         {
             SetAdviser(studentId, adviserId);
         }
 
+        /// <summary>Collects the displayed advising metrics and notes for PDF export.</summary>
         private void btnDownload_Click(object sender, EventArgs e)
         {
             reportRows.Advising = true;
@@ -260,6 +279,7 @@ namespace SCAIS
             ReportPdf.Save(this, "CourseAdvisingReport", lblTitle.Text, lblSubtitle.Text, reportRows);
         }
 
+        /// <summary>Replaces report actions with the controls used by the advisee profile.</summary>
         internal void UseProfileNavigation()
         {
             btnNavReport.Visible = false;
@@ -276,19 +296,23 @@ namespace SCAIS
             pnlNotes.Top += shift;
         }
 
+        /// <summary>Returns to the advisee profile that opened this report.</summary>
         private void btnBackToProfile_Click(object sender, EventArgs e)
         {
             Close();
         }
 
+        /// <summary>Closes the report detail so the reports list becomes visible again.</summary>
         private void btnNavReport_Click(object sender, EventArgs e)
         {
             Close();
         }
 
     }
+    /// <summary>Renders both report types to PDF using the fonts installed on the client.</summary>
     internal static class ReportPdf
     {
+        /// <summary>Prompts for a PDF destination and reports export failures to the user.</summary>
         internal static void Save(Form owner, string name, string title, string subtitle, Content lines)
         {
             using (var dialog = new SaveFileDialog {
@@ -320,6 +344,7 @@ namespace SCAIS
             }
         }
 
+        /// <summary>Holds the summary, course rows and notes for one PDF export.</summary>
         internal sealed class Content
         {
             public readonly List<Course> Rows = new List<Course>();
@@ -328,11 +353,13 @@ namespace SCAIS
             public string Detail, Notes;
         }
 
+        /// <summary>Carries the display values for one report row.</summary>
         internal sealed class Course
         {
             public string Code, Title, Status, Term, Credits;
         }
 
+        /// <summary>Builds PDF rows and counts completed and active courses using normalized statuses.</summary>
         internal static Content Courses(DataTable courses)
         {
             var result = new Content();
@@ -352,6 +379,7 @@ namespace SCAIS
             return result;
         }
 
+        /// <summary>Maps spelling and spacing variants to the report’s status labels.</summary>
         private static string Normalize(string status)
         {
             switch (status.Replace(" ", "").Replace("_","").ToLowerInvariant())
@@ -365,6 +393,7 @@ namespace SCAIS
             }
         }
 
+        /// <summary>Paints a rounded background on the PDF page.</summary>
         private static void Box(Graphics g, Color color, int x, int y, int width, int height, int radius)
         {
             using (var path = new GraphicsPath())
@@ -380,9 +409,10 @@ namespace SCAIS
             }
         }
 
-        // Render one A4 page at a time so installed fonts can display multilingual names.
+        /// <summary>Writes an A4 PDF one page at a time using the system fonts for multilingual text.</summary>
         internal static void Write(System.IO.Stream output, string title, string subtitle, Content lines)
         {
+            // Reserve the catalog and page tree entries until the final page count is known.
             var offsets = new List<long> { 0, 0, 0 };
             Action<string> emit = text => {
                 byte[] data = System.Text.Encoding.ASCII.GetBytes(text);
@@ -557,6 +587,7 @@ namespace SCAIS
                 finish();
                 }
             }
+            // Write the catalog and page tree before indexing every object by its byte offset.
             offsets[1] = output.Position;
             emit("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
             offsets[2] = output.Position;

@@ -1,10 +1,3 @@
-///////////////////////////////////////////////////////////
-//  StudentNavigator.cs
-//  Routing between the student planning screens
-//  (Eligible Courses, Course Selection, My Course Plan) and the
-//  per-login session they share.
-///////////////////////////////////////////////////////////
-
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -101,6 +94,7 @@ namespace SCAIS
             Planner.Attach(Observer);
         }
 
+        /// <summary>Detaches the session observer and releases its form callbacks.</summary>
         public void Dispose()
         {
             if (Planner != null && Observer != null)
@@ -128,8 +122,7 @@ namespace SCAIS
         /// <param name="semesterId">The planning semester.</param>
         /// <param name="start">The first screen to show.</param>
         /// <returns>
-        /// Dashboard when the student goes back to the dashboard, or SignOut
-        /// when they chose to sign out.
+        /// The destination that ended planning: Dashboard, SignOut or Exit.
         /// </returns>
         public static StudentNavigationTarget Run(
             IWin32Window owner,
@@ -177,6 +170,7 @@ namespace SCAIS
             }
 
             StudentNavigationTarget target = start;
+            // Each planning dialog closes before the next one opens, keeping one session across pages.
             while (target == StudentNavigationTarget.EligibleCourses ||
                    target == StudentNavigationTarget.CourseSelection ||
                    target == StudentNavigationTarget.MyCoursePlan)
@@ -219,11 +213,13 @@ namespace SCAIS
     /// </summary>
     public static class StudentUi
     {
+        /// <summary>Translates academic record dialog results into planning destinations.</summary>
         internal static StudentNavigationTarget OpenProgress(
             Form owner, StudentSession session)
         {
             using (var progress = new AcademicRecordForm(session))
             {
+                // Retry means Plan Courses. Closing the dialog without a destination keeps the editor open.
                 switch (progress.ShowDialog(owner))
                 {
                     case DialogResult.Abort: return StudentNavigationTarget.SignOut;
@@ -234,6 +230,7 @@ namespace SCAIS
             }
         }
 
+        /// <summary>Maps report navigation back to the current planning session.</summary>
         internal static StudentNavigationTarget OpenReports(
             Form owner, StudentSession session)
         {
@@ -274,17 +271,6 @@ namespace SCAIS
             }
         }
 
-        /// <summary>
-        /// Handles an unexpected failure (database, connection, code error).
-        /// The technical detail goes to a log file for support, never to the
-        /// student; the student gets a plain sentence and what to do next.
-        /// </summary>
-        /// <param name="ex">What went wrong.</param>
-        /// <param name="whatFailed">
-        /// What the student was doing, for example
-        /// "Your draft could not be saved."
-        /// </param>
-        /// <returns>The message that is safe to show the student.</returns>
         /// <summary>
         /// Closing a planning page with the window's X button (rather than
         /// one of its own buttons) means the student wants to leave the

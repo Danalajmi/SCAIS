@@ -6,8 +6,10 @@ using System.Windows.Forms;
 
 namespace SCAIS
 {
+    /// <summary>Displays curriculum progress and exports the displayed courses to PDF.</summary>
     public partial class ProgressReportForm : Form
     {
+        /// <summary>Initializes the report controls before any student data is loaded.</summary>
         public ProgressReportForm()
         {
             AuthenticatedUserContext.RequireReportRole();
@@ -25,6 +27,7 @@ namespace SCAIS
             ShowNotice("Open this report with a student ID to load courses.");
         }
 
+        /// <summary>Checks report access when the form is shown and generates a fresh snapshot.</summary>
         public ProgressReportForm(int studentID) : this()
         {
             lblSubtitle.Text = "Student " + studentID;
@@ -47,6 +50,7 @@ namespace SCAIS
             };
         }
 
+        /// <summary>Builds a progression report and publishes the snapshot for history.</summary>
         public void LoadProgress(int studentID)
         {
             AuthenticatedUserContext.RequireReportAccess(
@@ -70,12 +74,14 @@ namespace SCAIS
 
         internal event Action<ReportSnapshot> Generated;
 
+        /// <summary>Displays a saved snapshot without querying current course data.</summary>
         internal ProgressReportForm(ReportSnapshot saved) : this()
         {
             lblSubtitle.Text = saved.Get("Subtitle");
             using (var rows = saved.Courses()) DisplayCourses(rows);
         }
 
+        /// <summary>Disposes generated course controls and resets the scroll position.</summary>
         private void ClearCourses()
         {
             flowCourses.AutoScrollPosition = Point.Empty;
@@ -83,6 +89,7 @@ namespace SCAIS
                 flowCourses.Controls[flowCourses.Controls.Count - 1].Dispose();
         }
 
+        /// <summary>Replaces course rows with an explanation and disables export.</summary>
         private void ShowNotice(string message)
         {
             btnSavePdf.Enabled = false;
@@ -94,6 +101,7 @@ namespace SCAIS
             });
         }
 
+        /// <summary>Builds the on-screen rows and PDF data from the same course table.</summary>
         public void DisplayCourses(DataTable courses)
         {
             if (courses.Rows.Count == 0)
@@ -110,6 +118,7 @@ namespace SCAIS
                 ClearCourses();
                 int height = (int)Math.Round(pnlHeader.Height * 55.0 / 40);
                 int width = flowCourses.Width;
+                // Reserve scrollbar space only when the rows exceed the visible height.
                 if (courses.Rows.Count * height > flowCourses.Height)
                     width -= SystemInformation.VerticalScrollBarWidth + 2;
 
@@ -152,6 +161,7 @@ namespace SCAIS
             finally { flowCourses.ResumeLayout(true); }
         }
 
+        /// <summary>Aligns a course value with its column heading.</summary>
         private Label Cell(Panel row, Label header, string text, Font font)
         {
             var label = new Label {
@@ -164,6 +174,7 @@ namespace SCAIS
             return label;
         }
 
+        /// <summary>Builds a rounded path with a diameter that fits the control.</summary>
         private static GraphicsPath Outline(int width, int height, int radius)
         {
             int d = Math.Min(2 * radius, Math.Min(width, height));
@@ -176,6 +187,7 @@ namespace SCAIS
             return path;
         }
 
+        /// <summary>Updates the control’s rounded region when its dimensions change.</summary>
         private void Round(Control control, int radius)
         {
             EventHandler resize = delegate
@@ -201,6 +213,7 @@ namespace SCAIS
         public AdviserNavigationTarget NavigationTarget { get; private set; }
         private int adviserContext;
 
+        /// <summary>Verifies the adviser assignment and switches the sidebar to adviser navigation.</summary>
         internal void SetAdviser(int studentId, int adviserId)
         {
             AuthenticatedUserContext.RequireAdviser(adviserId);
@@ -213,15 +226,16 @@ namespace SCAIS
             lblBreadcrumb.Text = "Academic Advising  /  Progression Report";
         }
 
+        /// <summary>Propagates sign-out to the owning window.</summary>
         private void btnSignOut_Click(object sender, EventArgs e)
         {
             NavigationTarget = AdviserNavigationTarget.SignOut;
             Destination = "SignOut";
-            if (adviserContext == 0) AdviserDashboardForm.ReturnToLogin(Owner);
             DialogResult = DialogResult.Abort;
             Close();
         }
 
+        /// <summary>Returns to the dashboard for the current role.</summary>
         private void btnNavDashboard_Click(object sender, EventArgs e)
         {
             Destination = "Dashboard";
@@ -229,6 +243,7 @@ namespace SCAIS
             Close();
         }
 
+        /// <summary>Routes students to their plans and advisers to their assigned advisees.</summary>
         private void btnNavPlan_Click(object sender, EventArgs e)
         {
             if (adviserContext > 0) NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
@@ -236,6 +251,7 @@ namespace SCAIS
             Close();
         }
 
+        /// <summary>Requests the academic record through the student navigation flow.</summary>
         private void btnNavProgress_Click(object sender, EventArgs e)
         {
             Destination = "Progress";
@@ -244,11 +260,13 @@ namespace SCAIS
 
         public string Destination { get; private set; }
 
+        /// <summary>Opens the report in the verified adviser context.</summary>
         public ProgressReportForm(int studentId, int adviserId) : this(studentId)
         {
             SetAdviser(studentId, adviserId);
         }
 
+        /// <summary>Closes the report detail so the reports list becomes visible again.</summary>
         private void btnNavReport_Click(object sender, EventArgs e)
         {
             Close();
@@ -256,6 +274,7 @@ namespace SCAIS
 
         private ReportPdf.Content pdfRows;
 
+        /// <summary>Exports the course rows currently shown in the progression report.</summary>
         private void btnSavePdf_Click(object sender, EventArgs e)
         {
             if (pdfRows != null)

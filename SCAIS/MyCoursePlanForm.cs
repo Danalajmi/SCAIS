@@ -5,11 +5,7 @@ using System.Windows.Forms;
 
 namespace SCAIS
 {
-    /// <summary>
-    /// Student screen 6: shows the student's course plans, their approval
-    /// status, the courses in each plan (as finally approved, including any
-    /// changes the adviser made) and the adviser's remarks.
-    /// </summary>
+    /// <summary>Displays saved plans, approved courses and adviser feedback for the signed-in student.</summary>
     public partial class MyCoursePlanForm : Form, IStudentPage
     {
         private readonly StudentSession session;
@@ -75,6 +71,7 @@ namespace SCAIS
             btnSignOut.Click += delegate { Navigate(StudentNavigationTarget.SignOut); };
         }
 
+        /// <summary>Loads the plan list and selects a changed plan when the service notifies this form.</summary>
         private void MyCoursePlanForm_Load(object sender, EventArgs e)
         {
             if (session == null)
@@ -93,7 +90,6 @@ namespace SCAIS
                 session.StudentId;
             lblSemester.Text = session.SemesterLabel;
 
-            // Observer: refresh whenever the subject reports a change.
             session.Observer.StatusChanged = delegate (int changedPlanId, PlanStatus status)
             {
                 LoadPlans(changedPlanId);
@@ -102,7 +98,7 @@ namespace SCAIS
         }
 
         /// <summary>
-        /// Records Exit when the window is closed with the X button, so the app quits.
+        /// Releases the active page’s status callback before the next planning page opens.
         /// </summary>
         private void MyCoursePlanForm_FormClosed(
             object sender,
@@ -224,6 +220,7 @@ namespace SCAIS
                 : Convert.ToDateTime(value).ToString("dd MMM yyyy");
         }
 
+        /// <summary>Updates plan details when the student selects a different row.</summary>
         private void dgvPlans_SelectionChanged(object sender, EventArgs e)
         {
             if (!loading)
@@ -337,7 +334,7 @@ namespace SCAIS
             }
         }
 
-        /// <summary>Deletes the selected plan after the student confirms (drafts only).</summary>
+        /// <summary>Warns when deletion also removes the plan from the adviser’s view, then requests confirmation.</summary>
         private void btnDeletePlan_Click(object sender, EventArgs e)
         {
             DataRow plan = GetSelectedRow();
@@ -382,6 +379,7 @@ namespace SCAIS
                 return;
             }
 
+            // Deletion has no status notification, so reload the remaining plans here.
             LoadPlans(0);
             lblMessage.ForeColor = deleted
                 ? Color.FromArgb(7, 103, 94)
@@ -398,6 +396,7 @@ namespace SCAIS
         /// </summary>
         private void OpenEditor()
         {
+            // A plan from another semester must start with an empty selection.
             session.EditPlanId = 0;
             session.CopyFromPlanId = 0;
             DataRow plan = GetSelectedRow();

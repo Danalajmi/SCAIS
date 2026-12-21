@@ -531,6 +531,8 @@ namespace SCAIS
                 {
                     this.Hide();
                     DialogResult result = form.ShowDialog(this);
+                    // Sign-out from the approval screen returns a navigation target instead of OK.
+                    approvalCompleted = form.ApprovalCompleted;
 
                     if (form.NavigationTarget !=
                         AdviserNavigationTarget.None)
@@ -541,7 +543,6 @@ namespace SCAIS
 
                     if (result == DialogResult.OK)
                     {
-                        approvalCompleted = true;
                         this.DialogResult = DialogResult.OK;
                         this.Close();
                         return;

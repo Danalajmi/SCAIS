@@ -16,6 +16,17 @@ namespace SCAIS
         {
             AuthenticatedUserContext.RequireRole(UserRole.Administrator);
             InitializeComponent();
+            btnSignOut.Click += btnSignOut_Click;
+        }
+
+        /// <summary>Returns control to login even when this admin form is hosted by the dashboard.</summary>
+        private void btnSignOut_Click(object sender, EventArgs e)
+        {
+            var dashboard = Owner as AdminDashboardForm ?? TopLevelControl as AdminDashboardForm;
+            DialogResult = DialogResult.Abort;
+            Close();
+            if (dashboard != null && !dashboard.IsDisposed)
+                dashboard.BeginInvoke(new Action(dashboard.Close));
         }
 
         private void pnlSidebar_Paint(object sender, PaintEventArgs e)

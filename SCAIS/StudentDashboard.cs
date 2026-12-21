@@ -12,9 +12,7 @@ using System.Data.SqlClient;
 
 namespace SCAIS
 {
-    // Student Dashboard (Figma: Student dashboard).
-    // The layout of the old Designer UI is changed here in code,
-    // so the Designer file stays untouched.
+    /// <summary>Owns the student session and displays the latest plan and academic record.</summary>
     public partial class StudentDashboardForm : Form
     {
         private static readonly Font ChipFont =
@@ -31,19 +29,16 @@ namespace SCAIS
             new AcademicRecordService();
         private StudentSession studentSession;
 
-        // Small note under the value of each summary card.
         private Label lblCard1Note;
         private Label lblCard2Note;
         private Label lblCard3Note;
 
-        // "Next semester plan" panel.
         private Panel pnlPlan;
         private Label lblPlanChip;
         private Label lblPlanText;
         private Panel pnlPlanRows;
         private Button btnContinuePlanning;
 
-        // "Academic progress" panel.
         private Panel pnlProgress;
         private Label lblProgressText;
         private Panel pnlProgressFill;
@@ -51,11 +46,12 @@ namespace SCAIS
         private Label lblCurrentChip;
         private Button btnViewProgress;
 
-        // The designer needs a parameterless constructor to open this form.
+        /// <summary>Provides the parameterless entry point required by the WinForms designer.</summary>
         public StudentDashboardForm() : this(0)
         {
         }
 
+        /// <summary>Initializes the dashboard for the authenticated student.</summary>
         public StudentDashboardForm(int studentId)
         {
             AuthenticatedUserContext.RequireStudent(studentId);
@@ -66,6 +62,7 @@ namespace SCAIS
             Disposed += StudentDashboardForm_Disposed;
         }
 
+        /// <summary>Creates one planning session per dashboard and subscribes to its refresh notifications.</summary>
         private StudentSession GetStudentSession()
         {
             if (studentSession == null)
@@ -81,6 +78,7 @@ namespace SCAIS
             return studentSession;
         }
 
+        /// <summary>Removes the dashboard callback before releasing the shared session.</summary>
         private void StudentDashboardForm_Disposed(object sender, EventArgs e)
         {
             if (studentSession == null)
@@ -91,22 +89,20 @@ namespace SCAIS
             studentSession = null;
         }
 
+        /// <summary>Loads the initial dashboard for the signed-in student.</summary>
         private void StudentDashboard_Load(object sender, EventArgs e)
         {
             RefreshDashboard();
         }
 
-        // ---------- layout (built once) ----------
-
+        /// <summary>Configures the runtime layout before student data is loaded.</summary>
         private void ApplyFigmaLayout()
         {
             lblBreadcrumb.Text = "Student  /  Dashboard";
             lblTitle.Text = "Student dashboard";
 
-            // The design has no "Assigned adviser" card.
             pnlAdviser.Visible = false;
 
-            // Summary cards: three cards, each with title, value and a note.
             Panel[] cards = { pnlCard1, pnlCard2, pnlCard3 };
             Label[] titles = { lblCard1Caption, lblCard2Caption, lblCard3Caption };
             Label[] values = { lblCard1Value, lblCard2Value, lblCard3Value };
@@ -138,6 +134,7 @@ namespace SCAIS
             BuildProgressPanel();
         }
 
+        /// <summary>Creates the plan preview and its course selection shortcut.</summary>
         private void BuildPlanPanel()
         {
             pnlPlan = NewCard(32, 248, 524, 370);
@@ -171,6 +168,7 @@ namespace SCAIS
             pnlContent.Controls.Add(pnlPlan);
         }
 
+        /// <summary>Creates the credit completion bar and link to the academic record.</summary>
         private void BuildProgressPanel()
         {
             pnlProgress = NewCard(572, 248, 320, 370);
@@ -181,7 +179,6 @@ namespace SCAIS
             lblProgressText = NewLabel(9.75F, FontStyle.Regular, Muted, 18, 57);
             pnlProgress.Controls.Add(lblProgressText);
 
-            // Progress bar: a light track with a green part on top.
             Panel track = new Panel();
             track.BackColor = Color.FromArgb(225, 237, 251);
             track.Location = new Point(18, 87);
@@ -215,8 +212,7 @@ namespace SCAIS
             pnlContent.Controls.Add(pnlProgress);
         }
 
-        // ---------- data (every refresh) ----------
-
+        /// <summary>Reloads the student profile and academic record before updating the dashboard panels.</summary>
         private void RefreshDashboard()
         {
             StudentDashboardData header;
@@ -255,6 +251,7 @@ namespace SCAIS
             ShowProgress(record);
         }
 
+        /// <summary>Populates the summary cards from the academic record.</summary>
         private void ShowCards(AcademicRecordData record)
         {
             lblCard1Value.Text =
@@ -271,6 +268,7 @@ namespace SCAIS
                 ? "Plan: " + record.PlanStateLabel : "No plan yet";
         }
 
+        /// <summary>Displays the latest plan, its status and up to three courses.</summary>
         private void ShowPlan(AcademicRecordData record)
         {
             Color back;
@@ -290,7 +288,6 @@ namespace SCAIS
             }
             pnlPlanRows.Height = shown * 60;
 
-            // Only a plan the student can still change shows the button.
             bool editable = !record.HasPlan
                 || record.PlanStatus == PlanStatus.Draft
                 || record.PlanStatus == PlanStatus.NeedsRevision;
@@ -300,6 +297,7 @@ namespace SCAIS
             btnContinuePlanning.Top = pnlPlanRows.Top + pnlPlanRows.Height;
         }
 
+        /// <summary>Formats the plan summary for the current status and course count.</summary>
         private static string PlanText(AcademicRecordData record, int courseCount)
         {
             string adviser = string.IsNullOrWhiteSpace(record.AdviserName)
@@ -330,6 +328,7 @@ namespace SCAIS
             }
         }
 
+        /// <summary>Positions a course in the dashboard preview.</summary>
         private void AddPlanRow(
             AcademicRecordRow course, int top, string chipText, Color back, Color fore)
         {
@@ -348,6 +347,7 @@ namespace SCAIS
             pnlPlanRows.Controls.Add(chip);
         }
 
+        /// <summary>Updates the credit completion bar and handles students with no current course.</summary>
         private void ShowProgress(AcademicRecordData record)
         {
             int percent = record.CompletionPercent;
@@ -367,8 +367,7 @@ namespace SCAIS
             }
         }
 
-        // ---------- small helpers ----------
-
+        /// <summary>Creates a dashboard label with the requested typography.</summary>
         private static Label NewLabel(
             float size, FontStyle style, Color color, int x, int y, string text = "")
         {
@@ -382,6 +381,7 @@ namespace SCAIS
             return label;
         }
 
+        /// <summary>Creates a dashboard panel at the specified bounds.</summary>
         private static Panel NewCard(int x, int y, int width, int height)
         {
             Panel card = new Panel();
@@ -392,6 +392,7 @@ namespace SCAIS
             return card;
         }
 
+        /// <summary>Creates a horizontal separator between dashboard sections.</summary>
         private static Panel NewDivider(int x, int y, int width)
         {
             Panel line = new Panel();
@@ -401,6 +402,7 @@ namespace SCAIS
             return line;
         }
 
+        /// <summary>Applies the primary or secondary dashboard action style.</summary>
         private static Button NewButton(string text, int width, bool primary)
         {
             Button button = new Button();
@@ -425,7 +427,7 @@ namespace SCAIS
             return button;
         }
 
-        // A small rounded label: the "chip" of the design.
+        /// <summary>Sizes the status label to its text and rounds its corners.</summary>
         private static void StyleChip(Label chip, string text, Color back, Color fore)
         {
             chip.AutoSize = false;
@@ -453,6 +455,7 @@ namespace SCAIS
             }
         }
 
+        /// <summary>Maps the plan status to its background and text colours.</summary>
         private static void GetPlanChipColors(
             AcademicRecordData record, out Color back, out Color fore)
         {
@@ -468,7 +471,6 @@ namespace SCAIS
             }
             else if (record.PlanStatus == PlanStatus.NeedsRevision)
             {
-                // Not in the design: a soft red so a returned plan is not missed.
                 back = Color.FromArgb(252, 228, 228);
                 fore = Color.FromArgb(155, 44, 44);
             }
@@ -479,6 +481,7 @@ namespace SCAIS
             }
         }
 
+        /// <summary>Runs the planning workflow and propagates sign-out or exit to the login form.</summary>
         private void OpenStudentPlanning(StudentNavigationTarget start)
         {
             StudentNavigationTarget target;
@@ -512,6 +515,7 @@ namespace SCAIS
             RefreshDashboard();
         }
 
+        /// <summary>Opens course selection directly from the plan preview.</summary>
         private void btnContinuePlanning_Click(object sender, EventArgs e)
         {
             OpenStudentPlanning(StudentNavigationTarget.CourseSelection);
@@ -552,11 +556,13 @@ namespace SCAIS
 
         }
 
+        /// <summary>Opens My Course Plan as the starting page for planning.</summary>
         private void btnNavPlan_Click(object sender, EventArgs e)
         {
             OpenStudentPlanning(StudentNavigationTarget.MyCoursePlan);
         }
 
+        /// <summary>Requests the academic record through the student navigation flow.</summary>
         private void btnNavProgress_Click(object sender, EventArgs e)
         {
             try
@@ -591,10 +597,10 @@ namespace SCAIS
                 return;
             }
 
-            // Back from My progress: show the latest data.
             RefreshDashboard();
         }
 
+        /// <summary>Opens report history and forwards any destination chosen there.</summary>
         private void btnNavReports_Click(object sender, EventArgs e)
         {
             using (ReportsForm form = new ReportsForm(studentId))
@@ -632,6 +638,7 @@ namespace SCAIS
 
         }
 
+        /// <summary>Propagates sign-out to the owning window.</summary>
         private void btnSignOut_Click(object sender, EventArgs e)
         {
             DialogResult = DialogResult.Cancel;

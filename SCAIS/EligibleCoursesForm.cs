@@ -6,12 +6,7 @@ using System.Windows.Forms;
 
 namespace SCAIS
 {
-    /// <summary>
-    /// Student screen 4: lists the courses offered this semester for the
-    /// student's specialization and shows, for each one, whether the student
-    /// is eligible (prerequisites passed, corequisite available).
-    /// The rules live in EligibilityService; this form only displays them.
-    /// </summary>
+    /// <summary>Lists semester offerings and the eligibility decisions returned by the service.</summary>
     public partial class EligibleCoursesForm : Form, IStudentPage
     {
         private readonly StudentSession session;
@@ -79,6 +74,7 @@ namespace SCAIS
             btnSignOut.Click += delegate { Navigate(StudentNavigationTarget.SignOut); };
         }
 
+        /// <summary>Initializes the semester’s course list and filter controls.</summary>
         private void EligibleCoursesForm_Load(object sender, EventArgs e)
         {
             if (session == null)
@@ -189,7 +185,7 @@ namespace SCAIS
                     "same plan.";
         }
 
-        // Green text for eligible rows, red for the rest.
+        /// <summary>Colours the eligibility column using the service’s selection decision.</summary>
         private void dgvCourses_CellFormatting(
             object sender,
             DataGridViewCellFormattingEventArgs e)

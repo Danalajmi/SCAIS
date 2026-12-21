@@ -6,9 +6,7 @@ using System.Windows.Forms;
 
 namespace SCAIS
 {
-    // "My progress" screen (Figma: My progress).
-    // Layout changes from the old Designer UI are made here in code,
-    // so the Designer file stays untouched.
+    /// <summary>Displays course history and plan status for the current student session.</summary>
     public partial class AcademicRecordForm : Form
     {
         private static readonly Font ChipFont =
@@ -25,11 +23,12 @@ namespace SCAIS
         private Label lblBannerTitle;
         private Label lblBannerText;
 
-        // The designer needs a parameterless constructor to open this form.
+        /// <summary>Provides the design-time entry point without creating a student session.</summary>
         public AcademicRecordForm() : this((StudentSession)null)
         {
         }
 
+        /// <summary>Shares the dashboard session and listens for changes to the academic record.</summary>
         public AcademicRecordForm(StudentSession session)
         {
             if (!AuthenticatedUserContext.IsDesignTime)
@@ -60,20 +59,20 @@ namespace SCAIS
             Disposed += AcademicRecordForm_Disposed;
         }
 
+        /// <summary>Removes this form’s refresh callback while leaving the dashboard subscribed.</summary>
         private void AcademicRecordForm_Disposed(object sender, EventArgs e)
         {
             if (session != null)
                 session.Observer.RefreshDashboardAction -= ShowAcademicRecord;
         }
 
+        /// <summary>Loads the student’s course history when the form opens.</summary>
         private void AcademicRecordForm_Load(object sender, EventArgs e)
         {
             ShowAcademicRecord();
         }
 
-        // Turns the old Designer layout into the Figma layout:
-        // no summary cards, a plan banner, and the columns
-        // COURSE / TERM / STATUS / CREDITS.
+        /// <summary>Configures the runtime layout before student data is loaded.</summary>
         private void ApplyFigmaLayout()
         {
             lblBreadcrumb.Text = "Student  /  My progress";
@@ -83,7 +82,6 @@ namespace SCAIS
             pnlCard2.Visible = false;
             pnlCard3.Visible = false;
 
-            // Plan banner: a light blue box above the table.
             pnlPlanBanner = new Panel();
             pnlPlanBanner.BackColor = Color.FromArgb(225, 237, 251);
             pnlPlanBanner.Location = new Point(32, 120);
@@ -107,7 +105,6 @@ namespace SCAIS
             pnlPlanBanner.Controls.Add(lblBannerText);
             pnlContent.Controls.Add(pnlPlanBanner);
 
-            // Table: the old "Grade" column is not in the design.
             dgvCourses.Columns.Remove(colGrade);
             dgvCourses.RowTemplate.Height = 55;
             dgvCourses.ColumnHeadersDefaultCellStyle.ForeColor =
@@ -136,6 +133,7 @@ namespace SCAIS
             colCredits.DisplayIndex = 3;
         }
 
+        /// <summary>Reloads the course grid and the latest plan banner.</summary>
         private void ShowAcademicRecord()
         {
             StudentDashboardData header;
@@ -185,7 +183,7 @@ namespace SCAIS
             dgvCourses.ClearSelection();
         }
 
-        // The banner tells the student what happened to the latest course plan.
+        /// <summary>Explains the latest plan decision when a status is available.</summary>
         private void ShowPlanBanner(AcademicRecordData record)
         {
             pnlPlanBanner.Visible = record.HasPlan;
@@ -233,7 +231,7 @@ namespace SCAIS
             }
         }
 
-        // Draws the STATUS cell as a small rounded chip (as in the design).
+        /// <summary>Draws the status badge while preserving the grid’s selection background.</summary>
         private void dgvCourses_CellPainting(
             object sender,
             DataGridViewCellPaintingEventArgs e)
@@ -285,6 +283,7 @@ namespace SCAIS
             e.Handled = true;
         }
 
+        /// <summary>Selects badge colours for the course outcome or pending plan state.</summary>
         private static void GetChipColors(
             string status, out Color back, out Color fore)
         {
@@ -300,18 +299,17 @@ namespace SCAIS
             }
             else if (status == AcademicRecordRow.Failed)
             {
-                // Not in the design: a soft red so a failed course is not missed.
                 back = Color.FromArgb(252, 228, 228);
                 fore = Color.FromArgb(155, 44, 44);
             }
             else
             {
-                // Pending, and Pending with the plan state.
                 back = Color.FromArgb(234, 240, 245);
                 fore = Color.FromArgb(80, 99, 121);
             }
         }
 
+        /// <summary>Builds the outline used to paint a course status badge.</summary>
         private static GraphicsPath RoundedRectangle(Rectangle bounds, int radius)
         {
             int d = radius * 2;
@@ -324,13 +322,14 @@ namespace SCAIS
             return path;
         }
 
-        // Back to the Student Dashboard.
+        /// <summary>Returns to the dashboard for the current role.</summary>
         private void btnNavDashboard_Click(object sender, EventArgs e)
         {
             DialogResult = DialogResult.OK;
             Close();
         }
 
+        /// <summary>Opens report history and forwards any destination chosen there.</summary>
         private void btnNavReports_Click(object sender, EventArgs e)
         {
             using (ReportsForm form = new ReportsForm(studentId))
@@ -353,7 +352,7 @@ namespace SCAIS
             }
         }
 
-        // Abort tells the Student Dashboard to close too (back to the login form).
+        /// <summary>Propagates sign-out to the owning window.</summary>
         private void btnSignOut_Click(object sender, EventArgs e)
         {
             DialogResult = DialogResult.Abort;
