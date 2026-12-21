@@ -186,6 +186,7 @@
             this.lblSemester.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(77)))), ((int)(((byte)(129)))));
             this.lblSemester.Location = new System.Drawing.Point(468, 17);
             this.lblSemester.Name = "lblSemester";
+            this.lblSemester.Visible = false;
             this.lblSemester.Size = new System.Drawing.Size(135, 24);
             this.lblSemester.TabIndex = 1;
             this.lblSemester.Text = "Semester 2 · 2026/27";

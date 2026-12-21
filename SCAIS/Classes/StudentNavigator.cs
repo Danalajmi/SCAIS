@@ -200,6 +200,41 @@ namespace SCAIS
     /// </summary>
     public static class StudentUi
     {
+        internal static StudentNavigationTarget OpenReports(
+            Form owner, StudentSession session)
+        {
+            if (session == null)
+            {
+                MessageBox.Show(
+                    owner,
+                    "No authenticated student context is available.",
+                    "Reports",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return StudentNavigationTarget.None;
+            }
+
+            using (ReportsForm reports = new ReportsForm(session.StudentId))
+            {
+                if (reports.ShowDialog(owner) == DialogResult.Abort)
+                {
+                    return StudentNavigationTarget.SignOut;
+                }
+
+                if (reports.Destination == "Dashboard")
+                {
+                    return StudentNavigationTarget.Dashboard;
+                }
+
+                if (reports.Destination == "Plan")
+                {
+                    return StudentNavigationTarget.EligibleCourses;
+                }
+
+                return StudentNavigationTarget.None;
+            }
+        }
+
         /// <summary>
         /// Handles an unexpected failure (database, connection, code error).
         /// The technical detail goes to a log file for support, never to the

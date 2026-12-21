@@ -200,6 +200,7 @@ namespace SCAIS
             this.lblSemester.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(74)))), ((int)(((byte)(112)))));
             this.lblSemester.Location = new System.Drawing.Point(543, 16);
             this.lblSemester.Name = "lblSemester";
+            this.lblSemester.Visible = false;
             this.lblSemester.Size = new System.Drawing.Size(133, 26);
             this.lblSemester.TabIndex = 1;
             this.lblSemester.Text = "Semester 2 · 2026/27";

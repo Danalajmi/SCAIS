@@ -146,6 +146,7 @@ namespace SCAIS
             this.lblBreadcrumb.TextAlign = ContentAlignment.MiddleLeft;
             // lblSemester
             this.lblSemester.Name = "lblSemester";
+            this.lblSemester.Visible = false;
             this.lblSemester.Location = new Point(468, 16);
             this.lblSemester.Size = new Size(136, 26);
             this.lblSemester.TabIndex = 1;

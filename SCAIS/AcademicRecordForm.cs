@@ -328,6 +328,28 @@ namespace SCAIS
             Close();
         }
 
+        private void btnNavReports_Click(object sender, EventArgs e)
+        {
+            using (ReportsForm form = new ReportsForm(studentId))
+            {
+                if (form.ShowDialog(this) == DialogResult.Abort)
+                {
+                    DialogResult = DialogResult.Abort;
+                    Close();
+                }
+                else if (form.Destination == "Dashboard")
+                {
+                    DialogResult = DialogResult.OK;
+                    Close();
+                }
+                else if (form.Destination == "Plan")
+                {
+                    DialogResult = DialogResult.Retry;
+                    Close();
+                }
+            }
+        }
+
         // Abort tells the Student Dashboard to close too (back to the login form).
         private void btnSignOut_Click(object sender, EventArgs e)
         {

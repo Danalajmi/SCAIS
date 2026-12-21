@@ -35,6 +35,7 @@
             this.btnNavDashboard = new System.Windows.Forms.Button();
             this.btnNavPlan = new System.Windows.Forms.Button();
             this.btnNavProgress = new System.Windows.Forms.Button();
+            this.btnNavReports = new System.Windows.Forms.Button();
             this.pnlTopBar = new System.Windows.Forms.Panel();
             this.lblBreadcrumb = new System.Windows.Forms.Label();
             this.lblSemester = new System.Windows.Forms.Label();
@@ -73,6 +74,7 @@
             this.pnlSidebar.Controls.Add(this.btnNavDashboard);
             this.pnlSidebar.Controls.Add(this.btnNavPlan);
             this.pnlSidebar.Controls.Add(this.btnNavProgress);
+            this.pnlSidebar.Controls.Add(this.btnNavReports);
             this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
             this.pnlSidebar.Margin = new System.Windows.Forms.Padding(2);
             this.pnlSidebar.Name = "pnlSidebar";
@@ -178,6 +180,25 @@
             this.btnNavProgress.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavProgress.UseVisualStyleBackColor = false;
             this.btnNavProgress.Click += new System.EventHandler(this.btnNavProgress_Click);
+            //
+            // btnNavReports
+            //
+            this.btnNavReports.BackColor = System.Drawing.Color.FromArgb(16, 36, 57);
+            this.btnNavReports.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnNavReports.FlatAppearance.BorderSize = 0;
+            this.btnNavReports.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnNavReports.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnNavReports.ForeColor = System.Drawing.Color.FromArgb(217, 226, 235);
+            this.btnNavReports.Location = new System.Drawing.Point(20, 276);
+            this.btnNavReports.Margin = new System.Windows.Forms.Padding(2);
+            this.btnNavReports.Name = "btnNavReports";
+            this.btnNavReports.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
+            this.btnNavReports.Size = new System.Drawing.Size(190, 40);
+            this.btnNavReports.TabIndex = 6;
+            this.btnNavReports.Text = "Reports";
+            this.btnNavReports.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnNavReports.UseVisualStyleBackColor = false;
+            this.btnNavReports.Click += new System.EventHandler(this.btnNavReports_Click);
             // 
             // pnlTopBar
             // 
@@ -214,6 +235,7 @@
             this.lblSemester.Location = new System.Drawing.Point(425, 17);
             this.lblSemester.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblSemester.Name = "lblSemester";
+            this.lblSemester.Visible = false;
             this.lblSemester.Size = new System.Drawing.Size(134, 24);
             this.lblSemester.TabIndex = 1;
             this.lblSemester.Text = "Semester 2 · 2026/27";
@@ -523,5 +545,6 @@
         private System.Windows.Forms.Label lblAdviserName;
         private System.Windows.Forms.Label lblAdviserEmail;
         private System.Windows.Forms.Button btnNavProgress;
+        private System.Windows.Forms.Button btnNavReports;
     }
 }
