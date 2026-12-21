@@ -18,6 +18,8 @@ public class StudentDashboard : ICoursePlanObserver {
 	public Student m_Student;
 	public CoursePlanService m_CoursePlanService;
 
+	public Action RefreshDashboardAction { get; set; }
+
 	public StudentDashboard(){
 
 	}
@@ -55,8 +57,13 @@ public class StudentDashboard : ICoursePlanObserver {
 	/// 
 	/// <param name="planId"></param>
 	/// <param name="status"></param>
+	// Observer: the Subject (CoursePlanService) calls this when a plan changes.
+	// The screen that owns this observer gives the action that refreshes it.
 	public void Update(int planId, PlanStatus status){
-
+		if (planId > 0 && RefreshDashboardAction != null)
+		{
+			RefreshDashboardAction();
+		}
 	}
 
 	public List<Enrollment> ViewAcademicRecord(){
