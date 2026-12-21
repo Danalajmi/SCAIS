@@ -122,7 +122,15 @@ namespace SCAIS
 
         private void btnNavProgress_Click(object sender, EventArgs e)
         {
-
+            using (AcademicRecordForm form = new AcademicRecordForm(studentId))
+            {
+                // Abort = the student pressed Sign out on the record screen.
+                if (form.ShowDialog(this) == DialogResult.Abort)
+                {
+                    DialogResult = DialogResult.Cancel;
+                    Close();
+                }
+            }
         }
 
         private void pnlTopBar_Paint(object sender, PaintEventArgs e)
