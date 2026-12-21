@@ -24,6 +24,13 @@ public class Course {
 	public CourseRequirement m_CourseRequirement;
 	public CourseOffering m_CourseOffering;
 
+    public int CourseId { get { return courseId; } set { courseId = value; } }
+    public string CourseCode { get { return courseCode; } set { courseCode = value; } }
+    public string Title { get { return title; } set { title = value; } }
+    public int CreditHours { get { return creditHours; } set { creditHours = value; } }
+    public string Description { get { return description; } set { description = value; } }
+    public CourseCategory Category { get { return courseCategory; } set { courseCategory = value; } }
+
 	public Course(){
 
 	}

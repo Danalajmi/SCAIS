@@ -31,6 +31,9 @@ public class CourseOffering
 		get { return isAvailable; }
 		set { isAvailable = value; }
 	}
+    public int CourseId { get; set; }
+    public int SemesterId { get; set; }
+
 	public CourseOffering()
 	{
 

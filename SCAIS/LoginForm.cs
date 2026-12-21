@@ -67,7 +67,7 @@ namespace SCAIS
                         }
                         else if (result.Role == UserRole.Administrator)
                         {
-                            using (ManageUsersForm form = new ManageUsersForm(result.UserId))
+                            using (AdminDashboardForm form = new AdminDashboardForm(result.UserId))
                             {
                                 form.ShowDialog(this);
                             }
