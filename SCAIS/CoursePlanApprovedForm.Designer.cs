@@ -74,6 +74,7 @@
             this.lblSemester.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(77)))), ((int)(((byte)(129)))));
             this.lblSemester.Location = new System.Drawing.Point(536, 21);
             this.lblSemester.Name = "lblSemester";
+            this.lblSemester.Visible = false;
             this.lblSemester.Size = new System.Drawing.Size(179, 30);
             this.lblSemester.TabIndex = 3;
             this.lblSemester.Text = "Semester 2 · 2026/27";
@@ -90,7 +91,7 @@
             this.lblBreadcrumb.Name = "lblBreadcrumb";
             this.lblBreadcrumb.Size = new System.Drawing.Size(271, 21);
             this.lblBreadcrumb.TabIndex = 0;
-            this.lblBreadcrumb.Text = "Academic Advising  /  Advisee Review";
+            this.lblBreadcrumb.Text = "Academic Advising  /  Course Plan Approved";
             // 
             // btnSignOut
             // 
@@ -335,7 +336,7 @@
             this.Margin = new System.Windows.Forms.Padding(4);
             this.Name = "CoursePlanApprovedForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS - Course Plan Approved";
+            this.Text = "SCAIS | Course Plan Approved";
             this.pnlTopBar.ResumeLayout(false);
             this.pnlTopBar.PerformLayout();
             this.pnlSidebar.ResumeLayout(false);

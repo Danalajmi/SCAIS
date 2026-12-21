@@ -1,4 +1,4 @@
-using System.Data;
+﻿using System.Data;
 using System.Data.SqlClient;
 using System.Drawing.Drawing2D;
 using System.Drawing;
@@ -14,16 +14,21 @@ namespace SCAIS
     {
         public AdviseeProfileForm()
         {
+            AuthenticatedUserContext.RequireRole(UserRole.Adviser);
             InitializeComponent();
+            Round(btnSavePdf, 7);
+            btnSavePdf.Visible = false;
+            Round(btnAdvising, 7);
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
             Round(btnNavDashboard, 6);
             Round(btnNavReview, 6);
             
-            Round(lblSemester, 6);
+            profileTableTop = pnlTable.Top;
+            profileRecordTop = lblRecord.Top;
             Round(btnSignOut, 7);
             Round(btnGenerate, 7);
             Round(btnReview, 7);
-            Round(btnAcademicRecord, 7);
+
             Round(btnBack, 7);
             Round(pnlCompleted, 9);
             Round(pnlActive, 9);
@@ -32,56 +37,40 @@ namespace SCAIS
             Round(lblState, 6);
             Round(pnlTable, 9);
             StartPosition = FormStartPosition.CenterScreen;
-            btnReview.Enabled = btnGenerate.Enabled =
-                btnAcademicRecord.Enabled = false;
-            btnBack.Click += delegate { Navigate("AssignedAdvisees"); };
-            btnNavReview.Click += delegate { Navigate("AssignedAdvisees"); };
-            btnNavDashboard.Click += delegate { Navigate("Dashboard"); };
-            btnSignOut.Click += delegate { Navigate("SignOut"); };
-            btnAcademicRecord.Click += btnAcademicRecord_Click;
-            btnGenerate.Click += async delegate { await LoadStudent(true); };
-            btnReview.Click += async delegate
-            {
-                if (ReviewPlan != null)
-                {
-                    ReviewPlan(planId);
-                    if (!IsDisposed && Visible) await LoadStudent(false);
-                }
-                else ShowPlan();
-            };
-            foreach (var label in new[]{lblTitle,lblSubtitle,lblSummary,lblNotes,lblState,lblSemester})
+            btnSavePdf.Enabled = btnAdvising.Enabled = btnReview.Enabled = btnGenerate.Enabled = false;
+
+            foreach (var label in new[]{lblTitle,lblSubtitle,lblSummary,lblNotes,lblState})
             {
                 label.AutoEllipsis = true;
                 label.UseMnemonic = false;
             }
-            FormClosed += delegate
-            {
-                if (academicRecord != null)
-                {
-                    academicRecord.Dispose();
-                    academicRecord = null;
-                }
-            };
         }
 
-        public event Action<int> ReviewPlan;
+        internal int RequestedPlanId { get; private set; }
         public string Destination { get; private set; }
         public AdviserNavigationTarget NavigationTarget { get; private set; }
         private readonly int student, adviser, semesterId;
         private readonly CoursePlanService coursePlanService;
         private int planId;
-        private string planDetails;
-        private DataTable academicRecord;
-        private bool showAcademicRecordWhenLoaded;
+
+        private bool showingProgress;
+        private bool openProgressOnLoad;
+        private readonly int profileTableTop, profileRecordTop;
 
         public void NavigateTo(AdviserNavigationTarget target)
         {
+            if (IsDisposed || NavigationTarget == AdviserNavigationTarget.SignOut) return;
             NavigationTarget = target;
             Destination = target == AdviserNavigationTarget.Dashboard
                 ? "Dashboard"
                 : target == AdviserNavigationTarget.SignOut
                     ? "SignOut"
                     : "AssignedAdvisees";
+            if (target == AdviserNavigationTarget.SignOut)
+            {
+                btnSignOut.Enabled = false;
+                DialogResult = DialogResult.Cancel;
+            }
             Close();
         }
 
@@ -113,25 +102,16 @@ namespace SCAIS
                 throw new InvalidOperationException(
                     "The student profile context does not match the shared adviser service.");
             }
+            AuthenticatedUserContext.RequireAdviser(adviserId);
+            ReportsForm.VerifyAssignment(studentId, adviserId);
 
             student = studentId;
             adviser = adviserId;
             this.semesterId = semesterId;
             this.coursePlanService = coursePlanService;
-            showAcademicRecordWhenLoaded = openAcademicRecord;
+            openProgressOnLoad = openAcademicRecord;
             lblSubtitle.Text = "Loading profile…";
-            Shown += async delegate { await LoadStudent(false); };
-        }
-
-        private void Navigate(string destination)
-        {
-            Destination = destination;
-            NavigationTarget = destination == "Dashboard"
-                ? AdviserNavigationTarget.Dashboard
-                : destination == "SignOut"
-                    ? AdviserNavigationTarget.SignOut
-                    : AdviserNavigationTarget.AssignedAdvisees;
-            Close();
+            Shown += AdviseeProfileForm_Shown;
         }
 
         private DataSet Read()
@@ -165,11 +145,7 @@ JOIN dbo.Course c ON c.CourseID=o.CourseID WHERE l.CoursePlanID=@plan ORDER BY c
 SELECT DISTINCT CourseID,CourseCode,Title,Credits,Term,Status,FinalMark,SemesterStartDate
 FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY SemesterStartDate DESC,CourseCode;
 
-SELECT c.CourseCode,c.Title,c.CreditHours AS Credits,e.Status,e.FinalMark,
-       CONCAT(s.Name,' · ',s.AcademicYear) AS Term
-FROM dbo.Enrollment e JOIN dbo.CourseOffering o ON o.CourseOfferingID=e.CourseOfferingID
-JOIN dbo.Course c ON c.CourseID=o.CourseID JOIN dbo.Semester s ON s.SemesterID=o.SemesterID
-WHERE e.StudentID=@student ORDER BY s.StartDate DESC,e.EnrollmentID DESC;";
+";
             using (var db = new SqlConnection(Properties.Settings.Default.SCAISConnectionString))
             {
                 db.Open();
@@ -191,56 +167,40 @@ WHERE e.StudentID=@student ORDER BY s.StartDate DESC,e.EnrollmentID DESC;";
 
         private async Task LoadStudent(bool generate)
         {
-            btnReview.Enabled = btnGenerate.Enabled =
-                btnAcademicRecord.Enabled = false;
+            btnSavePdf.Enabled = btnAdvising.Enabled = btnReview.Enabled = btnGenerate.Enabled = false;
             UseWaitCursor = true;
             bool loaded = false;
             try
             {
                 using (var data = await Task.Run(() => Read()))
                 {
-                    if (IsDisposed || !Visible) return;
-                    Display(data);
+                    if (IsDisposed || !Visible || NavigationTarget == AdviserNavigationTarget.SignOut) return;
+                    bool reportMode = generate || openProgressOnLoad;
+                    openProgressOnLoad = false;
+                    var report = Display(data, reportMode);
                     loaded = true;
-                    if (showAcademicRecordWhenLoaded)
-                    {
-                        showAcademicRecordWhenLoaded = false;
-                        btnAcademicRecord_Click(this, EventArgs.Empty);
-                    }
-                    if (!generate) return;
-
-                    UseWaitCursor = false;
-                    using (var form = new ProgressReportForm(student, adviser))
-                    {
-                        form.Generated += SaveProgressReport;
-                        form.ShowDialog(this);
-                        if (form.NavigationTarget != AdviserNavigationTarget.None)
-                        {
-                            NavigateTo(form.NavigationTarget);
-                            return;
-                        }
-                    }
+                    if (generate && report != null) SaveGeneratedReport(report);
                 }
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Trace.TraceError(ex.ToString());
-                if (IsDisposed) return;
+                if (IsDisposed || !Visible || NavigationTarget == AdviserNavigationTarget.SignOut) return;
                 pnlContent.Visible=false;
-                lblSemester.Text="—";
+
                 MessageBox.Show(this,"Profile unavailable. Check your adviser assignment and database connection.");
                 Close();
             }
             finally
             {
-                if (!IsDisposed)
+                if (!IsDisposed && NavigationTarget != AdviserNavigationTarget.SignOut)
                 {
                     UseWaitCursor = false;
                     btnGenerate.Enabled = loaded;
-                    btnAcademicRecord.Enabled =
-                        loaded && academicRecord != null;
+                    btnAdvising.Enabled = loaded && !showingProgress;
+                    btnSavePdf.Enabled = loaded && showingProgress && currentProgress != null;
                     btnReview.Enabled =
-                        loaded && planId != 0 &&
+                        loaded && !showingProgress && planId != 0 &&
                         coursePlanService != null;
                 }
             }
@@ -248,7 +208,7 @@ WHERE e.StudentID=@student ORDER BY s.StartDate DESC,e.EnrollmentID DESC;";
 
         private static int Credits(DataRow r) { return r.IsNull("Credits") ? 0 : (int)r["Credits"]; }
 
-        private void SaveProgressReport(ReportSnapshot report)
+        private void SaveGeneratedReport(ReportSnapshot report)
         {
             try
             {
@@ -257,16 +217,16 @@ WHERE e.StudentID=@student ORDER BY s.StartDate DESC,e.EnrollmentID DESC;";
             catch (Exception ex)
             {
                 System.Diagnostics.Trace.TraceError(ex.ToString());
-                if (!IsDisposed)
+                if (!IsDisposed && NavigationTarget != AdviserNavigationTarget.SignOut)
                 {
                     MessageBox.Show(
                         this,
-                        "The progression report was displayed but could not be saved. Check report history setup and your adviser assignment.");
+                        "The report was displayed but could not be saved. Check report history setup and your adviser assignment.");
                 }
             }
         }
 
-        private void Display(DataSet data)
+        private ReportSnapshot Display(DataSet data, bool progress)
         {
             DataRow info=data.Tables[0].Rows[0];
             var plan=data.Tables[1].Rows.Cast<DataRow>().ToList();
@@ -276,27 +236,31 @@ WHERE e.StudentID=@student ORDER BY s.StartDate DESC,e.EnrollmentID DESC;";
                 "Student ID: " + student + " · Email: " + info["Email"] +
                 Environment.NewLine + "Specialization: " + info["Major"] +
                 " · Adviser: " + info["AdviserName"];
-            if (academicRecord != null)
-            {
-                academicRecord.Dispose();
-            }
-            academicRecord = data.Tables[3].Copy();
-            lblSemester.Text=planId==0 ? "No plan" : info["Term"]+" · "+info["AcademicYear"];
+            string term = planId == 0 ? "No plan" : info["Term"] + " · " + info["AcademicYear"];
+            showingProgress = progress;
+            Text = progress ? "SCAIS | Progression Report" : "SCAIS | Advisee Profile";
+            lblBreadcrumb.Text = progress ? "Academic Advising  /  Progression Report"
+                : "Academic Advising  /  Advisee Profile";
+            btnReview.Visible = pnlPlan.Visible = !progress;
+            btnGenerate.Left = progress ? btnReview.Left : btnReview.Right + 10;
+            btnGenerate.Text = progress ? "Back to profile" : "View progression report";
+            lblRecord.Text = progress ? "Curriculum progress" : "Current plan courses";
+            int offset = progress ? profileRecordTop - pnlPlan.Top : 0;
+            lblRecord.Top = profileRecordTop - offset;
+            pnlTable.Top = profileTableTop - offset;
+            pnlTable.Height = pnlContent.Height - pnlTable.Top - 1;
+            pnlRows.Height = pnlTable.Height - pnlRows.Top - 1;
             string status=info["Status"].ToString().Trim();
             bool pending=new[]{"submitted","pending","pending review","awaiting review"}.Contains(status.ToLowerInvariant());
             lblState.Text=planId==0?"No plan":pending?"Awaiting review":status==""?"Unspecified":status;
             Style(lblState,lblState.Text);
             string submitted=info.IsNull("SubmittedDate")?"Not submitted":"Submitted "+((DateTime)info["SubmittedDate"]).ToString("d MMMM yyyy",System.Globalization.CultureInfo.InvariantCulture);
-            lblSummary.Text=planId==0?"No course plan is available.":submitted+" · "+
-                (plan.Count==0?"No courses":string.Join(", ",plan.Select(x=>x["Title"].ToString())));
+            lblSummary.Text = planId == 0 ? "No course plan is available." :
+                term + " · " + submitted + " · " + plan.Count + (plan.Count == 1 ? " course" : " courses");
             lblNotes.Text=info["AdviserRemarks"].ToString();
             if (planId!=0 && lblNotes.Text.Trim()=="") lblNotes.Text="No adviser remarks yet.";
             lblPlanned.Text=plan.Sum(Credits).ToString();
             lblPlannedCaption.Text=planId!=0 && info.IsNull("SubmittedDate")?"Credits in current plan":"Credits in submitted plan";
-            planDetails=lblTitle.Text+" · "+lblSemester.Text+Environment.NewLine+submitted+" · "+lblState.Text+
-                Environment.NewLine+Environment.NewLine+string.Join(Environment.NewLine,plan.Select(r=>r["CourseCode"]+" · "+r["Title"]+" · "+Credits(r)+" credits"))+
-                Environment.NewLine+Environment.NewLine+lblNotes.Text;
-
             int earned=0,total=0,active=0;
             foreach (DataRow r in data.Tables[2].Rows)
             {
@@ -307,119 +271,51 @@ WHERE e.StudentID=@student ORDER BY s.StartDate DESC,e.EnrollmentID DESC;";
             }
             lblCompleted.Text=earned+" / "+total;
             lblActive.Text=active.ToString();
-            pnlRows.AutoScrollPosition=Point.Empty;
+            int percent = total == 0 ? 0 : (int)Math.Round(100m * earned / total);
+            ReportSnapshot report = null;
+            if (progress)
+            {
+                lblPlannedCaption.Text = "Curriculum completion";
+                lblPlanned.Text = total == 0 ? "—" : percent + "%";
+                report = new ReportSnapshot(student, "Progress");
+                report.Set("Subtitle", lblTitle.Text + " · BIT-" + student);
+                report.Percent = percent;
+                report.Adviser = adviser;
+            }
+            pnlRows.AutoScrollPosition = Point.Empty;
             pnlRows.SuspendLayout();
             try
             {
-                while(pnlRows.Controls.Count>0) pnlRows.Controls[0].Dispose();
-                var enrolled=new HashSet<string>();
-                foreach(DataRow r in data.Tables[3].Rows)
+                while (pnlRows.Controls.Count > 0) pnlRows.Controls[0].Dispose();
+                if (progress)
                 {
-                    enrolled.Add(r["CourseCode"]+"|"+r["Term"]);
-                    AddRow(r,r["Term"].ToString(),r["Status"].ToString());
-                }
-                foreach(var r in plan)
-                    if(!enrolled.Contains(r["CourseCode"]+"|"+lblSemester.Text))
-                        AddRow(r,lblSemester.Text,pending?"Pending review":lblState.Text);
-                if(pnlRows.Controls.Count==0) AddRow(null,"","");
-            }
-            finally { pnlRows.ResumeLayout(true); }
-            if (pnlRows.Controls.Count <= 4)
-                foreach (Control row in pnlRows.Controls) row.Width = pnlRows.Width - 1;
-        }
-
-        private void btnAcademicRecord_Click(object sender, EventArgs e)
-        {
-            if (academicRecord == null)
-            {
-                return;
-            }
-
-            using (DataTable records = academicRecord.Copy())
-            using (Form dialog = new Form
-            {
-                Text = "Academic record · " + lblTitle.Text,
-                ClientSize = new Size(920, 540),
-                StartPosition = FormStartPosition.CenterParent,
-                BackColor = Color.FromArgb(241, 245, 248),
-                MinimizeBox = false,
-                ShowInTaskbar = false
-            })
-            using (DataGridView grid = new DataGridView
-            {
-                Dock = DockStyle.Fill,
-                AutoGenerateColumns = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
-                BackgroundColor = Color.White,
-                BorderStyle = BorderStyle.None,
-                CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal,
-                ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None,
-                ColumnHeadersHeight = 40,
-                ColumnHeadersHeightSizeMode =
-                    DataGridViewColumnHeadersHeightSizeMode.DisableResizing,
-                EnableHeadersVisualStyles = false,
-                Font = lblSummary.Font,
-                GridColor = Color.FromArgb(234, 241, 246),
-                MultiSelect = false,
-                ReadOnly = true,
-                RowHeadersVisible = false,
-                RowTemplate = { Height = 44 },
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect
-            })
-            {
-                grid.ColumnHeadersDefaultCellStyle.BackColor =
-                    Color.FromArgb(234, 241, 246);
-                grid.ColumnHeadersDefaultCellStyle.ForeColor =
-                    Color.FromArgb(82, 105, 136);
-                grid.ColumnHeadersDefaultCellStyle.Font = lblCourse.Font;
-                grid.ColumnHeadersDefaultCellStyle.Alignment =
-                    DataGridViewContentAlignment.MiddleLeft;
-                grid.DefaultCellStyle.BackColor = Color.White;
-                grid.DefaultCellStyle.ForeColor = Color.FromArgb(22, 39, 62);
-                grid.DefaultCellStyle.SelectionBackColor =
-                    Color.FromArgb(225, 237, 252);
-                grid.DefaultCellStyle.SelectionForeColor =
-                    Color.FromArgb(24, 76, 147);
-                grid.DefaultCellStyle.Padding = new Padding(6, 4, 6, 4);
-                grid.AlternatingRowsDefaultCellStyle.BackColor =
-                    Color.FromArgb(248, 250, 252);
-
-                // Create columns explicitly before setting DataSource
-                var columnMappings = new[] {
-                    new { DataPropertyName = "CourseCode", HeaderText = "Course", FillWeight = 18 },
-                    new { DataPropertyName = "Title", HeaderText = "Title", FillWeight = 30 },
-                    new { DataPropertyName = "Credits", HeaderText = "Credits", FillWeight = 10 },
-                    new { DataPropertyName = "Status", HeaderText = "Status", FillWeight = 14 },
-                    new { DataPropertyName = "FinalMark", HeaderText = "Final mark", FillWeight = 12 },
-                    new { DataPropertyName = "Term", HeaderText = "Term", FillWeight = 24 }
-                };
-
-                foreach (var mapping in columnMappings)
-                {
-                    if (records.Columns.Contains(mapping.DataPropertyName))
+                    foreach (DataRow r in data.Tables[2].Rows)
                     {
-                        var column = new DataGridViewTextBoxColumn
-                        {
-                            DataPropertyName = mapping.DataPropertyName,
-                            HeaderText = mapping.HeaderText,
-                            FillWeight = mapping.FillWeight
-                        };
-                        grid.Columns.Add(column);
+                        string courseTerm = r["Term"].ToString();
+                        string state = r["Status"].ToString();
+                        AddRow(r, courseTerm, state);
+                        report.Add(r["CourseID"].ToString(), r["CourseCode"].ToString(),
+                            r["Title"].ToString(), state, courseTerm, r["Credits"].ToString());
                     }
                 }
-
-                grid.DataSource = records;
-                dialog.ShowDialog(this);
+                else
+                {
+                    foreach (var course in plan)
+                        AddRow(course, term, pending ? "Pending review" : lblState.Text);
+                }
+                if (pnlRows.Controls.Count == 0) AddRow(null, "", "");
             }
+            finally { pnlRows.ResumeLayout(true); }
+            currentProgress = report;
+            btnSavePdf.Visible = progress;
+            btnAdvising.Visible = !progress;
+            return report;
         }
 
         private void AddRow(DataRow r,string term,string status)
         {
             int i=pnlRows.Controls.Count;
-            int y=i*pnlRows.Height/4, h=(i+1)*pnlRows.Height/4-y;
+            int h = pnlHeader.Height, y = i * h;
             var row=new Panel { Top=y, Width=pnlRows.Width-SystemInformation.VerticalScrollBarWidth,
                 Height=h, Margin=Padding.Empty,BackColor=i%2==0?Color.White:Color.FromArgb(248,250,252) };
             Label[] heads={lblCourse,lblTerm,lblStatus,lblCredits};
@@ -454,16 +350,6 @@ WHERE e.StudentID=@student ORDER BY s.StartDate DESC,e.EnrollmentID DESC;";
             label.ForeColor=ColorTranslator.FromHtml(ok?"#006C60":wait?"#805100":active?"#184C93":"#526988");
         }
 
-        private void ShowPlan()
-        {
-            using(var dialog=new Form {Text="Course plan",ClientSize=new Size(560,330),StartPosition=FormStartPosition.CenterParent})
-            {
-                dialog.Controls.Add(new TextBox {Text=planDetails,ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,
-                    Font=lblSummary.Font,Dock=DockStyle.Fill,BackColor=Color.White,SelectionLength=0});
-                dialog.ShowDialog(this);
-            }
-        }
-
         private static GraphicsPath Outline(int width, int height, int radius)
         {
             int d = Math.Min(2 * radius, Math.Min(width, height));
@@ -496,6 +382,83 @@ WHERE e.StudentID=@student ORDER BY s.StartDate DESC,e.EnrollmentID DESC;";
                 using (var pen = new Pen(Color.FromArgb(220, 228, 235)))
                     e.Graphics.DrawPath(pen, path);
             };
+        }
+
+        private void btnReview_Click(object sender, EventArgs e)
+        {
+            if (planId <= 0 || coursePlanService == null) return;
+            RequestedPlanId = planId;
+            Close();
+        }
+
+        private async void AdviseeProfileForm_Shown(object sender, EventArgs e)
+        {
+            await LoadStudent(false);
+        }
+
+        private void btnBack_Click(object sender, EventArgs e)
+        {
+            NavigateTo(AdviserNavigationTarget.AssignedAdvisees);
+        }
+
+        private void btnNavReview_Click(object sender, EventArgs e)
+        {
+            NavigateTo(AdviserNavigationTarget.AssignedAdvisees);
+        }
+
+        private void btnNavDashboard_Click(object sender, EventArgs e)
+        {
+            NavigateTo(AdviserNavigationTarget.Dashboard);
+        }
+
+        private void btnSignOut_Click(object sender, EventArgs e)
+        {
+            NavigateTo(AdviserNavigationTarget.SignOut);
+        }
+
+        private async void btnGenerate_Click(object sender, EventArgs e)
+        {
+            await LoadStudent(!showingProgress);
+        }
+
+        private ReportSnapshot currentProgress;
+
+        private void btnSavePdf_Click(object sender, EventArgs e)
+        {
+            if (currentProgress == null) return;
+            using (var courses = currentProgress.Courses())
+            {
+                var lines = ReportPdf.Courses(courses);
+                lines.Metrics = new[] { "Credits earned", lblCompleted.Text, "Credits in progress", lblActive.Text,
+                    "Curriculum completion", lblPlanned.Text };
+                ReportPdf.Save(this, "ProgressionReport-" + student, "Progression Report",
+                    currentProgress.Get("Subtitle"), lines);
+            }
+        }
+
+        private void btnAdvising_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (var report = new AdvisingReportForm(student, adviser, semesterId))
+                {
+                    report.UseProfileNavigation();
+                    report.Generated += SaveGeneratedReport;
+                    Hide();
+                    report.ShowDialog(this);
+                    if (report.NavigationTarget != AdviserNavigationTarget.None)
+                    {
+                        NavigateTo(report.NavigationTarget);
+                        return;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+                MessageBox.Show("Could not open the advising report. Check the adviser assignment and database connection.");
+            }
+            if (!IsDisposed) Show();
         }
     }
 }

@@ -48,12 +48,13 @@ namespace SCAIS
 
                 if (result.IsSuccess)
                 {
+                    AuthenticatedUserContext.Begin(result);
                     Result = result;
                     DialogResult = DialogResult.OK;
-                    if (result.Role == UserRole.Adviser)
+                    this.Hide();
+                    try
                     {
-                        this.Hide();
-                        try
+                        if (result.Role == UserRole.Adviser)
                         {
                             using (AdviserDashboardForm form =
                                 new AdviserDashboardForm(
@@ -64,49 +65,38 @@ namespace SCAIS
                                 form.ShowDialog(this);
                             }
                         }
-                        finally
-                        {
-                            this.Show();
-                            txtPassword.Clear();
-                            Result = null;
-                            DialogResult = DialogResult.None;
-                        }
-                    }
-                    else if (result.Role == UserRole.Administrator)
-                    {
-                        // The administrator dashboard is the entry point for admin screens.
-                        this.Hide();
-                        try
+                        else if (result.Role == UserRole.Administrator)
                         {
                             using (AdminDashboardForm form = new AdminDashboardForm(result.UserId))
                             {
                                 form.ShowDialog(this);
                             }
                         }
-                        finally
+                        else if (result.Role == UserRole.Student)
                         {
-                            this.Show();
-                            txtPassword.Clear();
-                            Result = null;
-                            DialogResult = DialogResult.None;
+                            using (StudentDashboardForm form = new StudentDashboardForm(result.UserId))
+                            {
+                                form.ShowDialog(this);
+                            }
+                        }
+                        else
+                        {
+                            throw new InvalidOperationException("The authenticated user has an unsupported role.");
                         }
                     }
-                    else if (result.Role == UserRole.Student)
+                    finally
                     {
-                        
-                        StudentDashboardForm form = new StudentDashboardForm(result.UserId);
-
-                        this.Hide();
-                        form.ShowDialog(this);
+                        AuthenticatedUserContext.End();
+                        txtPassword.Clear();
+                        Result = null;
+                        DialogResult = DialogResult.None;
                         this.Show();
                     }
-
-
                 }
                 else
                 {
-                    lblError.Text = result.Message;
                     txtPassword.Clear();
+                    lblError.Text = result.Message;
                     txtPassword.Focus();
                 }
             }

@@ -24,14 +24,14 @@ namespace SCAIS
             this.btnNavReview = new System.Windows.Forms.Button();
             this.pnlTopBar = new System.Windows.Forms.Panel();
             this.lblBreadcrumb = new System.Windows.Forms.Label();
-            this.lblSemester = new System.Windows.Forms.Label();
             this.btnSignOut = new System.Windows.Forms.Button();
             this.pnlContent = new System.Windows.Forms.Panel();
             this.lblTitle = new System.Windows.Forms.Label();
+            this.btnSavePdf = new System.Windows.Forms.Button();
+            this.btnAdvising = new System.Windows.Forms.Button();
             this.lblSubtitle = new System.Windows.Forms.Label();
             this.btnGenerate = new System.Windows.Forms.Button();
             this.btnReview = new System.Windows.Forms.Button();
-            this.btnAcademicRecord = new System.Windows.Forms.Button();
             this.btnBack = new System.Windows.Forms.Button();
             this.pnlCompleted = new System.Windows.Forms.Panel();
             this.lblCompletedCaption = new System.Windows.Forms.Label();
@@ -65,9 +65,9 @@ namespace SCAIS
             this.pnlTable.SuspendLayout();
             this.pnlHeader.SuspendLayout();
             this.SuspendLayout();
-            //
+            // 
             // pnlSidebar
-            //
+            // 
             this.pnlSidebar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left)));
             this.pnlSidebar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(37)))), ((int)(((byte)(57)))));
@@ -125,6 +125,7 @@ namespace SCAIS
             this.btnNavDashboard.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(205)))), ((int)(((byte)(219)))), ((int)(((byte)(234)))));
             this.btnNavDashboard.Location = new System.Drawing.Point(20, 114);
             this.btnNavDashboard.Name = "btnNavDashboard";
+            this.btnNavDashboard.Click += new System.EventHandler(this.btnNavDashboard_Click);
             this.btnNavDashboard.Padding = new System.Windows.Forms.Padding(8, 0, 0, 0);
             this.btnNavDashboard.Size = new System.Drawing.Size(190, 41);
             this.btnNavDashboard.TabIndex = 3;
@@ -143,6 +144,7 @@ namespace SCAIS
             this.btnNavReview.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnNavReview.Location = new System.Drawing.Point(20, 168);
             this.btnNavReview.Name = "btnNavReview";
+            this.btnNavReview.Click += new System.EventHandler(this.btnNavReview_Click);
             this.btnNavReview.Padding = new System.Windows.Forms.Padding(8, 0, 0, 0);
             this.btnNavReview.Size = new System.Drawing.Size(190, 41);
             this.btnNavReview.TabIndex = 4;
@@ -156,7 +158,6 @@ namespace SCAIS
             | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlTopBar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.pnlTopBar.Controls.Add(this.lblBreadcrumb);
-            this.pnlTopBar.Controls.Add(this.lblSemester);
             this.pnlTopBar.Controls.Add(this.btnSignOut);
             this.pnlTopBar.Location = new System.Drawing.Point(230, 0);
             this.pnlTopBar.Name = "pnlTopBar";
@@ -171,21 +172,8 @@ namespace SCAIS
             this.lblBreadcrumb.Name = "lblBreadcrumb";
             this.lblBreadcrumb.Size = new System.Drawing.Size(505, 26);
             this.lblBreadcrumb.TabIndex = 0;
-            this.lblBreadcrumb.Text = "Adviser  /  Assigned advisees  /  Advisee profile";
+            this.lblBreadcrumb.Text = "Academic Advising  /  Advisee Profile";
             this.lblBreadcrumb.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblSemester
-            // 
-            this.lblSemester.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblSemester.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(237)))), ((int)(((byte)(250)))));
-            this.lblSemester.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblSemester.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(74)))), ((int)(((byte)(112)))));
-            this.lblSemester.Location = new System.Drawing.Point(543, 16);
-            this.lblSemester.Name = "lblSemester";
-            this.lblSemester.Size = new System.Drawing.Size(133, 26);
-            this.lblSemester.TabIndex = 1;
-            this.lblSemester.Text = "Current plan";
-            this.lblSemester.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // btnSignOut
             // 
@@ -198,6 +186,7 @@ namespace SCAIS
             this.btnSignOut.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
             this.btnSignOut.Location = new System.Drawing.Point(827, 9);
             this.btnSignOut.Name = "btnSignOut";
+            this.btnSignOut.Click += new System.EventHandler(this.btnSignOut_Click);
             this.btnSignOut.Size = new System.Drawing.Size(95, 40);
             this.btnSignOut.TabIndex = 2;
             this.btnSignOut.Text = "Sign out";
@@ -206,11 +195,38 @@ namespace SCAIS
             // pnlContent
             // 
             this.pnlContent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
+            this.btnAdvising.Name = "btnAdvising";
+            this.btnAdvising.Text = "Generate advising report";
+            this.btnAdvising.Location = new System.Drawing.Point(435, 95);
+            this.btnAdvising.Size = new System.Drawing.Size(220, 40);
+            this.btnAdvising.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAdvising.FlatAppearance.BorderSize = 0;
+            this.btnAdvising.BackColor = System.Drawing.Color.FromArgb(6, 104, 95);
+            this.btnAdvising.ForeColor = System.Drawing.Color.White;
+            this.btnAdvising.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.btnAdvising.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnAdvising.UseVisualStyleBackColor = false;
+            this.btnAdvising.Enabled = false;
+            this.btnAdvising.Click += new System.EventHandler(this.btnAdvising_Click);
+            this.pnlContent.Controls.Add(this.btnAdvising);
+            this.btnSavePdf.Name = "btnSavePdf";
+            this.btnSavePdf.Text = "Save as PDF";
+            this.btnSavePdf.Location = new System.Drawing.Point(230, 95);
+            this.btnSavePdf.Size = new System.Drawing.Size(155, 40);
+            this.btnSavePdf.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSavePdf.FlatAppearance.BorderSize = 0;
+            this.btnSavePdf.BackColor = System.Drawing.Color.FromArgb(6, 104, 95);
+            this.btnSavePdf.ForeColor = System.Drawing.Color.White;
+            this.btnSavePdf.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.btnSavePdf.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSavePdf.UseVisualStyleBackColor = false;
+            this.btnSavePdf.Enabled = false;
+            this.btnSavePdf.Click += new System.EventHandler(this.btnSavePdf_Click);
+            this.pnlContent.Controls.Add(this.btnSavePdf);
             this.pnlContent.Controls.Add(this.lblTitle);
             this.pnlContent.Controls.Add(this.lblSubtitle);
             this.pnlContent.Controls.Add(this.btnGenerate);
             this.pnlContent.Controls.Add(this.btnReview);
-            this.pnlContent.Controls.Add(this.btnAcademicRecord);
             this.pnlContent.Controls.Add(this.btnBack);
             this.pnlContent.Controls.Add(this.pnlCompleted);
             this.pnlContent.Controls.Add(this.pnlActive);
@@ -229,7 +245,7 @@ namespace SCAIS
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
             this.lblTitle.Location = new System.Drawing.Point(0, 0);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(859, 47);
+            this.lblTitle.Size = new System.Drawing.Size(641, 47);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "Advisee Profile";
             this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -253,8 +269,9 @@ namespace SCAIS
             this.btnGenerate.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnGenerate.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
             this.btnGenerate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnGenerate.Location = new System.Drawing.Point(410, 95);
+            this.btnGenerate.Location = new System.Drawing.Point(205, 95);
             this.btnGenerate.Name = "btnGenerate";
+            this.btnGenerate.Click += new System.EventHandler(this.btnGenerate_Click);
             this.btnGenerate.Size = new System.Drawing.Size(220, 40);
             this.btnGenerate.TabIndex = 2;
             this.btnGenerate.Text = "View progression report";
@@ -270,25 +287,13 @@ namespace SCAIS
             this.btnReview.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
             this.btnReview.Location = new System.Drawing.Point(0, 95);
             this.btnReview.Name = "btnReview";
+            this.btnReview.Click += new System.EventHandler(this.btnReview_Click);
             this.btnReview.Size = new System.Drawing.Size(195, 40);
             this.btnReview.TabIndex = 3;
             this.btnReview.Text = "View course plan";
             this.btnReview.UseVisualStyleBackColor = false;
-            //
-            // btnAcademicRecord
-            //
-            this.btnAcademicRecord.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnAcademicRecord.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnAcademicRecord.FlatAppearance.BorderSize = 0;
-            this.btnAcademicRecord.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAcademicRecord.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.btnAcademicRecord.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.btnAcademicRecord.Location = new System.Drawing.Point(205, 95);
-            this.btnAcademicRecord.Name = "btnAcademicRecord";
-            this.btnAcademicRecord.Size = new System.Drawing.Size(195, 40);
-            this.btnAcademicRecord.TabIndex = 4;
-            this.btnAcademicRecord.Text = "View academic record";
-            this.btnAcademicRecord.UseVisualStyleBackColor = false;
+            // 
+            // 
             // 
             // btnBack
             // 
@@ -298,8 +303,9 @@ namespace SCAIS
             this.btnBack.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnBack.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
             this.btnBack.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.btnBack.Location = new System.Drawing.Point(640, 95);
+            this.btnBack.Location = new System.Drawing.Point(655, 3);
             this.btnBack.Name = "btnBack";
+            this.btnBack.Click += new System.EventHandler(this.btnBack_Click);
             this.btnBack.Size = new System.Drawing.Size(205, 40);
             this.btnBack.TabIndex = 5;
             this.btnBack.Text = "Back to advisees";
@@ -466,7 +472,7 @@ namespace SCAIS
             this.lblRecord.Name = "lblRecord";
             this.lblRecord.Size = new System.Drawing.Size(650, 30);
             this.lblRecord.TabIndex = 9;
-            this.lblRecord.Text = "Academic record snapshot";
+            this.lblRecord.Text = "Current plan courses";
             this.lblRecord.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // pnlTable
@@ -544,6 +550,8 @@ namespace SCAIS
             this.pnlRows.Size = new System.Drawing.Size(858, 159);
             this.pnlRows.TabIndex = 1;
             // 
+            // 
+            // 
             // AdviseeProfileForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
@@ -556,7 +564,7 @@ namespace SCAIS
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlContent);
             this.Name = "AdviseeProfileForm";
-            this.Text = "SCAIS | Advisee profile";
+            this.Text = "SCAIS | Advisee Profile";
             this.pnlSidebar.ResumeLayout(false);
             this.pnlTopBar.ResumeLayout(false);
             this.pnlContent.ResumeLayout(false);
@@ -579,14 +587,14 @@ namespace SCAIS
         private Button btnNavReview;
         private Panel pnlTopBar;
         private Label lblBreadcrumb;
-        private Label lblSemester;
         private Button btnSignOut;
         private Panel pnlContent;
+        private Button btnAdvising;
+        private Button btnSavePdf;
         private Label lblTitle;
         private Label lblSubtitle;
         private Button btnGenerate;
         private Button btnReview;
-        private Button btnAcademicRecord;
         private Button btnBack;
         private Panel pnlCompleted;
         private Label lblCompletedCaption;

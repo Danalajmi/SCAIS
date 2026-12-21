@@ -29,6 +29,7 @@ namespace SCAIS
             this.btnSignOut = new Button();
             this.pnlContent = new Panel();
             this.lblTitle = new Label();
+            this.btnSavePdf = new System.Windows.Forms.Button();
             this.lblSubtitle = new Label();
             this.pnlProgress = new Panel();
             this.flowCourses = new FlowLayoutPanel();
@@ -79,6 +80,7 @@ namespace SCAIS
             this.lblRole.TextAlign = ContentAlignment.MiddleLeft;
             // btnNavDashboard
             this.btnNavDashboard.Name = "btnNavDashboard";
+            this.btnNavDashboard.Click += new System.EventHandler(this.btnNavDashboard_Click);
             this.btnNavDashboard.Location = new Point(20, 114);
             this.btnNavDashboard.Size = new Size(190, 41);
             this.btnNavDashboard.TabIndex = 3;
@@ -95,6 +97,7 @@ namespace SCAIS
             this.btnNavDashboard.FlatAppearance.MouseOverBackColor = Color.FromArgb(41, 82, 117);
             // btnNavPlan
             this.btnNavPlan.Name = "btnNavPlan";
+            this.btnNavPlan.Click += new System.EventHandler(this.btnNavPlan_Click);
             this.btnNavPlan.Location = new Point(20, 168);
             this.btnNavPlan.Size = new Size(190, 41);
             this.btnNavPlan.TabIndex = 4;
@@ -111,6 +114,7 @@ namespace SCAIS
             this.btnNavPlan.FlatAppearance.MouseOverBackColor = Color.FromArgb(41, 82, 117);
             // btnNavReport
             this.btnNavReport.Name = "btnNavReport";
+            this.btnNavReport.Click += new System.EventHandler(this.btnNavReport_Click);
             this.btnNavReport.Location = new Point(20, 222);
             this.btnNavReport.Size = new Size(190, 41);
             this.btnNavReport.TabIndex = 5;
@@ -137,12 +141,13 @@ namespace SCAIS
             this.lblBreadcrumb.Location = new Point(29, 14);
             this.lblBreadcrumb.Size = new Size(400, 24);
             this.lblBreadcrumb.TabIndex = 0;
-            this.lblBreadcrumb.Text = "Academic Advising  /  My progress";
+            this.lblBreadcrumb.Text = "Student  /  Reports  /  Progression Report";
             this.lblBreadcrumb.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.lblBreadcrumb.ForeColor = Color.FromArgb(68, 87, 106);
             this.lblBreadcrumb.TextAlign = ContentAlignment.MiddleLeft;
             // lblSemester
             this.lblSemester.Name = "lblSemester";
+            this.lblSemester.Visible = false;
             this.lblSemester.Location = new Point(468, 16);
             this.lblSemester.Size = new Size(136, 26);
             this.lblSemester.TabIndex = 1;
@@ -154,6 +159,7 @@ namespace SCAIS
             this.lblSemester.TextAlign = ContentAlignment.MiddleCenter;
             // btnSignOut
             this.btnSignOut.Name = "btnSignOut";
+            this.btnSignOut.Click += new System.EventHandler(this.btnSignOut_Click);
             this.btnSignOut.Location = new Point(827, 9);
             this.btnSignOut.Size = new Size(95, 40);
             this.btnSignOut.TabIndex = 2;
@@ -176,10 +182,10 @@ namespace SCAIS
             // lblTitle
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Location = new Point(0, 0);
-            this.lblTitle.Size = new Size(840, 47);
+            this.lblTitle.Size = new Size(680, 47);
             this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "My progress";
-            this.lblTitle.Font = new Font("Segoe UI", 31F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblTitle.Text = "Progression Report";
+            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 31F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
             this.lblTitle.ForeColor = Color.FromArgb(22, 39, 62);
             this.lblTitle.TextAlign = ContentAlignment.MiddleLeft;
             // lblSubtitle
@@ -251,6 +257,20 @@ namespace SCAIS
             this.pnlTopBar.Controls.Add(this.lblBreadcrumb);
             this.pnlTopBar.Controls.Add(this.lblSemester);
             this.pnlTopBar.Controls.Add(this.btnSignOut);
+            this.btnSavePdf.Name = "btnSavePdf";
+            this.btnSavePdf.Text = "Save as PDF";
+            this.btnSavePdf.Location = new System.Drawing.Point(700, 3);
+            this.btnSavePdf.Size = new System.Drawing.Size(150, 40);
+            this.btnSavePdf.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSavePdf.FlatAppearance.BorderSize = 0;
+            this.btnSavePdf.BackColor = System.Drawing.Color.FromArgb(6, 104, 95);
+            this.btnSavePdf.ForeColor = System.Drawing.Color.White;
+            this.btnSavePdf.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.btnSavePdf.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSavePdf.UseVisualStyleBackColor = false;
+            this.btnSavePdf.Enabled = false;
+            this.btnSavePdf.Click += new System.EventHandler(this.btnSavePdf_Click);
+            this.pnlContent.Controls.Add(this.btnSavePdf);
             this.pnlContent.Controls.Add(this.lblTitle);
             this.pnlContent.Controls.Add(this.lblSubtitle);
             this.pnlContent.Controls.Add(this.pnlProgress);
@@ -267,14 +287,14 @@ namespace SCAIS
             this.pnlHeader.Controls.Add(this.lblTerm0);
             this.pnlHeader.Controls.Add(this.lblStatus0);
             this.pnlHeader.Controls.Add(this.lblCredits0);
-            this.AutoScaleDimensions = new SizeF(96F, 96F);
-            this.AutoScaleMode = AutoScaleMode.Dpi;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.AutoScroll = true;
             this.AutoScrollMinSize = new Size(1140, 730);
             this.BackColor = Color.FromArgb(241, 245, 248);
             this.ClientSize = new Size(1180, 780);
             this.Name = "ProgressReportForm";
-            this.Text = "SCAIS | My progress";
+            this.Text = "SCAIS | Progression Report";
             this.pnlHeader.ResumeLayout(false);
             this.pnlProgress.ResumeLayout(false);
             this.pnlContent.ResumeLayout(false);
@@ -296,6 +316,7 @@ namespace SCAIS
         private Label lblSemester;
         private Button btnSignOut;
         private Panel pnlContent;
+        private Button btnSavePdf;
         private Label lblTitle;
         private Label lblSubtitle;
         private FlowLayoutPanel flowCourses;

@@ -133,20 +133,22 @@ BEGIN TRY
         (15, 14, 'Prerequisite');
 
     -- 9. Curriculum
-    INSERT INTO [dbo].[Curriculum] (CurriculumID, SpecializationID)
-    VALUES (1, 1), (2, 2), (3, 3), (4, 4);
+    -- Fictional development durations, not the official BIT curriculum.
+    INSERT INTO [dbo].[Curriculum] (CurriculumID, SpecializationID, DurationYears)
+    VALUES (1, 1, 2), (2, 2, 2), (3, 3, 2), (4, 4, 2);
 
     -- 10. CurriculumCourse: shared core and track-specific/elective courses.
-    INSERT INTO [dbo].[CurriculumCourse] (CurriculumID, CourseID)
+    -- Approved development placements; guidance only, not eligibility rules.
+    INSERT INTO [dbo].[CurriculumCourse] (CurriculumID, CourseID, RecommendedYear, RecommendedTerm)
     VALUES
-        (1, 1), (1, 2), (1, 3), (1, 4), (1, 5),
-        (1, 6), (1, 7), (1, 9), (1, 10), (1, 16),
-        (2, 1), (2, 2), (2, 3), (2, 4), (2, 5),
-        (2, 12), (2, 13), (2, 16),
-        (3, 1), (3, 2), (3, 3), (3, 4), (3, 5),
-        (3, 14), (3, 15), (3, 16),
-        (4, 1), (4, 2), (4, 3), (4, 4), (4, 5),
-        (4, 8), (4, 11), (4, 16);
+        (1, 1, 1, 1), (1, 2, 1, 2), (1, 3, 1, 1), (1, 4, 1, 1), (1, 5, 1, 1),
+        (1, 6, 2, 1), (1, 7, 2, 1), (1, 9, 2, 1), (1, 10, 2, 1), (1, 16, 2, 2),
+        (2, 1, 1, 1), (2, 2, 1, 2), (2, 3, 1, 1), (2, 4, 1, 1), (2, 5, 1, 1),
+        (2, 12, 1, 2), (2, 13, 1, 2), (2, 16, 2, 2),
+        (3, 1, 1, 1), (3, 2, 1, 2), (3, 3, 1, 1), (3, 4, 1, 1), (3, 5, 1, 1),
+        (3, 14, 1, 1), (3, 15, 1, 2), (3, 16, 2, 2),
+        (4, 1, 1, 1), (4, 2, 1, 2), (4, 3, 1, 1), (4, 4, 1, 1), (4, 5, 1, 1),
+        (4, 8, 1, 2), (4, 11, 2, 1), (4, 16, 2, 2);
 
     -- 11. SpecializationCourse: specialization-specific courses.
     INSERT INTO [dbo].[SpecializationCourse] (SpecializationID, CourseID)

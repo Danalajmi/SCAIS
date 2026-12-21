@@ -22,7 +22,6 @@ public class Course {
 	private string description;
 	private string title;
 	public CourseRequirement m_CourseRequirement;
-	public Curriculum m_Curriculum;
 	public CourseOffering m_CourseOffering;
 
     public int CourseId { get { return courseId; } set { courseId = value; } }

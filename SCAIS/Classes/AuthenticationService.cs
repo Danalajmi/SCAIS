@@ -93,7 +93,7 @@ public class AuthenticationService
             case UserRole.Adviser:
                 return new AdviserFactory(user);
             case UserRole.Administrator:
-                return new AdminstratorFactory(user);
+                return new AdministratorFactory(user);
             default:
                 throw new ArgumentOutOfRangeException("user");
         }

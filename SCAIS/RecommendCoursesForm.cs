@@ -32,6 +32,7 @@ namespace SCAIS
 
         public RecommendCoursesForm()
         {
+            AuthenticatedUserContext.RequireRole(UserRole.Adviser);
             InitializeComponent();
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
             lblInfoDescription.MaximumSize = new Size(
@@ -39,10 +40,31 @@ namespace SCAIS
                 0);
             dgvRecommendedCourses.CellContentClick +=
                 dgvRecommendedCourses_CellContentClick;
-            btnNavDashboard.Click += btnNavDashboard_Click;
-            btnAdviseeReview.Click += btnAdviseeReview_Click;
-            btnSignOut.Click += btnSignOut_Click;
-            btnReports.Click += btnReports_Click;
+            StyleCourses();
+            StyleNavigation(btnNavDashboard, false);
+            StyleNavigation(btnAdviseeReview, true);
+            btnNavDashboard.ForeColor = Color.FromArgb(217, 226, 235);
+            btnAdviseeReview.ForeColor = Color.White;
+            btnAdviseeReview.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+            pnlRecommendationInfo.BackColor = Color.White;
+            lblInfoTitle.ForeColor = lblTitle.ForeColor;
+            lblSelectedCount.ForeColor = lblRecommendedCredits.ForeColor = Color.FromArgb(0, 101, 99);
+            btnReviewRevisedPlan.BackColor = Color.FromArgb(0, 101, 99);
+            btnReviewRevisedPlan.FlatAppearance.BorderSize = 0;
+            if (!btnReviewRevisedPlan.Enabled) btnReviewRevisedPlan.BackColor = Color.FromArgb(225, 233, 240);
+            btnBackToReview.FlatStyle = FlatStyle.Flat;
+            btnBackToReview.UseVisualStyleBackColor = false;
+            btnBackToReview.BackColor = Color.White;
+            btnBackToReview.ForeColor = lblTitle.ForeColor;
+            btnBackToReview.FlatAppearance.BorderColor = Color.FromArgb(213, 225, 239);
+            foreach (Control card in new Control[] { pnlRecommendationInfo, btnBackToReview,
+                btnSignOut, btnReviewRevisedPlan }) RoundCard(card);
+            lblInfoDescription.SizeChanged += delegate {
+                pnlRecommendationInfo.Height = Math.Max(lblInfoDescription.Bottom + 12, lblInfoTitle.Bottom + 30);
+                FitCourses();
+            };
+            pnlContent.Resize += delegate { FitCourses(); };
+            FitCourses();
             FormClosing += RecommendCoursesForm_FormClosing;
         }
 
@@ -82,6 +104,7 @@ namespace SCAIS
                 adviserRemarks,
                 (CoursePlanService)null)
         {
+            AuthenticatedUserContext.RequireAdviser(adviserId);
             this.adviserId = adviserId;
             semesterId = CoursePlanService.DevelopmentSemesterId;
         }
@@ -102,6 +125,8 @@ namespace SCAIS
                 adviserId = coursePlanService.CurrentAdviserId;
                 semesterId = coursePlanService.CurrentSemesterId;
             }
+            if (!AuthenticatedUserContext.IsDesignTime)
+                AuthenticatedUserContext.RequireAdviser(adviserId);
             this.submittedCourses = submittedCourses == null
                 ? null
                 : submittedCourses.Copy();
@@ -151,6 +176,7 @@ namespace SCAIS
                     "CourseOfferingID";
 
                 dgvRecommendedCourses.DataSource = results;
+                dgvRecommendedCourses.ClearSelection();
                 ReadSelectionState(results);
                 UpdateSelectionSummary();
             }
@@ -639,31 +665,6 @@ namespace SCAIS
             RequestNavigation(AdviserNavigationTarget.SignOut);
         }
 
-        private void btnReports_Click(object sender, EventArgs e)
-        {
-            if (studentId <= 0 || adviserId <= 0 || semesterId <= 0)
-            {
-                MessageBox.Show(
-                    "Student report context is unavailable.",
-                    "Student reports",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-                return;
-            }
-
-            using (ReportsForm reports = new ReportsForm(
-                studentId,
-                adviserId,
-                semesterId))
-            {
-                reports.ShowDialog(this);
-                if (reports.NavigationTarget != AdviserNavigationTarget.None)
-                {
-                    RequestNavigation(reports.NavigationTarget);
-                }
-            }
-        }
-
         private void RequestNavigation(AdviserNavigationTarget target)
         {
             closeCancelled = false;
@@ -701,5 +702,184 @@ namespace SCAIS
                     System.Windows.Forms.DialogResult.None;
             }
         }
+
+        private void FitCourses()
+        {
+            var grid = dgvRecommendedCourses;
+            int top = pnlRecommendationInfo.Bottom + 18;
+            int height = Math.Max(110, pnlContent.Height - top - btnBackToReview.Height - 54);
+            grid.SetBounds(pnlRecommendationInfo.Left, top, pnlRecommendationInfo.Width, height);
+            btnBackToReview.Top = btnReviewRevisedPlan.Top = grid.Bottom + 18;
+            btnReviewRevisedPlan.Left = grid.Right - btnReviewRevisedPlan.Width;
+            lblSelectedCount.Top = lblRecommendedCredits.Top =
+                btnBackToReview.Top + (btnBackToReview.Height - lblSelectedCount.Height) / 2;
+            lblSelectedCount.Left = btnBackToReview.Right + 22;
+            lblRecommendedCredits.Left = lblSelectedCount.Right + 22;
+        }
+
+        private static void StyleNavigation(Button button, bool active)
+        {
+            button.FlatAppearance.MouseOverBackColor = active ? Color.FromArgb(41, 72, 99) : Color.FromArgb(26, 49, 72);
+            button.FlatAppearance.MouseDownBackColor = Color.FromArgb(46, 80, 110);
+            EventHandler round = delegate
+            {
+                if (button.Width < 14 || button.Height < 14) return;
+                using (var path = TableOutline(button.ClientRectangle, 7))
+                    button.Region = new Region(path);
+            };
+            button.SizeChanged += round;
+            round(button, EventArgs.Empty);
+        }
+
+        private void StyleCourses()
+        {
+            var grid = dgvRecommendedCourses;
+            grid.EnableHeadersVisualStyles = false;
+            grid.BorderStyle = BorderStyle.None;
+            grid.CellBorderStyle = DataGridViewCellBorderStyle.None;
+            grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            grid.ColumnHeadersHeight = 40;
+            grid.RowTemplate.Height = 52;
+            grid.AllowUserToResizeColumns = false;
+            grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            grid.MultiSelect = false;
+            var ink = Color.FromArgb(22, 41, 67);
+            var header = Color.FromArgb(233, 240, 245);
+            var padding = new Padding(8, 0, 2, 0);
+            grid.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle {
+                BackColor = header, SelectionBackColor = header, Padding = padding,
+                ForeColor = Color.FromArgb(77, 100, 128),
+                SelectionForeColor = Color.FromArgb(77, 100, 128),
+                Alignment = DataGridViewContentAlignment.MiddleLeft,
+                Font = new Font("Segoe UI", 8.25f, FontStyle.Bold)
+            };
+            grid.DefaultCellStyle = new DataGridViewCellStyle {
+                ForeColor = ink, BackColor = Color.White, Padding = padding,
+                SelectionBackColor = Color.FromArgb(221, 236, 249), SelectionForeColor = ink,
+                Font = new Font("Segoe UI", 9.25f),
+                Alignment = DataGridViewContentAlignment.MiddleLeft
+            };
+            grid.RowsDefaultCellStyle = new DataGridViewCellStyle();
+            grid.AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle {
+                BackColor = Color.FromArgb(248, 250, 252)
+            };
+            colCourse.DefaultCellStyle.Font = new Font("Segoe UI", 9.25f, FontStyle.Bold);
+            colCourse.FillWeight = 34;
+            colCredits.FillWeight = 11;
+            colEligibility.FillWeight = 36;
+            colEligibility.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            colCourse.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            colAction.FillWeight = 19;
+            colAction.MinimumWidth = 130;
+            grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
+            grid.RowTemplate.MinimumHeight = 52;
+            colAction.DefaultCellStyle.Padding = new Padding(8, 5, 8, 5);
+            foreach (DataGridViewColumn column in grid.Columns)
+                column.SortMode = DataGridViewColumnSortMode.NotSortable;
+            grid.CellPainting += PaintCourseCell;
+            grid.SizeChanged += delegate { RoundCourseGrid(); };
+            pnlContent.Paint += delegate(object sender, PaintEventArgs e) {
+                var bounds = grid.Bounds;
+                bounds.Inflate(1, 1);
+                bounds.Width--;
+                bounds.Height--;
+                e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                using (var path = TableOutline(bounds, 8))
+                using (var pen = new Pen(Color.FromArgb(213, 225, 239)))
+                    e.Graphics.DrawPath(pen, path);
+            };
+            RoundCourseGrid();
+        }
+
+        private static System.Drawing.Drawing2D.GraphicsPath TableOutline(Rectangle r, int radius)
+        {
+            var path = new System.Drawing.Drawing2D.GraphicsPath();
+            int d = radius * 2;
+            path.AddArc(r.Left, r.Top, d, d, 180, 90);
+            path.AddArc(r.Right - d, r.Top, d, d, 270, 90);
+            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            path.AddArc(r.Left, r.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
+        private void RoundCourseGrid()
+        {
+            var grid = dgvRecommendedCourses;
+            using (var path = TableOutline(grid.ClientRectangle, 7))
+                grid.Region = new Region(path);
+            pnlContent.Invalidate();
+        }
+
+        private void PaintCourseCell(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.ColumnIndex < 0) return;
+            if (e.RowIndex < 0)
+            {
+                using (var fill = new SolidBrush(Color.FromArgb(233, 240, 245)))
+                    e.Graphics.FillRectangle(fill, e.CellBounds);
+                var label = e.CellBounds;
+                label.X += 8;
+                label.Width -= 10;
+                TextRenderer.DrawText(e.Graphics, dgvRecommendedCourses.Columns[e.ColumnIndex].HeaderText,
+                    dgvRecommendedCourses.ColumnHeadersDefaultCellStyle.Font, label, Color.FromArgb(77, 100, 128),
+                    TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+                e.Handled = true;
+                return;
+            }
+            if (e.ColumnIndex != colAction.Index) return;
+            var row = dgvRecommendedCourses.Rows[e.RowIndex];
+            Color background = !row.DefaultCellStyle.BackColor.IsEmpty
+                ? row.DefaultCellStyle.BackColor
+                : row.Selected ? dgvRecommendedCourses.DefaultCellStyle.SelectionBackColor
+                : e.RowIndex % 2 == 0 ? Color.White : Color.FromArgb(248, 250, 252);
+            using (var fill = new SolidBrush(background))
+                e.Graphics.FillRectangle(fill, e.CellBounds);
+            string actionText = Convert.ToString(e.FormattedValue);
+            if (actionText == "-" || string.IsNullOrWhiteSpace(actionText))
+            {
+                TextRenderer.DrawText(e.Graphics, "—", e.CellStyle.Font, e.CellBounds,
+                    Color.SlateGray, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                e.Handled = true;
+                return;
+            }
+            var box = new Rectangle(e.CellBounds.Left + 8, e.CellBounds.Top + (e.CellBounds.Height - 40) / 2,
+                e.CellBounds.Width - 16, 40);
+            var state = e.Graphics.Save();
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using (var path = TableOutline(box, 6))
+            using (var pen = new Pen(Color.FromArgb(211, 225, 242)))
+            {
+                e.Graphics.FillPath(Brushes.White, path);
+                e.Graphics.DrawPath(pen, path);
+            }
+            e.Graphics.Restore(state);
+            TextRenderer.DrawText(e.Graphics, actionText, colCourse.DefaultCellStyle.Font,
+                box, actionText == "Unavailable" ? Color.FromArgb(80, 99, 121) : Color.FromArgb(22, 41, 67), TextFormatFlags.HorizontalCenter |
+                TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            if (dgvRecommendedCourses.Focused && dgvRecommendedCourses.CurrentCellAddress == new Point(e.ColumnIndex, e.RowIndex))
+                ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(box, -4, -4));
+            e.Handled = true;
+        }
+
+        private static void RoundCard(Control card)
+        {
+            EventHandler update = delegate {
+                if (card.Width < 20 || card.Height < 20) return;
+                using (var path = TableOutline(card.ClientRectangle, 10))
+                    card.Region = new Region(path);
+            };
+            card.SizeChanged += update;
+            update(card, EventArgs.Empty);
+        }
+
+
+        private void btnReviewRevisedPlan_EnabledChanged(object sender, EventArgs e)
+        {
+            btnReviewRevisedPlan.BackColor = btnReviewRevisedPlan.Enabled
+                    ? Color.FromArgb(0, 101, 99) : Color.FromArgb(225, 233, 240);
+        }
+
     }
 }

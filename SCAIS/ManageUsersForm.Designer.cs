@@ -16,79 +16,80 @@ namespace SCAIS
         #region Windows Form Designer generated code
         private void InitializeComponent()
         {
-            this.pnlSidebar = new System.Windows.Forms.Panel();
-            this.lblBrand = new System.Windows.Forms.Label();
-            this.lblInstitute = new System.Windows.Forms.Label();
-            this.lblAdminRole = new System.Windows.Forms.Label();
-            this.btnDashboard = new System.Windows.Forms.Button();
-            this.btnCatalog = new System.Windows.Forms.Button();
-            this.btnOfferings = new System.Windows.Forms.Button();
-            this.btnSpecializations = new System.Windows.Forms.Button();
-            this.btnUsers = new System.Windows.Forms.Button();
-            this.pnlTopBar = new System.Windows.Forms.Panel();
-            this.lblBreadcrumb = new System.Windows.Forms.Label();
-            this.btnSignOut = new System.Windows.Forms.Button();
-            this.pnlContent = new System.Windows.Forms.Panel();
-            this.lblTitle = new System.Windows.Forms.Label();
-            this.lblSubtitle = new System.Windows.Forms.Label();
-            this.lblSearch = new System.Windows.Forms.Label();
-            this.pnlSearch = new System.Windows.Forms.Panel();
-            this.txtSearch = new System.Windows.Forms.TextBox();
-            this.pnlList = new System.Windows.Forms.Panel();
-            this.pnlTable = new System.Windows.Forms.Panel();
-            this.pnlHeader = new System.Windows.Forms.Panel();
-            this.lblHeadName = new System.Windows.Forms.Label();
-            this.lblHeadRole = new System.Windows.Forms.Label();
-            this.lblHeadStatus = new System.Windows.Forms.Label();
-            this.lblHeadAction = new System.Windows.Forms.Label();
-            this.pnlRows = new System.Windows.Forms.Panel();
-            this.btnAdd = new System.Windows.Forms.Button();
-            this.btnAssign = new System.Windows.Forms.Button();
-            this.btnPrevious = new System.Windows.Forms.Button();
-            this.btnNext = new System.Windows.Forms.Button();
-            this.lblPage = new System.Windows.Forms.Label();
-            this.pnlEditor = new System.Windows.Forms.Panel();
-            this.pnlDetails = new System.Windows.Forms.Panel();
-            this.lblDetails = new System.Windows.Forms.Label();
-            this.lblName = new System.Windows.Forms.Label();
-            this.pnlName = new System.Windows.Forms.Panel();
-            this.txtName = new System.Windows.Forms.TextBox();
-            this.lblEmail = new System.Windows.Forms.Label();
-            this.pnlEmail = new System.Windows.Forms.Panel();
-            this.txtEmail = new System.Windows.Forms.TextBox();
-            this.lblRole = new System.Windows.Forms.Label();
-            this.pnlRole = new System.Windows.Forms.Panel();
-            this.cmbRole = new System.Windows.Forms.ComboBox();
-            this.lblStatus = new System.Windows.Forms.Label();
-            this.pnlStatus = new System.Windows.Forms.Panel();
-            this.cmbStatus = new System.Windows.Forms.ComboBox();
-            this.lblId = new System.Windows.Forms.Label();
-            this.pnlId = new System.Windows.Forms.Panel();
-            this.txtId = new System.Windows.Forms.TextBox();
-            this.lblMajor = new System.Windows.Forms.Label();
-            this.pnlMajor = new System.Windows.Forms.Panel();
-            this.cmbMajor = new System.Windows.Forms.ComboBox();
-            this.lblPassword = new System.Windows.Forms.Label();
-            this.pnlPassword = new System.Windows.Forms.Panel();
-            this.txtPassword = new System.Windows.Forms.TextBox();
-            this.lblConfirm = new System.Windows.Forms.Label();
-            this.pnlConfirm = new System.Windows.Forms.Panel();
-            this.txtConfirm = new System.Windows.Forms.TextBox();
-            this.btnRemove = new System.Windows.Forms.Button();
-            this.btnSaveDetails = new System.Windows.Forms.Button();
-            this.btnCancelDetails = new System.Windows.Forms.Button();
-            this.pnlAssignment = new System.Windows.Forms.Panel();
-            this.pnlChoice = new System.Windows.Forms.Panel();
-            this.lblChoice = new System.Windows.Forms.Label();
-            this.lblStudent = new System.Windows.Forms.Label();
-            this.pnlStudent = new System.Windows.Forms.Panel();
-            this.cmbStudent = new System.Windows.Forms.ComboBox();
-            this.lblAdviser = new System.Windows.Forms.Label();
-            this.pnlAdviser = new System.Windows.Forms.Panel();
-            this.cmbAdviser = new System.Windows.Forms.ComboBox();
-            this.lblCurrent = new System.Windows.Forms.Label();
-            this.btnSaveChoice = new System.Windows.Forms.Button();
-            this.btnCancelChoice = new System.Windows.Forms.Button();
+            this.pnlSidebar = new Panel();
+            this.lblBrand = new Label();
+            this.lblInstitute = new Label();
+            this.lblAdminRole = new Label();
+            this.btnDashboard = new Button();
+            this.btnCatalog = new Button();
+            this.btnOfferings = new Button();
+            this.btnSpecializations = new Button();
+            this.btnUsers = new Button();
+            this.pnlTopBar = new Panel();
+            this.lblBreadcrumb = new Label();
+            this.btnSignOut = new Button();
+            this.pnlContent = new Panel();
+            this.lblTitle = new Label();
+            this.lblSubtitle = new Label();
+            this.lblSearch = new Label();
+            this.pnlSearch = new Panel();
+            this.txtSearch = new TextBox();
+            this.pnlList = new Panel();
+            this.pnlEditor = new Panel();
+            this.pnlAssignment = new Panel();
+            this.pnlTable = new Panel();
+            this.pnlHeader = new Panel();
+            this.lblHeadName = new Label();
+            this.lblHeadRole = new Label();
+            this.lblHeadStatus = new Label();
+            this.lblHeadAction = new Label();
+            this.pnlRows = new Panel();
+            this.btnAdd = new Button();
+            this.btnAssign = new Button();
+            this.btnPrevious = new Button();
+            this.btnNext = new Button();
+            this.lblPage = new Label();
+            this.pnlDetails = new Panel();
+            this.lblDetails = new Label();
+            this.lblName = new Label();
+            this.pnlName = new Panel();
+            this.txtName = new TextBox();
+            this.lblEmail = new Label();
+            this.pnlEmail = new Panel();
+            this.txtEmail = new TextBox();
+            this.lblRole = new Label();
+            this.pnlRole = new Panel();
+            this.cmbRole = new ComboBox();
+            this.lblStatus = new Label();
+            this.pnlStatus = new Panel();
+            this.cmbStatus = new ComboBox();
+            this.lblId = new Label();
+            this.pnlId = new Panel();
+            this.txtId = new TextBox();
+            this.lblMajor = new Label();
+            this.pnlMajor = new Panel();
+            this.cmbMajor = new ComboBox();
+            this.lblPassword = new Label();
+            this.pnlPassword = new Panel();
+            this.txtPassword = new TextBox();
+            this.lblConfirm = new Label();
+            this.pnlConfirm = new Panel();
+            this.txtConfirm = new TextBox();
+            this.btnRemove = new Button();
+            this.btnSaveDetails = new Button();
+            this.btnCancelDetails = new Button();
+            this.pnlChoice = new Panel();
+            this.lblChoice = new Label();
+            this.lblStudent = new Label();
+            this.pnlStudent = new Panel();
+            this.cmbStudent = new ComboBox();
+            this.lblAdviser = new Label();
+            this.pnlAdviser = new Panel();
+            this.cmbAdviser = new ComboBox();
+            this.lblCurrent = new Label();
+            this.btnSaveChoice = new Button();
+            this.btnCancelChoice = new Button();
+            this.SuspendLayout();
             this.pnlSidebar.SuspendLayout();
             this.pnlTopBar.SuspendLayout();
             this.pnlContent.SuspendLayout();
@@ -110,13 +111,710 @@ namespace SCAIS
             this.pnlChoice.SuspendLayout();
             this.pnlStudent.SuspendLayout();
             this.pnlAdviser.SuspendLayout();
-            this.SuspendLayout();
-            // 
             // pnlSidebar
-            // 
-            this.pnlSidebar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left)));
-            this.pnlSidebar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(37)))), ((int)(((byte)(57)))));
+            this.pnlSidebar.Name = "pnlSidebar";
+            this.pnlSidebar.Location = new Point(0, 0);
+            this.pnlSidebar.Size = new Size(230, 780);
+            this.pnlSidebar.TabIndex = 0;
+            this.pnlSidebar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Bottom;
+            this.pnlSidebar.BackColor = Color.FromArgb(16, 37, 57);
+            // lblBrand
+            this.lblBrand.Name = "lblBrand";
+            this.lblBrand.Location = new Point(17, 16);
+            this.lblBrand.Size = new Size(198, 35);
+            this.lblBrand.TabIndex = 0;
+            this.lblBrand.Text = "SCAIS";
+            this.lblBrand.Font = new Font("Segoe UI", 24F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblBrand.ForeColor = Color.FromArgb(255, 255, 255);
+            this.lblBrand.TextAlign = ContentAlignment.MiddleLeft;
+            // lblInstitute
+            this.lblInstitute.Name = "lblInstitute";
+            this.lblInstitute.Location = new Point(18, 58);
+            this.lblInstitute.Size = new Size(210, 21);
+            this.lblInstitute.TabIndex = 1;
+            this.lblInstitute.Text = "Bahrain Institute of Technology";
+            this.lblInstitute.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.lblInstitute.ForeColor = Color.FromArgb(190, 208, 226);
+            this.lblInstitute.TextAlign = ContentAlignment.MiddleLeft;
+            // lblAdminRole
+            this.lblAdminRole.Name = "lblAdminRole";
+            this.lblAdminRole.Location = new Point(18, 84);
+            this.lblAdminRole.Size = new Size(198, 21);
+            this.lblAdminRole.TabIndex = 2;
+            this.lblAdminRole.Text = "ADMINISTRATOR";
+            this.lblAdminRole.Font = new Font("Segoe UI", 11F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblAdminRole.ForeColor = Color.FromArgb(165, 187, 208);
+            this.lblAdminRole.TextAlign = ContentAlignment.MiddleLeft;
+            // btnDashboard
+            this.btnDashboard.Name = "btnDashboard";
+            this.btnDashboard.Click += new System.EventHandler(this.btnDashboard_Click);
+            this.btnDashboard.Location = new Point(20, 114);
+            this.btnDashboard.Size = new Size(190, 41);
+            this.btnDashboard.TabIndex = 3;
+            this.btnDashboard.BackColor = Color.FromArgb(16, 37, 57);
+            this.btnDashboard.Text = "Dashboard";
+            this.btnDashboard.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.btnDashboard.ForeColor = Color.FromArgb(205, 219, 234);
+            this.btnDashboard.TextAlign = ContentAlignment.MiddleLeft;
+            this.btnDashboard.UseVisualStyleBackColor = false;
+            this.btnDashboard.FlatStyle = FlatStyle.Flat;
+            this.btnDashboard.FlatAppearance.BorderSize = 0;
+            this.btnDashboard.Cursor = Cursors.Hand;
+            this.btnDashboard.Padding = new Padding(8, 0, 0, 0);
+            this.btnDashboard.FlatAppearance.MouseOverBackColor = Color.FromArgb(41, 82, 117);
+            // btnCatalog
+            this.btnCatalog.Name = "btnCatalog";
+            this.btnCatalog.Click += new System.EventHandler(this.btnCatalog_Click);
+            this.btnCatalog.Location = new Point(20, 168);
+            this.btnCatalog.Size = new Size(190, 41);
+            this.btnCatalog.TabIndex = 4;
+            this.btnCatalog.BackColor = Color.FromArgb(16, 37, 57);
+            this.btnCatalog.Text = "Course catalog";
+            this.btnCatalog.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.btnCatalog.ForeColor = Color.FromArgb(205, 219, 234);
+            this.btnCatalog.TextAlign = ContentAlignment.MiddleLeft;
+            this.btnCatalog.UseVisualStyleBackColor = false;
+            this.btnCatalog.FlatStyle = FlatStyle.Flat;
+            this.btnCatalog.FlatAppearance.BorderSize = 0;
+            this.btnCatalog.Cursor = Cursors.Hand;
+            this.btnCatalog.Padding = new Padding(8, 0, 0, 0);
+            this.btnCatalog.FlatAppearance.MouseOverBackColor = Color.FromArgb(41, 82, 117);
+            // btnOfferings
+            this.btnOfferings.Name = "btnOfferings";
+            this.btnOfferings.Click += new System.EventHandler(this.btnOfferings_Click);
+            this.btnOfferings.Location = new Point(20, 222);
+            this.btnOfferings.Size = new Size(190, 41);
+            this.btnOfferings.TabIndex = 5;
+            this.btnOfferings.BackColor = Color.FromArgb(16, 37, 57);
+            this.btnOfferings.Text = "Semester offerings";
+            this.btnOfferings.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.btnOfferings.ForeColor = Color.FromArgb(205, 219, 234);
+            this.btnOfferings.TextAlign = ContentAlignment.MiddleLeft;
+            this.btnOfferings.UseVisualStyleBackColor = false;
+            this.btnOfferings.FlatStyle = FlatStyle.Flat;
+            this.btnOfferings.FlatAppearance.BorderSize = 0;
+            this.btnOfferings.Cursor = Cursors.Hand;
+            this.btnOfferings.Padding = new Padding(8, 0, 0, 0);
+            this.btnOfferings.FlatAppearance.MouseOverBackColor = Color.FromArgb(41, 82, 117);
+            // btnSpecializations
+            this.btnSpecializations.Name = "btnSpecializations";
+            this.btnSpecializations.Click += new System.EventHandler(this.btnSpecializations_Click);
+            this.btnSpecializations.Location = new Point(20, 276);
+            this.btnSpecializations.Size = new Size(190, 41);
+            this.btnSpecializations.TabIndex = 6;
+            this.btnSpecializations.BackColor = Color.FromArgb(16, 37, 57);
+            this.btnSpecializations.Text = "Specializations";
+            this.btnSpecializations.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.btnSpecializations.ForeColor = Color.FromArgb(205, 219, 234);
+            this.btnSpecializations.TextAlign = ContentAlignment.MiddleLeft;
+            this.btnSpecializations.UseVisualStyleBackColor = false;
+            this.btnSpecializations.FlatStyle = FlatStyle.Flat;
+            this.btnSpecializations.FlatAppearance.BorderSize = 0;
+            this.btnSpecializations.Cursor = Cursors.Hand;
+            this.btnSpecializations.Padding = new Padding(8, 0, 0, 0);
+            this.btnSpecializations.FlatAppearance.MouseOverBackColor = Color.FromArgb(41, 82, 117);
+            // btnUsers
+            this.btnUsers.Name = "btnUsers";
+            this.btnUsers.Click += new System.EventHandler(this.btnUsers_Click);
+            this.btnUsers.Location = new Point(20, 330);
+            this.btnUsers.Size = new Size(190, 41);
+            this.btnUsers.TabIndex = 7;
+            this.btnUsers.BackColor = Color.FromArgb(33, 62, 85);
+            this.btnUsers.Text = "Users & assignments";
+            this.btnUsers.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.btnUsers.ForeColor = Color.FromArgb(255, 255, 255);
+            this.btnUsers.TextAlign = ContentAlignment.MiddleLeft;
+            this.btnUsers.UseVisualStyleBackColor = false;
+            this.btnUsers.FlatStyle = FlatStyle.Flat;
+            this.btnUsers.FlatAppearance.BorderSize = 0;
+            this.btnUsers.Cursor = Cursors.Hand;
+            this.btnUsers.Padding = new Padding(8, 0, 0, 0);
+            this.btnUsers.FlatAppearance.MouseOverBackColor = Color.FromArgb(41, 82, 117);
+            // pnlTopBar
+            this.pnlTopBar.Name = "pnlTopBar";
+            this.pnlTopBar.Location = new Point(230, 0);
+            this.pnlTopBar.Size = new Size(950, 58);
+            this.pnlTopBar.TabIndex = 1;
+            this.pnlTopBar.Anchor = AnchorStyles.Top | AnchorStyles.Right | AnchorStyles.Left;
+            this.pnlTopBar.BackColor = Color.FromArgb(255, 255, 255);
+            // lblBreadcrumb
+            this.lblBreadcrumb.Name = "lblBreadcrumb";
+            this.lblBreadcrumb.Location = new Point(29, 16);
+            this.lblBreadcrumb.Size = new Size(550, 26);
+            this.lblBreadcrumb.TabIndex = 0;
+            this.lblBreadcrumb.Text = "Administration  /  Manage Users";
+            this.lblBreadcrumb.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.lblBreadcrumb.ForeColor = Color.FromArgb(68, 87, 106);
+            this.lblBreadcrumb.TextAlign = ContentAlignment.MiddleLeft;
+            // btnSignOut
+            this.btnSignOut.Name = "btnSignOut";
+            this.btnSignOut.Click += new System.EventHandler(this.btnSignOut_Click);
+            this.btnSignOut.Location = new Point(824, 8);
+            this.btnSignOut.Size = new Size(98, 42);
+            this.btnSignOut.TabIndex = 1;
+            this.btnSignOut.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            this.btnSignOut.BackColor = Color.FromArgb(255, 255, 255);
+            this.btnSignOut.Text = "Sign out";
+            this.btnSignOut.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.btnSignOut.ForeColor = Color.FromArgb(22, 39, 62);
+            this.btnSignOut.TextAlign = ContentAlignment.MiddleCenter;
+            this.btnSignOut.UseVisualStyleBackColor = false;
+            this.btnSignOut.FlatStyle = FlatStyle.Flat;
+            this.btnSignOut.FlatAppearance.BorderSize = 0;
+            this.btnSignOut.Cursor = Cursors.Hand;
+            // pnlContent
+            this.pnlContent.Name = "pnlContent";
+            this.pnlContent.Location = new Point(262, 84);
+            this.pnlContent.Size = new Size(860, 630);
+            this.pnlContent.TabIndex = 2;
+            this.pnlContent.BackColor = Color.FromArgb(241, 245, 248);
+            // lblTitle
+            this.lblTitle.Name = "lblTitle";
+            this.lblTitle.Location = new Point(0, 0);
+            this.lblTitle.Size = new Size(508, 47);
+            this.lblTitle.TabIndex = 0;
+            this.lblTitle.Text = "Manage Users";
+            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 31F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.lblTitle.ForeColor = Color.FromArgb(22, 39, 62);
+            this.lblTitle.TextAlign = ContentAlignment.MiddleLeft;
+            // lblSubtitle
+            this.lblSubtitle.Name = "lblSubtitle";
+            this.lblSubtitle.Location = new Point(0, 49);
+            this.lblSubtitle.Size = new Size(855, 24);
+            this.lblSubtitle.TabIndex = 1;
+            this.lblSubtitle.Text = "Create and update student and adviser accounts and manage adviser assignments.";
+            this.lblSubtitle.Font = new Font("Segoe UI", 14F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.lblSubtitle.ForeColor = Color.FromArgb(82, 105, 136);
+            this.lblSubtitle.TextAlign = ContentAlignment.MiddleLeft;
+            // lblSearch
+            this.lblSearch.Name = "lblSearch";
+            this.lblSearch.Location = new Point(518, 5);
+            this.lblSearch.Size = new Size(67, 40);
+            this.lblSearch.TabIndex = 2;
+            this.lblSearch.Text = "Search";
+            this.lblSearch.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblSearch.ForeColor = Color.FromArgb(82, 105, 136);
+            this.lblSearch.TextAlign = ContentAlignment.MiddleLeft;
+            // pnlSearch
+            this.pnlSearch.Name = "pnlSearch";
+            this.pnlSearch.Location = new Point(581, 5);
+            this.pnlSearch.Size = new Size(278, 40);
+            this.pnlSearch.TabIndex = 3;
+            this.pnlSearch.BackColor = Color.FromArgb(255, 255, 255);
+            // txtSearch
+            this.txtSearch.Name = "txtSearch";
+            this.txtSearch.Location = new Point(10, 11);
+            this.txtSearch.Size = new Size(258, 22);
+            this.txtSearch.TabIndex = 0;
+            this.txtSearch.BackColor = Color.FromArgb(255, 255, 255);
+            this.txtSearch.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.txtSearch.AccessibleName = "Search name, email or ID";
+            this.txtSearch.BorderStyle = BorderStyle.None;
+            // pnlList
+            this.pnlList.Name = "pnlList";
+            this.pnlList.Location = new Point(0, 95);
+            this.pnlList.Size = new Size(860, 534);
+            this.pnlList.TabIndex = 4;
+            this.pnlList.BackColor = Color.FromArgb(241, 245, 248);
+            // pnlEditor
+            this.pnlEditor.Name = "pnlEditor";
+            this.pnlEditor.Location = new Point(0, 95);
+            this.pnlEditor.Size = new Size(860, 534);
+            this.pnlEditor.TabIndex = 5;
+            this.pnlEditor.BackColor = Color.FromArgb(241, 245, 248);
+            // pnlAssignment
+            this.pnlAssignment.Name = "pnlAssignment";
+            this.pnlAssignment.Location = new Point(0, 95);
+            this.pnlAssignment.Size = new Size(860, 534);
+            this.pnlAssignment.TabIndex = 6;
+            this.pnlAssignment.BackColor = Color.FromArgb(241, 245, 248);
+            // pnlTable
+            this.pnlTable.Name = "pnlTable";
+            this.pnlTable.Location = new Point(0, 0);
+            this.pnlTable.Size = new Size(860, 197);
+            this.pnlTable.TabIndex = 0;
+            this.pnlTable.BackColor = Color.FromArgb(255, 255, 255);
+            // pnlHeader
+            this.pnlHeader.Name = "pnlHeader";
+            this.pnlHeader.Location = new Point(1, 1);
+            this.pnlHeader.Size = new Size(858, 40);
+            this.pnlHeader.TabIndex = 0;
+            this.pnlHeader.BackColor = Color.FromArgb(234, 241, 246);
+            // lblHeadName
+            this.lblHeadName.Name = "lblHeadName";
+            this.lblHeadName.Location = new Point(13, 0);
+            this.lblHeadName.Size = new Size(280, 40);
+            this.lblHeadName.TabIndex = 0;
+            this.lblHeadName.Text = "NAME";
+            this.lblHeadName.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.lblHeadName.ForeColor = Color.FromArgb(82, 105, 136);
+            this.lblHeadName.TextAlign = ContentAlignment.MiddleLeft;
+            // lblHeadRole
+            this.lblHeadRole.Name = "lblHeadRole";
+            this.lblHeadRole.Location = new Point(303, 0);
+            this.lblHeadRole.Size = new Size(158, 40);
+            this.lblHeadRole.TabIndex = 1;
+            this.lblHeadRole.Text = "ROLE";
+            this.lblHeadRole.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.lblHeadRole.ForeColor = Color.FromArgb(82, 105, 136);
+            this.lblHeadRole.TextAlign = ContentAlignment.MiddleLeft;
+            // lblHeadStatus
+            this.lblHeadStatus.Name = "lblHeadStatus";
+            this.lblHeadStatus.Location = new Point(470, 0);
+            this.lblHeadStatus.Size = new Size(155, 40);
+            this.lblHeadStatus.TabIndex = 2;
+            this.lblHeadStatus.Text = "STATUS";
+            this.lblHeadStatus.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.lblHeadStatus.ForeColor = Color.FromArgb(82, 105, 136);
+            this.lblHeadStatus.TextAlign = ContentAlignment.MiddleLeft;
+            // lblHeadAction
+            this.lblHeadAction.Name = "lblHeadAction";
+            this.lblHeadAction.Location = new Point(636, 0);
+            this.lblHeadAction.Size = new Size(185, 40);
+            this.lblHeadAction.TabIndex = 3;
+            this.lblHeadAction.Text = "ACTION";
+            this.lblHeadAction.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.lblHeadAction.ForeColor = Color.FromArgb(82, 105, 136);
+            this.lblHeadAction.TextAlign = ContentAlignment.MiddleLeft;
+            // pnlRows
+            this.pnlRows.Name = "pnlRows";
+            this.pnlRows.Location = new Point(1, 41);
+            this.pnlRows.Size = new Size(858, 155);
+            this.pnlRows.TabIndex = 1;
+            this.pnlRows.BackColor = Color.FromArgb(255, 255, 255);
+            // btnAdd
+            this.btnAdd.Name = "btnAdd";
+            this.btnAdd.Click += new System.EventHandler(this.btnAdd_Click);
+            this.btnAdd.Location = new Point(0, 211);
+            this.btnAdd.Size = new Size(155, 42);
+            this.btnAdd.TabIndex = 1;
+            this.btnAdd.BackColor = Color.FromArgb(6, 104, 95);
+            this.btnAdd.Text = "Add account";
+            this.btnAdd.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.btnAdd.ForeColor = Color.FromArgb(255, 255, 255);
+            this.btnAdd.TextAlign = ContentAlignment.MiddleCenter;
+            this.btnAdd.UseVisualStyleBackColor = false;
+            this.btnAdd.FlatStyle = FlatStyle.Flat;
+            this.btnAdd.FlatAppearance.BorderSize = 0;
+            this.btnAdd.Cursor = Cursors.Hand;
+            // btnAssign
+            this.btnAssign.Name = "btnAssign";
+            this.btnAssign.Click += new System.EventHandler(this.btnAssign_Click);
+            this.btnAssign.Location = new Point(165, 211);
+            this.btnAssign.Size = new Size(164, 42);
+            this.btnAssign.TabIndex = 2;
+            this.btnAssign.BackColor = Color.FromArgb(255, 255, 255);
+            this.btnAssign.Text = "Assign advisers";
+            this.btnAssign.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.btnAssign.ForeColor = Color.FromArgb(22, 39, 62);
+            this.btnAssign.TextAlign = ContentAlignment.MiddleCenter;
+            this.btnAssign.UseVisualStyleBackColor = false;
+            this.btnAssign.FlatStyle = FlatStyle.Flat;
+            this.btnAssign.FlatAppearance.BorderSize = 0;
+            this.btnAssign.Cursor = Cursors.Hand;
+            // btnPrevious
+            this.btnPrevious.Name = "btnPrevious";
+            this.btnPrevious.Click += new System.EventHandler(this.btnPrevious_Click);
+            this.btnPrevious.Location = new Point(551, 211);
+            this.btnPrevious.Size = new Size(93, 42);
+            this.btnPrevious.TabIndex = 3;
+            this.btnPrevious.BackColor = Color.FromArgb(255, 255, 255);
+            this.btnPrevious.Text = "Previous";
+            this.btnPrevious.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.btnPrevious.ForeColor = Color.FromArgb(22, 39, 62);
+            this.btnPrevious.TextAlign = ContentAlignment.MiddleCenter;
+            this.btnPrevious.UseVisualStyleBackColor = false;
+            this.btnPrevious.FlatStyle = FlatStyle.Flat;
+            this.btnPrevious.FlatAppearance.BorderSize = 0;
+            this.btnPrevious.Cursor = Cursors.Hand;
+            // btnNext
+            this.btnNext.Name = "btnNext";
+            this.btnNext.Click += new System.EventHandler(this.btnNext_Click);
+            this.btnNext.Location = new Point(776, 211);
+            this.btnNext.Size = new Size(84, 42);
+            this.btnNext.TabIndex = 4;
+            this.btnNext.BackColor = Color.FromArgb(255, 255, 255);
+            this.btnNext.Text = "Next";
+            this.btnNext.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.btnNext.ForeColor = Color.FromArgb(22, 39, 62);
+            this.btnNext.TextAlign = ContentAlignment.MiddleCenter;
+            this.btnNext.UseVisualStyleBackColor = false;
+            this.btnNext.FlatStyle = FlatStyle.Flat;
+            this.btnNext.FlatAppearance.BorderSize = 0;
+            this.btnNext.Cursor = Cursors.Hand;
+            // lblPage
+            this.lblPage.Name = "lblPage";
+            this.lblPage.Location = new Point(644, 211);
+            this.lblPage.Size = new Size(132, 42);
+            this.lblPage.TabIndex = 5;
+            this.lblPage.Text = "1 / 1";
+            this.lblPage.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.lblPage.ForeColor = Color.FromArgb(82, 105, 136);
+            this.lblPage.TextAlign = ContentAlignment.MiddleCenter;
+            // pnlDetails
+            this.pnlDetails.Name = "pnlDetails";
+            this.pnlDetails.Location = new Point(0, 0);
+            this.pnlDetails.Size = new Size(860, 364);
+            this.pnlDetails.TabIndex = 0;
+            this.pnlDetails.BackColor = Color.FromArgb(255, 255, 255);
+            // lblDetails
+            this.lblDetails.Name = "lblDetails";
+            this.lblDetails.Location = new Point(15, 13);
+            this.lblDetails.Size = new Size(820, 28);
+            this.lblDetails.TabIndex = 0;
+            this.lblDetails.Text = "Account details";
+            this.lblDetails.Font = new Font("Segoe UI", 17F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblDetails.ForeColor = Color.FromArgb(22, 39, 62);
+            this.lblDetails.TextAlign = ContentAlignment.MiddleLeft;
+            // lblName
+            this.lblName.Name = "lblName";
+            this.lblName.Location = new Point(15, 44);
+            this.lblName.Size = new Size(408, 22);
+            this.lblName.TabIndex = 1;
+            this.lblName.Text = "Display name";
+            this.lblName.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblName.ForeColor = Color.FromArgb(22, 39, 62);
+            this.lblName.TextAlign = ContentAlignment.MiddleLeft;
+            // pnlName
+            this.pnlName.Name = "pnlName";
+            this.pnlName.Location = new Point(17, 68);
+            this.pnlName.Size = new Size(408, 40);
+            this.pnlName.TabIndex = 2;
+            this.pnlName.BackColor = Color.FromArgb(241, 245, 248);
+            // txtName
+            this.txtName.Name = "txtName";
+            this.txtName.Location = new Point(10, 11);
+            this.txtName.Size = new Size(388, 22);
+            this.txtName.TabIndex = 0;
+            this.txtName.BackColor = Color.FromArgb(241, 245, 248);
+            this.txtName.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.txtName.AccessibleName = "Display name";
+            this.txtName.BorderStyle = BorderStyle.None;
+            // lblEmail
+            this.lblEmail.Name = "lblEmail";
+            this.lblEmail.Location = new Point(435, 44);
+            this.lblEmail.Size = new Size(408, 22);
+            this.lblEmail.TabIndex = 3;
+            this.lblEmail.Text = "BIT email";
+            this.lblEmail.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblEmail.ForeColor = Color.FromArgb(22, 39, 62);
+            this.lblEmail.TextAlign = ContentAlignment.MiddleLeft;
+            // pnlEmail
+            this.pnlEmail.Name = "pnlEmail";
+            this.pnlEmail.Location = new Point(437, 68);
+            this.pnlEmail.Size = new Size(408, 40);
+            this.pnlEmail.TabIndex = 4;
+            this.pnlEmail.BackColor = Color.FromArgb(241, 245, 248);
+            // txtEmail
+            this.txtEmail.Name = "txtEmail";
+            this.txtEmail.Location = new Point(10, 11);
+            this.txtEmail.Size = new Size(388, 22);
+            this.txtEmail.TabIndex = 0;
+            this.txtEmail.BackColor = Color.FromArgb(241, 245, 248);
+            this.txtEmail.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.txtEmail.AccessibleName = "BIT email";
+            this.txtEmail.BorderStyle = BorderStyle.None;
+            // lblRole
+            this.lblRole.Name = "lblRole";
+            this.lblRole.Location = new Point(15, 120);
+            this.lblRole.Size = new Size(408, 22);
+            this.lblRole.TabIndex = 5;
+            this.lblRole.Text = "Role";
+            this.lblRole.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblRole.ForeColor = Color.FromArgb(22, 39, 62);
+            this.lblRole.TextAlign = ContentAlignment.MiddleLeft;
+            // pnlRole
+            this.pnlRole.Name = "pnlRole";
+            this.pnlRole.Location = new Point(17, 144);
+            this.pnlRole.Size = new Size(408, 40);
+            this.pnlRole.TabIndex = 6;
+            this.pnlRole.BackColor = Color.FromArgb(241, 245, 248);
+            // cmbRole
+            this.cmbRole.Name = "cmbRole";
+            this.cmbRole.Location = new Point(10, 9);
+            this.cmbRole.Size = new Size(388, 22);
+            this.cmbRole.TabIndex = 0;
+            this.cmbRole.BackColor = Color.FromArgb(241, 245, 248);
+            this.cmbRole.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.cmbRole.AccessibleName = "Role";
+            this.cmbRole.DropDownStyle = ComboBoxStyle.DropDownList;
+            this.cmbRole.FlatStyle = FlatStyle.Flat;
+            // lblStatus
+            this.lblStatus.Name = "lblStatus";
+            this.lblStatus.Location = new Point(435, 120);
+            this.lblStatus.Size = new Size(408, 22);
+            this.lblStatus.TabIndex = 7;
+            this.lblStatus.Text = "Account status";
+            this.lblStatus.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblStatus.ForeColor = Color.FromArgb(22, 39, 62);
+            this.lblStatus.TextAlign = ContentAlignment.MiddleLeft;
+            // pnlStatus
+            this.pnlStatus.Name = "pnlStatus";
+            this.pnlStatus.Location = new Point(437, 144);
+            this.pnlStatus.Size = new Size(408, 40);
+            this.pnlStatus.TabIndex = 8;
+            this.pnlStatus.BackColor = Color.FromArgb(241, 245, 248);
+            // cmbStatus
+            this.cmbStatus.Name = "cmbStatus";
+            this.cmbStatus.Location = new Point(10, 9);
+            this.cmbStatus.Size = new Size(388, 22);
+            this.cmbStatus.TabIndex = 0;
+            this.cmbStatus.BackColor = Color.FromArgb(241, 245, 248);
+            this.cmbStatus.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.cmbStatus.AccessibleName = "Account status";
+            this.cmbStatus.DropDownStyle = ComboBoxStyle.DropDownList;
+            this.cmbStatus.FlatStyle = FlatStyle.Flat;
+            // lblId
+            this.lblId.Name = "lblId";
+            this.lblId.Location = new Point(15, 196);
+            this.lblId.Size = new Size(408, 22);
+            this.lblId.TabIndex = 9;
+            this.lblId.Text = "Student ID";
+            this.lblId.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblId.ForeColor = Color.FromArgb(22, 39, 62);
+            this.lblId.TextAlign = ContentAlignment.MiddleLeft;
+            // pnlId
+            this.pnlId.Name = "pnlId";
+            this.pnlId.Location = new Point(17, 220);
+            this.pnlId.Size = new Size(408, 40);
+            this.pnlId.TabIndex = 10;
+            this.pnlId.BackColor = Color.FromArgb(241, 245, 248);
+            // txtId
+            this.txtId.Name = "txtId";
+            this.txtId.Location = new Point(10, 11);
+            this.txtId.Size = new Size(388, 22);
+            this.txtId.TabIndex = 0;
+            this.txtId.BackColor = Color.FromArgb(241, 245, 248);
+            this.txtId.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.txtId.AccessibleName = "Student ID";
+            this.txtId.BorderStyle = BorderStyle.None;
+            // lblMajor
+            this.lblMajor.Name = "lblMajor";
+            this.lblMajor.Location = new Point(435, 196);
+            this.lblMajor.Size = new Size(408, 22);
+            this.lblMajor.TabIndex = 11;
+            this.lblMajor.Text = "Specialization";
+            this.lblMajor.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblMajor.ForeColor = Color.FromArgb(22, 39, 62);
+            this.lblMajor.TextAlign = ContentAlignment.MiddleLeft;
+            // pnlMajor
+            this.pnlMajor.Name = "pnlMajor";
+            this.pnlMajor.Location = new Point(437, 220);
+            this.pnlMajor.Size = new Size(408, 40);
+            this.pnlMajor.TabIndex = 12;
+            this.pnlMajor.BackColor = Color.FromArgb(241, 245, 248);
+            // cmbMajor
+            this.cmbMajor.Name = "cmbMajor";
+            this.cmbMajor.Location = new Point(10, 9);
+            this.cmbMajor.Size = new Size(388, 22);
+            this.cmbMajor.TabIndex = 0;
+            this.cmbMajor.BackColor = Color.FromArgb(241, 245, 248);
+            this.cmbMajor.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.cmbMajor.AccessibleName = "Specialization";
+            this.cmbMajor.DropDownStyle = ComboBoxStyle.DropDownList;
+            this.cmbMajor.FlatStyle = FlatStyle.Flat;
+            // lblPassword
+            this.lblPassword.Name = "lblPassword";
+            this.lblPassword.Location = new Point(15, 272);
+            this.lblPassword.Size = new Size(408, 22);
+            this.lblPassword.TabIndex = 13;
+            this.lblPassword.Text = "Password";
+            this.lblPassword.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblPassword.ForeColor = Color.FromArgb(22, 39, 62);
+            this.lblPassword.TextAlign = ContentAlignment.MiddleLeft;
+            // pnlPassword
+            this.pnlPassword.Name = "pnlPassword";
+            this.pnlPassword.Location = new Point(17, 296);
+            this.pnlPassword.Size = new Size(408, 40);
+            this.pnlPassword.TabIndex = 14;
+            this.pnlPassword.BackColor = Color.FromArgb(241, 245, 248);
+            // txtPassword
+            this.txtPassword.Name = "txtPassword";
+            this.txtPassword.Location = new Point(10, 11);
+            this.txtPassword.Size = new Size(388, 22);
+            this.txtPassword.TabIndex = 0;
+            this.txtPassword.BackColor = Color.FromArgb(241, 245, 248);
+            this.txtPassword.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.txtPassword.AccessibleName = "Password";
+            this.txtPassword.BorderStyle = BorderStyle.None;
+            // lblConfirm
+            this.lblConfirm.Name = "lblConfirm";
+            this.lblConfirm.Location = new Point(435, 272);
+            this.lblConfirm.Size = new Size(408, 22);
+            this.lblConfirm.TabIndex = 15;
+            this.lblConfirm.Text = "Confirm password";
+            this.lblConfirm.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblConfirm.ForeColor = Color.FromArgb(22, 39, 62);
+            this.lblConfirm.TextAlign = ContentAlignment.MiddleLeft;
+            // pnlConfirm
+            this.pnlConfirm.Name = "pnlConfirm";
+            this.pnlConfirm.Location = new Point(437, 296);
+            this.pnlConfirm.Size = new Size(408, 40);
+            this.pnlConfirm.TabIndex = 16;
+            this.pnlConfirm.BackColor = Color.FromArgb(241, 245, 248);
+            // txtConfirm
+            this.txtConfirm.Name = "txtConfirm";
+            this.txtConfirm.Location = new Point(10, 11);
+            this.txtConfirm.Size = new Size(388, 22);
+            this.txtConfirm.TabIndex = 0;
+            this.txtConfirm.BackColor = Color.FromArgb(241, 245, 248);
+            this.txtConfirm.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.txtConfirm.AccessibleName = "Confirm password";
+            this.txtConfirm.BorderStyle = BorderStyle.None;
+            // btnRemove
+            this.btnRemove.Name = "btnRemove";
+            this.btnRemove.Click += new System.EventHandler(this.btnRemove_Click);
+            this.btnRemove.Location = new Point(693, 379);
+            this.btnRemove.Size = new Size(167, 42);
+            this.btnRemove.TabIndex = 1;
+            this.btnRemove.BackColor = Color.FromArgb(255, 255, 255);
+            this.btnRemove.Text = "Remove account";
+            this.btnRemove.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.btnRemove.ForeColor = Color.FromArgb(171, 48, 48);
+            this.btnRemove.TextAlign = ContentAlignment.MiddleCenter;
+            this.btnRemove.UseVisualStyleBackColor = false;
+            this.btnRemove.FlatStyle = FlatStyle.Flat;
+            this.btnRemove.FlatAppearance.BorderSize = 0;
+            this.btnRemove.Cursor = Cursors.Hand;
+            // btnSaveDetails
+            this.btnSaveDetails.Name = "btnSaveDetails";
+            this.btnSaveDetails.Click += new System.EventHandler(this.btnSaveDetails_Click);
+            this.btnSaveDetails.Location = new Point(0, 379);
+            this.btnSaveDetails.Size = new Size(166, 42);
+            this.btnSaveDetails.TabIndex = 2;
+            this.btnSaveDetails.BackColor = Color.FromArgb(6, 104, 95);
+            this.btnSaveDetails.Text = "Save account";
+            this.btnSaveDetails.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.btnSaveDetails.ForeColor = Color.FromArgb(255, 255, 255);
+            this.btnSaveDetails.TextAlign = ContentAlignment.MiddleCenter;
+            this.btnSaveDetails.UseVisualStyleBackColor = false;
+            this.btnSaveDetails.FlatStyle = FlatStyle.Flat;
+            this.btnSaveDetails.FlatAppearance.BorderSize = 0;
+            this.btnSaveDetails.Cursor = Cursors.Hand;
+            // btnCancelDetails
+            this.btnCancelDetails.Name = "btnCancelDetails";
+            this.btnCancelDetails.Click += new System.EventHandler(this.btnCancelDetails_Click);
+            this.btnCancelDetails.Location = new Point(176, 379);
+            this.btnCancelDetails.Size = new Size(110, 42);
+            this.btnCancelDetails.TabIndex = 3;
+            this.btnCancelDetails.BackColor = Color.FromArgb(255, 255, 255);
+            this.btnCancelDetails.Text = "Cancel";
+            this.btnCancelDetails.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.btnCancelDetails.ForeColor = Color.FromArgb(22, 39, 62);
+            this.btnCancelDetails.TextAlign = ContentAlignment.MiddleCenter;
+            this.btnCancelDetails.UseVisualStyleBackColor = false;
+            this.btnCancelDetails.FlatStyle = FlatStyle.Flat;
+            this.btnCancelDetails.FlatAppearance.BorderSize = 0;
+            this.btnCancelDetails.Cursor = Cursors.Hand;
+            // pnlChoice
+            this.pnlChoice.Name = "pnlChoice";
+            this.pnlChoice.Location = new Point(0, 0);
+            this.pnlChoice.Size = new Size(860, 157);
+            this.pnlChoice.TabIndex = 0;
+            this.pnlChoice.BackColor = Color.FromArgb(255, 255, 255);
+            // lblChoice
+            this.lblChoice.Name = "lblChoice";
+            this.lblChoice.Location = new Point(15, 13);
+            this.lblChoice.Size = new Size(820, 28);
+            this.lblChoice.TabIndex = 0;
+            this.lblChoice.Text = "Adviser assignment";
+            this.lblChoice.Font = new Font("Segoe UI", 17F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblChoice.ForeColor = Color.FromArgb(22, 39, 62);
+            this.lblChoice.TextAlign = ContentAlignment.MiddleLeft;
+            // lblStudent
+            this.lblStudent.Name = "lblStudent";
+            this.lblStudent.Location = new Point(15, 44);
+            this.lblStudent.Size = new Size(408, 22);
+            this.lblStudent.TabIndex = 1;
+            this.lblStudent.Text = "Student";
+            this.lblStudent.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblStudent.ForeColor = Color.FromArgb(22, 39, 62);
+            this.lblStudent.TextAlign = ContentAlignment.MiddleLeft;
+            // pnlStudent
+            this.pnlStudent.Name = "pnlStudent";
+            this.pnlStudent.Location = new Point(17, 68);
+            this.pnlStudent.Size = new Size(408, 40);
+            this.pnlStudent.TabIndex = 2;
+            this.pnlStudent.BackColor = Color.FromArgb(241, 245, 248);
+            // cmbStudent
+            this.cmbStudent.Name = "cmbStudent";
+            this.cmbStudent.Location = new Point(10, 9);
+            this.cmbStudent.Size = new Size(388, 22);
+            this.cmbStudent.TabIndex = 0;
+            this.cmbStudent.BackColor = Color.FromArgb(241, 245, 248);
+            this.cmbStudent.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.cmbStudent.AccessibleName = "Student";
+            this.cmbStudent.DropDownStyle = ComboBoxStyle.DropDownList;
+            this.cmbStudent.FlatStyle = FlatStyle.Flat;
+            // lblAdviser
+            this.lblAdviser.Name = "lblAdviser";
+            this.lblAdviser.Location = new Point(435, 44);
+            this.lblAdviser.Size = new Size(408, 22);
+            this.lblAdviser.TabIndex = 3;
+            this.lblAdviser.Text = "Adviser";
+            this.lblAdviser.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.lblAdviser.ForeColor = Color.FromArgb(22, 39, 62);
+            this.lblAdviser.TextAlign = ContentAlignment.MiddleLeft;
+            // pnlAdviser
+            this.pnlAdviser.Name = "pnlAdviser";
+            this.pnlAdviser.Location = new Point(437, 68);
+            this.pnlAdviser.Size = new Size(408, 40);
+            this.pnlAdviser.TabIndex = 4;
+            this.pnlAdviser.BackColor = Color.FromArgb(241, 245, 248);
+            // cmbAdviser
+            this.cmbAdviser.Name = "cmbAdviser";
+            this.cmbAdviser.Location = new Point(10, 9);
+            this.cmbAdviser.Size = new Size(388, 22);
+            this.cmbAdviser.TabIndex = 0;
+            this.cmbAdviser.BackColor = Color.FromArgb(241, 245, 248);
+            this.cmbAdviser.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.cmbAdviser.AccessibleName = "Adviser";
+            this.cmbAdviser.DropDownStyle = ComboBoxStyle.DropDownList;
+            this.cmbAdviser.FlatStyle = FlatStyle.Flat;
+            // lblCurrent
+            this.lblCurrent.Name = "lblCurrent";
+            this.lblCurrent.Location = new Point(15, 116);
+            this.lblCurrent.Size = new Size(820, 28);
+            this.lblCurrent.TabIndex = 5;
+            this.lblCurrent.Text = "Current adviser";
+            this.lblCurrent.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.lblCurrent.ForeColor = Color.FromArgb(82, 105, 136);
+            this.lblCurrent.TextAlign = ContentAlignment.MiddleLeft;
+            // btnSaveChoice
+            this.btnSaveChoice.Name = "btnSaveChoice";
+            this.btnSaveChoice.Click += new System.EventHandler(this.btnSaveChoice_Click);
+            this.btnSaveChoice.Location = new Point(0, 172);
+            this.btnSaveChoice.Size = new Size(166, 42);
+            this.btnSaveChoice.TabIndex = 1;
+            this.btnSaveChoice.BackColor = Color.FromArgb(6, 104, 95);
+            this.btnSaveChoice.Text = "Save assignment";
+            this.btnSaveChoice.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.btnSaveChoice.ForeColor = Color.FromArgb(255, 255, 255);
+            this.btnSaveChoice.TextAlign = ContentAlignment.MiddleCenter;
+            this.btnSaveChoice.UseVisualStyleBackColor = false;
+            this.btnSaveChoice.FlatStyle = FlatStyle.Flat;
+            this.btnSaveChoice.FlatAppearance.BorderSize = 0;
+            this.btnSaveChoice.Cursor = Cursors.Hand;
+            // btnCancelChoice
+            this.btnCancelChoice.Name = "btnCancelChoice";
+            this.btnCancelChoice.Click += new System.EventHandler(this.btnCancelChoice_Click);
+            this.btnCancelChoice.Location = new Point(176, 172);
+            this.btnCancelChoice.Size = new Size(110, 42);
+            this.btnCancelChoice.TabIndex = 2;
+            this.btnCancelChoice.BackColor = Color.FromArgb(255, 255, 255);
+            this.btnCancelChoice.Text = "Cancel";
+            this.btnCancelChoice.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.btnCancelChoice.ForeColor = Color.FromArgb(22, 39, 62);
+            this.btnCancelChoice.TextAlign = ContentAlignment.MiddleCenter;
+            this.btnCancelChoice.UseVisualStyleBackColor = false;
+            this.btnCancelChoice.FlatStyle = FlatStyle.Flat;
+            this.btnCancelChoice.FlatAppearance.BorderSize = 0;
+            this.btnCancelChoice.Cursor = Cursors.Hand;
+            this.pnlAssignment.Visible = false;
+            this.pnlEditor.Visible = false;
+            this.Controls.Add(this.pnlSidebar);
+            this.Controls.Add(this.pnlTopBar);
+            this.Controls.Add(this.pnlContent);
             this.pnlSidebar.Controls.Add(this.lblBrand);
             this.pnlSidebar.Controls.Add(this.lblInstitute);
             this.pnlSidebar.Controls.Add(this.lblAdminRole);
@@ -125,176 +823,8 @@ namespace SCAIS
             this.pnlSidebar.Controls.Add(this.btnOfferings);
             this.pnlSidebar.Controls.Add(this.btnSpecializations);
             this.pnlSidebar.Controls.Add(this.btnUsers);
-            this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
-            this.pnlSidebar.Name = "pnlSidebar";
-            this.pnlSidebar.Size = new System.Drawing.Size(230, 780);
-            this.pnlSidebar.TabIndex = 0;
-            // 
-            // lblBrand
-            // 
-            this.lblBrand.Font = new System.Drawing.Font("Segoe UI", 24F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblBrand.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.lblBrand.Location = new System.Drawing.Point(17, 16);
-            this.lblBrand.Name = "lblBrand";
-            this.lblBrand.Size = new System.Drawing.Size(198, 35);
-            this.lblBrand.TabIndex = 0;
-            this.lblBrand.Text = "SCAIS";
-            this.lblBrand.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblInstitute
-            // 
-            this.lblInstitute.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblInstitute.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(190)))), ((int)(((byte)(208)))), ((int)(((byte)(226)))));
-            this.lblInstitute.Location = new System.Drawing.Point(18, 58);
-            this.lblInstitute.Name = "lblInstitute";
-            this.lblInstitute.Size = new System.Drawing.Size(210, 21);
-            this.lblInstitute.TabIndex = 1;
-            this.lblInstitute.Text = "Bahrain Institute of Technology";
-            this.lblInstitute.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblAdminRole
-            // 
-            this.lblAdminRole.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblAdminRole.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(165)))), ((int)(((byte)(187)))), ((int)(((byte)(208)))));
-            this.lblAdminRole.Location = new System.Drawing.Point(18, 84);
-            this.lblAdminRole.Name = "lblAdminRole";
-            this.lblAdminRole.Size = new System.Drawing.Size(198, 21);
-            this.lblAdminRole.TabIndex = 2;
-            this.lblAdminRole.Text = "ADMINISTRATOR";
-            this.lblAdminRole.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // btnDashboard
-            // 
-            this.btnDashboard.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(37)))), ((int)(((byte)(57)))));
-            this.btnDashboard.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnDashboard.FlatAppearance.BorderSize = 0;
-            this.btnDashboard.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(82)))), ((int)(((byte)(117)))));
-            this.btnDashboard.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnDashboard.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.btnDashboard.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(205)))), ((int)(((byte)(219)))), ((int)(((byte)(234)))));
-            this.btnDashboard.Location = new System.Drawing.Point(20, 114);
-            this.btnDashboard.Name = "btnDashboard";
-            this.btnDashboard.Padding = new System.Windows.Forms.Padding(8, 0, 0, 0);
-            this.btnDashboard.Size = new System.Drawing.Size(190, 41);
-            this.btnDashboard.TabIndex = 3;
-            this.btnDashboard.Text = "Dashboard";
-            this.btnDashboard.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnDashboard.UseVisualStyleBackColor = false;
-            // 
-            // btnCatalog
-            // 
-            this.btnCatalog.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(37)))), ((int)(((byte)(57)))));
-            this.btnCatalog.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCatalog.FlatAppearance.BorderSize = 0;
-            this.btnCatalog.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(82)))), ((int)(((byte)(117)))));
-            this.btnCatalog.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCatalog.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.btnCatalog.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(205)))), ((int)(((byte)(219)))), ((int)(((byte)(234)))));
-            this.btnCatalog.Location = new System.Drawing.Point(20, 168);
-            this.btnCatalog.Name = "btnCatalog";
-            this.btnCatalog.Padding = new System.Windows.Forms.Padding(8, 0, 0, 0);
-            this.btnCatalog.Size = new System.Drawing.Size(190, 41);
-            this.btnCatalog.TabIndex = 4;
-            this.btnCatalog.Text = "Course Catalog";
-            this.btnCatalog.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnCatalog.UseVisualStyleBackColor = false;
-            // 
-            // btnOfferings
-            // 
-            this.btnOfferings.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(37)))), ((int)(((byte)(57)))));
-            this.btnOfferings.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnOfferings.FlatAppearance.BorderSize = 0;
-            this.btnOfferings.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(82)))), ((int)(((byte)(117)))));
-            this.btnOfferings.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnOfferings.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.btnOfferings.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(205)))), ((int)(((byte)(219)))), ((int)(((byte)(234)))));
-            this.btnOfferings.Location = new System.Drawing.Point(20, 222);
-            this.btnOfferings.Name = "btnOfferings";
-            this.btnOfferings.Padding = new System.Windows.Forms.Padding(8, 0, 0, 0);
-            this.btnOfferings.Size = new System.Drawing.Size(190, 41);
-            this.btnOfferings.TabIndex = 5;
-            this.btnOfferings.Text = "Semester Offerings";
-            this.btnOfferings.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnOfferings.UseVisualStyleBackColor = false;
-            // 
-            // btnSpecializations
-            // 
-            this.btnSpecializations.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(37)))), ((int)(((byte)(57)))));
-            this.btnSpecializations.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnSpecializations.FlatAppearance.BorderSize = 0;
-            this.btnSpecializations.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(82)))), ((int)(((byte)(117)))));
-            this.btnSpecializations.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSpecializations.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.btnSpecializations.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(205)))), ((int)(((byte)(219)))), ((int)(((byte)(234)))));
-            this.btnSpecializations.Location = new System.Drawing.Point(20, 276);
-            this.btnSpecializations.Name = "btnSpecializations";
-            this.btnSpecializations.Padding = new System.Windows.Forms.Padding(8, 0, 0, 0);
-            this.btnSpecializations.Size = new System.Drawing.Size(190, 41);
-            this.btnSpecializations.TabIndex = 6;
-            this.btnSpecializations.Text = "Specializations";
-            this.btnSpecializations.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnSpecializations.UseVisualStyleBackColor = false;
-            // 
-            // btnUsers
-            // 
-            this.btnUsers.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(62)))), ((int)(((byte)(85)))));
-            this.btnUsers.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnUsers.FlatAppearance.BorderSize = 0;
-            this.btnUsers.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(82)))), ((int)(((byte)(117)))));
-            this.btnUsers.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnUsers.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.btnUsers.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnUsers.Location = new System.Drawing.Point(20, 330);
-            this.btnUsers.Name = "btnUsers";
-            this.btnUsers.Padding = new System.Windows.Forms.Padding(8, 0, 0, 0);
-            this.btnUsers.Size = new System.Drawing.Size(190, 41);
-            this.btnUsers.TabIndex = 7;
-            this.btnUsers.Text = "Users & Assignments";
-            this.btnUsers.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnUsers.UseVisualStyleBackColor = false;
-            // 
-            // pnlTopBar
-            // 
-            this.pnlTopBar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.pnlTopBar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.pnlTopBar.Controls.Add(this.lblBreadcrumb);
             this.pnlTopBar.Controls.Add(this.btnSignOut);
-            this.pnlTopBar.Location = new System.Drawing.Point(230, 0);
-            this.pnlTopBar.Name = "pnlTopBar";
-            this.pnlTopBar.Size = new System.Drawing.Size(950, 58);
-            this.pnlTopBar.TabIndex = 1;
-            // 
-            // lblBreadcrumb
-            // 
-            this.lblBreadcrumb.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblBreadcrumb.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(87)))), ((int)(((byte)(106)))));
-            this.lblBreadcrumb.Location = new System.Drawing.Point(29, 16);
-            this.lblBreadcrumb.Name = "lblBreadcrumb";
-            this.lblBreadcrumb.Size = new System.Drawing.Size(550, 26);
-            this.lblBreadcrumb.TabIndex = 0;
-            this.lblBreadcrumb.Text = "Admistrator  /  Users & assignments";
-            this.lblBreadcrumb.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // btnSignOut
-            // 
-            this.btnSignOut.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnSignOut.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnSignOut.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnSignOut.FlatAppearance.BorderSize = 0;
-            this.btnSignOut.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSignOut.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.btnSignOut.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.btnSignOut.Location = new System.Drawing.Point(824, 8);
-            this.btnSignOut.Name = "btnSignOut";
-            this.btnSignOut.Size = new System.Drawing.Size(98, 42);
-            this.btnSignOut.TabIndex = 1;
-            this.btnSignOut.Text = "Sign out";
-            this.btnSignOut.UseVisualStyleBackColor = false;
-            // 
-            // pnlContent
-            // 
-            this.pnlContent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlContent.Controls.Add(this.lblTitle);
             this.pnlContent.Controls.Add(this.lblSubtitle);
             this.pnlContent.Controls.Add(this.lblSearch);
@@ -302,239 +832,23 @@ namespace SCAIS
             this.pnlContent.Controls.Add(this.pnlList);
             this.pnlContent.Controls.Add(this.pnlEditor);
             this.pnlContent.Controls.Add(this.pnlAssignment);
-            this.pnlContent.Location = new System.Drawing.Point(262, 84);
-            this.pnlContent.Name = "pnlContent";
-            this.pnlContent.Size = new System.Drawing.Size(860, 630);
-            this.pnlContent.TabIndex = 2;
-            // 
-            // lblTitle
-            // 
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 31F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblTitle.Location = new System.Drawing.Point(0, 0);
-            this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(508, 47);
-            this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "Manage Users";
-            this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblSubtitle
-            // 
-            this.lblSubtitle.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(82)))), ((int)(((byte)(105)))), ((int)(((byte)(136)))));
-            this.lblSubtitle.Location = new System.Drawing.Point(0, 49);
-            this.lblSubtitle.Name = "lblSubtitle";
-            this.lblSubtitle.Size = new System.Drawing.Size(855, 24);
-            this.lblSubtitle.TabIndex = 1;
-            this.lblSubtitle.Text = "Create and update student and adviser accounts and manage adviser assignments.";
-            this.lblSubtitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblSearch
-            // 
-            this.lblSearch.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblSearch.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(82)))), ((int)(((byte)(105)))), ((int)(((byte)(136)))));
-            this.lblSearch.Location = new System.Drawing.Point(518, 5);
-            this.lblSearch.Name = "lblSearch";
-            this.lblSearch.Size = new System.Drawing.Size(67, 40);
-            this.lblSearch.TabIndex = 2;
-            this.lblSearch.Text = "Search";
-            this.lblSearch.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlSearch
-            // 
-            this.pnlSearch.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.pnlSearch.Controls.Add(this.txtSearch);
-            this.pnlSearch.Location = new System.Drawing.Point(581, 5);
-            this.pnlSearch.Name = "pnlSearch";
-            this.pnlSearch.Size = new System.Drawing.Size(278, 40);
-            this.pnlSearch.TabIndex = 3;
-            // 
-            // txtSearch
-            // 
-            this.txtSearch.AccessibleName = "Search name, email or ID";
-            this.txtSearch.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.txtSearch.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.txtSearch.Location = new System.Drawing.Point(10, 11);
-            this.txtSearch.Name = "txtSearch";
-            this.txtSearch.Size = new System.Drawing.Size(258, 18);
-            this.txtSearch.TabIndex = 0;
-            // 
-            // pnlList
-            // 
-            this.pnlList.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlList.Controls.Add(this.pnlTable);
             this.pnlList.Controls.Add(this.btnAdd);
             this.pnlList.Controls.Add(this.btnAssign);
             this.pnlList.Controls.Add(this.btnPrevious);
             this.pnlList.Controls.Add(this.btnNext);
             this.pnlList.Controls.Add(this.lblPage);
-            this.pnlList.Location = new System.Drawing.Point(0, 95);
-            this.pnlList.Name = "pnlList";
-            this.pnlList.Size = new System.Drawing.Size(860, 534);
-            this.pnlList.TabIndex = 4;
-            // 
-            // pnlTable
-            // 
-            this.pnlTable.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.pnlTable.Controls.Add(this.pnlHeader);
             this.pnlTable.Controls.Add(this.pnlRows);
-            this.pnlTable.Location = new System.Drawing.Point(0, 0);
-            this.pnlTable.Name = "pnlTable";
-            this.pnlTable.Size = new System.Drawing.Size(860, 197);
-            this.pnlTable.TabIndex = 0;
-            // 
-            // pnlHeader
-            // 
-            this.pnlHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(234)))), ((int)(((byte)(241)))), ((int)(((byte)(246)))));
             this.pnlHeader.Controls.Add(this.lblHeadName);
             this.pnlHeader.Controls.Add(this.lblHeadRole);
             this.pnlHeader.Controls.Add(this.lblHeadStatus);
             this.pnlHeader.Controls.Add(this.lblHeadAction);
-            this.pnlHeader.Location = new System.Drawing.Point(1, 1);
-            this.pnlHeader.Name = "pnlHeader";
-            this.pnlHeader.Size = new System.Drawing.Size(858, 40);
-            this.pnlHeader.TabIndex = 0;
-            // 
-            // lblHeadName
-            // 
-            this.lblHeadName.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblHeadName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(82)))), ((int)(((byte)(105)))), ((int)(((byte)(136)))));
-            this.lblHeadName.Location = new System.Drawing.Point(13, 0);
-            this.lblHeadName.Name = "lblHeadName";
-            this.lblHeadName.Size = new System.Drawing.Size(280, 40);
-            this.lblHeadName.TabIndex = 0;
-            this.lblHeadName.Text = "NAME";
-            this.lblHeadName.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblHeadRole
-            // 
-            this.lblHeadRole.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblHeadRole.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(82)))), ((int)(((byte)(105)))), ((int)(((byte)(136)))));
-            this.lblHeadRole.Location = new System.Drawing.Point(303, 0);
-            this.lblHeadRole.Name = "lblHeadRole";
-            this.lblHeadRole.Size = new System.Drawing.Size(158, 40);
-            this.lblHeadRole.TabIndex = 1;
-            this.lblHeadRole.Text = "ROLE";
-            this.lblHeadRole.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblHeadStatus
-            // 
-            this.lblHeadStatus.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblHeadStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(82)))), ((int)(((byte)(105)))), ((int)(((byte)(136)))));
-            this.lblHeadStatus.Location = new System.Drawing.Point(470, 0);
-            this.lblHeadStatus.Name = "lblHeadStatus";
-            this.lblHeadStatus.Size = new System.Drawing.Size(155, 40);
-            this.lblHeadStatus.TabIndex = 2;
-            this.lblHeadStatus.Text = "STATUS";
-            this.lblHeadStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblHeadAction
-            // 
-            this.lblHeadAction.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblHeadAction.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(82)))), ((int)(((byte)(105)))), ((int)(((byte)(136)))));
-            this.lblHeadAction.Location = new System.Drawing.Point(636, 0);
-            this.lblHeadAction.Name = "lblHeadAction";
-            this.lblHeadAction.Size = new System.Drawing.Size(185, 40);
-            this.lblHeadAction.TabIndex = 3;
-            this.lblHeadAction.Text = "ACTION";
-            this.lblHeadAction.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlRows
-            // 
-            this.pnlRows.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.pnlRows.Location = new System.Drawing.Point(1, 41);
-            this.pnlRows.Name = "pnlRows";
-            this.pnlRows.Size = new System.Drawing.Size(858, 155);
-            this.pnlRows.TabIndex = 1;
-            // 
-            // btnAdd
-            // 
-            this.btnAdd.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(6)))), ((int)(((byte)(104)))), ((int)(((byte)(95)))));
-            this.btnAdd.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnAdd.FlatAppearance.BorderSize = 0;
-            this.btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAdd.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.btnAdd.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnAdd.Location = new System.Drawing.Point(0, 211);
-            this.btnAdd.Name = "btnAdd";
-            this.btnAdd.Size = new System.Drawing.Size(155, 42);
-            this.btnAdd.TabIndex = 1;
-            this.btnAdd.Text = "Add account";
-            this.btnAdd.UseVisualStyleBackColor = false;
-            // 
-            // btnAssign
-            // 
-            this.btnAssign.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnAssign.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnAssign.FlatAppearance.BorderSize = 0;
-            this.btnAssign.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAssign.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.btnAssign.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.btnAssign.Location = new System.Drawing.Point(165, 211);
-            this.btnAssign.Name = "btnAssign";
-            this.btnAssign.Size = new System.Drawing.Size(164, 42);
-            this.btnAssign.TabIndex = 2;
-            this.btnAssign.Text = "Assign advisers";
-            this.btnAssign.UseVisualStyleBackColor = false;
-            // 
-            // btnPrevious
-            // 
-            this.btnPrevious.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnPrevious.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnPrevious.FlatAppearance.BorderSize = 0;
-            this.btnPrevious.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnPrevious.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.btnPrevious.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.btnPrevious.Location = new System.Drawing.Point(551, 211);
-            this.btnPrevious.Name = "btnPrevious";
-            this.btnPrevious.Size = new System.Drawing.Size(93, 42);
-            this.btnPrevious.TabIndex = 3;
-            this.btnPrevious.Text = "Previous";
-            this.btnPrevious.UseVisualStyleBackColor = false;
-            // 
-            // btnNext
-            // 
-            this.btnNext.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnNext.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnNext.FlatAppearance.BorderSize = 0;
-            this.btnNext.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnNext.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.btnNext.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.btnNext.Location = new System.Drawing.Point(776, 211);
-            this.btnNext.Name = "btnNext";
-            this.btnNext.Size = new System.Drawing.Size(84, 42);
-            this.btnNext.TabIndex = 4;
-            this.btnNext.Text = "Next";
-            this.btnNext.UseVisualStyleBackColor = false;
-            // 
-            // lblPage
-            // 
-            this.lblPage.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblPage.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(82)))), ((int)(((byte)(105)))), ((int)(((byte)(136)))));
-            this.lblPage.Location = new System.Drawing.Point(644, 211);
-            this.lblPage.Name = "lblPage";
-            this.lblPage.Size = new System.Drawing.Size(132, 42);
-            this.lblPage.TabIndex = 5;
-            this.lblPage.Text = "1 / 1";
-            this.lblPage.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // pnlEditor
-            // 
-            this.pnlEditor.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlEditor.Controls.Add(this.pnlDetails);
             this.pnlEditor.Controls.Add(this.btnRemove);
             this.pnlEditor.Controls.Add(this.btnSaveDetails);
             this.pnlEditor.Controls.Add(this.btnCancelDetails);
-            this.pnlEditor.Location = new System.Drawing.Point(0, 95);
-            this.pnlEditor.Name = "pnlEditor";
-            this.pnlEditor.Size = new System.Drawing.Size(860, 534);
-            this.pnlEditor.TabIndex = 5;
-            this.pnlEditor.Visible = false;
-            // 
-            // pnlDetails
-            // 
-            this.pnlDetails.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.pnlDetails.Controls.Add(this.lblDetails);
             this.pnlDetails.Controls.Add(this.lblName);
             this.pnlDetails.Controls.Add(this.pnlName);
@@ -552,502 +866,55 @@ namespace SCAIS
             this.pnlDetails.Controls.Add(this.pnlPassword);
             this.pnlDetails.Controls.Add(this.lblConfirm);
             this.pnlDetails.Controls.Add(this.pnlConfirm);
-            this.pnlDetails.Location = new System.Drawing.Point(0, 0);
-            this.pnlDetails.Name = "pnlDetails";
-            this.pnlDetails.Size = new System.Drawing.Size(860, 364);
-            this.pnlDetails.TabIndex = 0;
-            // 
-            // lblDetails
-            // 
-            this.lblDetails.Font = new System.Drawing.Font("Segoe UI", 17F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblDetails.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblDetails.Location = new System.Drawing.Point(15, 13);
-            this.lblDetails.Name = "lblDetails";
-            this.lblDetails.Size = new System.Drawing.Size(820, 28);
-            this.lblDetails.TabIndex = 0;
-            this.lblDetails.Text = "Account details";
-            this.lblDetails.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblName
-            // 
-            this.lblName.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblName.Location = new System.Drawing.Point(15, 44);
-            this.lblName.Name = "lblName";
-            this.lblName.Size = new System.Drawing.Size(408, 22);
-            this.lblName.TabIndex = 1;
-            this.lblName.Text = "Display name";
-            this.lblName.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlName
-            // 
-            this.pnlName.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlName.Controls.Add(this.txtName);
-            this.pnlName.Location = new System.Drawing.Point(17, 68);
-            this.pnlName.Name = "pnlName";
-            this.pnlName.Size = new System.Drawing.Size(408, 40);
-            this.pnlName.TabIndex = 2;
-            // 
-            // txtName
-            // 
-            this.txtName.AccessibleName = "Display name";
-            this.txtName.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
-            this.txtName.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.txtName.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.txtName.Location = new System.Drawing.Point(10, 11);
-            this.txtName.Name = "txtName";
-            this.txtName.Size = new System.Drawing.Size(388, 18);
-            this.txtName.TabIndex = 0;
-            // 
-            // lblEmail
-            // 
-            this.lblEmail.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblEmail.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblEmail.Location = new System.Drawing.Point(435, 44);
-            this.lblEmail.Name = "lblEmail";
-            this.lblEmail.Size = new System.Drawing.Size(408, 22);
-            this.lblEmail.TabIndex = 3;
-            this.lblEmail.Text = "BIT email";
-            this.lblEmail.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlEmail
-            // 
-            this.pnlEmail.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlEmail.Controls.Add(this.txtEmail);
-            this.pnlEmail.Location = new System.Drawing.Point(437, 68);
-            this.pnlEmail.Name = "pnlEmail";
-            this.pnlEmail.Size = new System.Drawing.Size(408, 40);
-            this.pnlEmail.TabIndex = 4;
-            // 
-            // txtEmail
-            // 
-            this.txtEmail.AccessibleName = "BIT email";
-            this.txtEmail.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
-            this.txtEmail.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.txtEmail.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.txtEmail.Location = new System.Drawing.Point(10, 11);
-            this.txtEmail.Name = "txtEmail";
-            this.txtEmail.Size = new System.Drawing.Size(388, 18);
-            this.txtEmail.TabIndex = 0;
-            // 
-            // lblRole
-            // 
-            this.lblRole.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblRole.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblRole.Location = new System.Drawing.Point(15, 120);
-            this.lblRole.Name = "lblRole";
-            this.lblRole.Size = new System.Drawing.Size(408, 22);
-            this.lblRole.TabIndex = 5;
-            this.lblRole.Text = "Role";
-            this.lblRole.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlRole
-            // 
-            this.pnlRole.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlRole.Controls.Add(this.cmbRole);
-            this.pnlRole.Location = new System.Drawing.Point(17, 144);
-            this.pnlRole.Name = "pnlRole";
-            this.pnlRole.Size = new System.Drawing.Size(408, 40);
-            this.pnlRole.TabIndex = 6;
-            // 
-            // cmbRole
-            // 
-            this.cmbRole.AccessibleName = "Role";
-            this.cmbRole.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
-            this.cmbRole.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbRole.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cmbRole.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.cmbRole.Location = new System.Drawing.Point(10, 9);
-            this.cmbRole.Name = "cmbRole";
-            this.cmbRole.Size = new System.Drawing.Size(388, 25);
-            this.cmbRole.TabIndex = 0;
-            // 
-            // lblStatus
-            // 
-            this.lblStatus.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblStatus.Location = new System.Drawing.Point(435, 120);
-            this.lblStatus.Name = "lblStatus";
-            this.lblStatus.Size = new System.Drawing.Size(408, 22);
-            this.lblStatus.TabIndex = 7;
-            this.lblStatus.Text = "Account status";
-            this.lblStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlStatus
-            // 
-            this.pnlStatus.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlStatus.Controls.Add(this.cmbStatus);
-            this.pnlStatus.Location = new System.Drawing.Point(437, 144);
-            this.pnlStatus.Name = "pnlStatus";
-            this.pnlStatus.Size = new System.Drawing.Size(408, 40);
-            this.pnlStatus.TabIndex = 8;
-            // 
-            // cmbStatus
-            // 
-            this.cmbStatus.AccessibleName = "Account status";
-            this.cmbStatus.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
-            this.cmbStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbStatus.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cmbStatus.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.cmbStatus.Location = new System.Drawing.Point(10, 9);
-            this.cmbStatus.Name = "cmbStatus";
-            this.cmbStatus.Size = new System.Drawing.Size(388, 25);
-            this.cmbStatus.TabIndex = 0;
-            // 
-            // lblId
-            // 
-            this.lblId.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblId.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblId.Location = new System.Drawing.Point(15, 196);
-            this.lblId.Name = "lblId";
-            this.lblId.Size = new System.Drawing.Size(408, 22);
-            this.lblId.TabIndex = 9;
-            this.lblId.Text = "Student ID";
-            this.lblId.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlId
-            // 
-            this.pnlId.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlId.Controls.Add(this.txtId);
-            this.pnlId.Location = new System.Drawing.Point(17, 220);
-            this.pnlId.Name = "pnlId";
-            this.pnlId.Size = new System.Drawing.Size(408, 40);
-            this.pnlId.TabIndex = 10;
-            // 
-            // txtId
-            // 
-            this.txtId.AccessibleName = "Student ID";
-            this.txtId.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
-            this.txtId.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.txtId.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.txtId.Location = new System.Drawing.Point(10, 11);
-            this.txtId.Name = "txtId";
-            this.txtId.Size = new System.Drawing.Size(388, 18);
-            this.txtId.TabIndex = 0;
-            // 
-            // lblMajor
-            // 
-            this.lblMajor.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblMajor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblMajor.Location = new System.Drawing.Point(435, 196);
-            this.lblMajor.Name = "lblMajor";
-            this.lblMajor.Size = new System.Drawing.Size(408, 22);
-            this.lblMajor.TabIndex = 11;
-            this.lblMajor.Text = "Specialization";
-            this.lblMajor.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlMajor
-            // 
-            this.pnlMajor.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlMajor.Controls.Add(this.cmbMajor);
-            this.pnlMajor.Location = new System.Drawing.Point(437, 220);
-            this.pnlMajor.Name = "pnlMajor";
-            this.pnlMajor.Size = new System.Drawing.Size(408, 40);
-            this.pnlMajor.TabIndex = 12;
-            // 
-            // cmbMajor
-            // 
-            this.cmbMajor.AccessibleName = "Specialization";
-            this.cmbMajor.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
-            this.cmbMajor.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbMajor.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cmbMajor.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.cmbMajor.Location = new System.Drawing.Point(10, 9);
-            this.cmbMajor.Name = "cmbMajor";
-            this.cmbMajor.Size = new System.Drawing.Size(388, 25);
-            this.cmbMajor.TabIndex = 0;
-            // 
-            // lblPassword
-            // 
-            this.lblPassword.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblPassword.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblPassword.Location = new System.Drawing.Point(15, 272);
-            this.lblPassword.Name = "lblPassword";
-            this.lblPassword.Size = new System.Drawing.Size(408, 22);
-            this.lblPassword.TabIndex = 13;
-            this.lblPassword.Text = "Password";
-            this.lblPassword.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlPassword
-            // 
-            this.pnlPassword.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlPassword.Controls.Add(this.txtPassword);
-            this.pnlPassword.Location = new System.Drawing.Point(17, 296);
-            this.pnlPassword.Name = "pnlPassword";
-            this.pnlPassword.Size = new System.Drawing.Size(408, 40);
-            this.pnlPassword.TabIndex = 14;
-            // 
-            // txtPassword
-            // 
-            this.txtPassword.AccessibleName = "Password";
-            this.txtPassword.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
-            this.txtPassword.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.txtPassword.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.txtPassword.Location = new System.Drawing.Point(10, 11);
-            this.txtPassword.Name = "txtPassword";
-            this.txtPassword.Size = new System.Drawing.Size(388, 18);
-            this.txtPassword.TabIndex = 0;
-            // 
-            // lblConfirm
-            // 
-            this.lblConfirm.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblConfirm.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblConfirm.Location = new System.Drawing.Point(435, 272);
-            this.lblConfirm.Name = "lblConfirm";
-            this.lblConfirm.Size = new System.Drawing.Size(408, 22);
-            this.lblConfirm.TabIndex = 15;
-            this.lblConfirm.Text = "Confirm password";
-            this.lblConfirm.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlConfirm
-            // 
-            this.pnlConfirm.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlConfirm.Controls.Add(this.txtConfirm);
-            this.pnlConfirm.Location = new System.Drawing.Point(437, 296);
-            this.pnlConfirm.Name = "pnlConfirm";
-            this.pnlConfirm.Size = new System.Drawing.Size(408, 40);
-            this.pnlConfirm.TabIndex = 16;
-            // 
-            // txtConfirm
-            // 
-            this.txtConfirm.AccessibleName = "Confirm password";
-            this.txtConfirm.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
-            this.txtConfirm.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.txtConfirm.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.txtConfirm.Location = new System.Drawing.Point(10, 11);
-            this.txtConfirm.Name = "txtConfirm";
-            this.txtConfirm.Size = new System.Drawing.Size(388, 18);
-            this.txtConfirm.TabIndex = 0;
-            // 
-            // btnRemove
-            // 
-            this.btnRemove.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnRemove.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnRemove.FlatAppearance.BorderSize = 0;
-            this.btnRemove.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRemove.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.btnRemove.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(171)))), ((int)(((byte)(48)))), ((int)(((byte)(48)))));
-            this.btnRemove.Location = new System.Drawing.Point(693, 379);
-            this.btnRemove.Name = "btnRemove";
-            this.btnRemove.Size = new System.Drawing.Size(167, 42);
-            this.btnRemove.TabIndex = 1;
-            this.btnRemove.Text = "Remove account";
-            this.btnRemove.UseVisualStyleBackColor = false;
-            // 
-            // btnSaveDetails
-            // 
-            this.btnSaveDetails.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(6)))), ((int)(((byte)(104)))), ((int)(((byte)(95)))));
-            this.btnSaveDetails.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnSaveDetails.FlatAppearance.BorderSize = 0;
-            this.btnSaveDetails.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSaveDetails.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.btnSaveDetails.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnSaveDetails.Location = new System.Drawing.Point(0, 379);
-            this.btnSaveDetails.Name = "btnSaveDetails";
-            this.btnSaveDetails.Size = new System.Drawing.Size(166, 42);
-            this.btnSaveDetails.TabIndex = 2;
-            this.btnSaveDetails.Text = "Save account";
-            this.btnSaveDetails.UseVisualStyleBackColor = false;
-            // 
-            // btnCancelDetails
-            // 
-            this.btnCancelDetails.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnCancelDetails.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCancelDetails.FlatAppearance.BorderSize = 0;
-            this.btnCancelDetails.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCancelDetails.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.btnCancelDetails.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.btnCancelDetails.Location = new System.Drawing.Point(176, 379);
-            this.btnCancelDetails.Name = "btnCancelDetails";
-            this.btnCancelDetails.Size = new System.Drawing.Size(110, 42);
-            this.btnCancelDetails.TabIndex = 3;
-            this.btnCancelDetails.Text = "Cancel";
-            this.btnCancelDetails.UseVisualStyleBackColor = false;
-            // 
-            // pnlAssignment
-            // 
-            this.pnlAssignment.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlAssignment.Controls.Add(this.pnlChoice);
             this.pnlAssignment.Controls.Add(this.btnSaveChoice);
             this.pnlAssignment.Controls.Add(this.btnCancelChoice);
-            this.pnlAssignment.Location = new System.Drawing.Point(0, 95);
-            this.pnlAssignment.Name = "pnlAssignment";
-            this.pnlAssignment.Size = new System.Drawing.Size(860, 534);
-            this.pnlAssignment.TabIndex = 6;
-            this.pnlAssignment.Visible = false;
-            // 
-            // pnlChoice
-            // 
-            this.pnlChoice.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.pnlChoice.Controls.Add(this.lblChoice);
             this.pnlChoice.Controls.Add(this.lblStudent);
             this.pnlChoice.Controls.Add(this.pnlStudent);
             this.pnlChoice.Controls.Add(this.lblAdviser);
             this.pnlChoice.Controls.Add(this.pnlAdviser);
             this.pnlChoice.Controls.Add(this.lblCurrent);
-            this.pnlChoice.Location = new System.Drawing.Point(0, 0);
-            this.pnlChoice.Name = "pnlChoice";
-            this.pnlChoice.Size = new System.Drawing.Size(860, 157);
-            this.pnlChoice.TabIndex = 0;
-            // 
-            // lblChoice
-            // 
-            this.lblChoice.Font = new System.Drawing.Font("Segoe UI", 17F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblChoice.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblChoice.Location = new System.Drawing.Point(15, 13);
-            this.lblChoice.Name = "lblChoice";
-            this.lblChoice.Size = new System.Drawing.Size(820, 28);
-            this.lblChoice.TabIndex = 0;
-            this.lblChoice.Text = "Adviser assignment";
-            this.lblChoice.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblStudent
-            // 
-            this.lblStudent.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblStudent.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblStudent.Location = new System.Drawing.Point(15, 44);
-            this.lblStudent.Name = "lblStudent";
-            this.lblStudent.Size = new System.Drawing.Size(408, 22);
-            this.lblStudent.TabIndex = 1;
-            this.lblStudent.Text = "Student";
-            this.lblStudent.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlStudent
-            // 
-            this.pnlStudent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlStudent.Controls.Add(this.cmbStudent);
-            this.pnlStudent.Location = new System.Drawing.Point(17, 68);
-            this.pnlStudent.Name = "pnlStudent";
-            this.pnlStudent.Size = new System.Drawing.Size(408, 40);
-            this.pnlStudent.TabIndex = 2;
-            // 
-            // cmbStudent
-            // 
-            this.cmbStudent.AccessibleName = "Student";
-            this.cmbStudent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
-            this.cmbStudent.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbStudent.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cmbStudent.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.cmbStudent.Location = new System.Drawing.Point(10, 9);
-            this.cmbStudent.Name = "cmbStudent";
-            this.cmbStudent.Size = new System.Drawing.Size(388, 25);
-            this.cmbStudent.TabIndex = 0;
-            // 
-            // lblAdviser
-            // 
-            this.lblAdviser.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblAdviser.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.lblAdviser.Location = new System.Drawing.Point(435, 44);
-            this.lblAdviser.Name = "lblAdviser";
-            this.lblAdviser.Size = new System.Drawing.Size(408, 22);
-            this.lblAdviser.TabIndex = 3;
-            this.lblAdviser.Text = "Adviser";
-            this.lblAdviser.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlAdviser
-            // 
-            this.pnlAdviser.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlAdviser.Controls.Add(this.cmbAdviser);
-            this.pnlAdviser.Location = new System.Drawing.Point(437, 68);
-            this.pnlAdviser.Name = "pnlAdviser";
-            this.pnlAdviser.Size = new System.Drawing.Size(408, 40);
-            this.pnlAdviser.TabIndex = 4;
-            // 
-            // cmbAdviser
-            // 
-            this.cmbAdviser.AccessibleName = "Adviser";
-            this.cmbAdviser.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
-            this.cmbAdviser.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbAdviser.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cmbAdviser.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.cmbAdviser.Location = new System.Drawing.Point(10, 9);
-            this.cmbAdviser.Name = "cmbAdviser";
-            this.cmbAdviser.Size = new System.Drawing.Size(388, 25);
-            this.cmbAdviser.TabIndex = 0;
-            // 
-            // lblCurrent
-            // 
-            this.lblCurrent.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblCurrent.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(82)))), ((int)(((byte)(105)))), ((int)(((byte)(136)))));
-            this.lblCurrent.Location = new System.Drawing.Point(15, 116);
-            this.lblCurrent.Name = "lblCurrent";
-            this.lblCurrent.Size = new System.Drawing.Size(820, 28);
-            this.lblCurrent.TabIndex = 5;
-            this.lblCurrent.Text = "Current adviser";
-            this.lblCurrent.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // btnSaveChoice
-            // 
-            this.btnSaveChoice.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(6)))), ((int)(((byte)(104)))), ((int)(((byte)(95)))));
-            this.btnSaveChoice.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnSaveChoice.FlatAppearance.BorderSize = 0;
-            this.btnSaveChoice.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSaveChoice.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.btnSaveChoice.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnSaveChoice.Location = new System.Drawing.Point(0, 172);
-            this.btnSaveChoice.Name = "btnSaveChoice";
-            this.btnSaveChoice.Size = new System.Drawing.Size(166, 42);
-            this.btnSaveChoice.TabIndex = 1;
-            this.btnSaveChoice.Text = "Save assignment";
-            this.btnSaveChoice.UseVisualStyleBackColor = false;
-            // 
-            // btnCancelChoice
-            // 
-            this.btnCancelChoice.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnCancelChoice.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCancelChoice.FlatAppearance.BorderSize = 0;
-            this.btnCancelChoice.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCancelChoice.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.btnCancelChoice.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(62)))));
-            this.btnCancelChoice.Location = new System.Drawing.Point(176, 172);
-            this.btnCancelChoice.Name = "btnCancelChoice";
-            this.btnCancelChoice.Size = new System.Drawing.Size(110, 42);
-            this.btnCancelChoice.TabIndex = 2;
-            this.btnCancelChoice.Text = "Cancel";
-            this.btnCancelChoice.UseVisualStyleBackColor = false;
-            // 
-            // ManageUsersForm
-            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.AutoScroll = true;
-            this.AutoScrollMinSize = new System.Drawing.Size(1140, 730);
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
-            this.ClientSize = new System.Drawing.Size(1180, 780);
-            this.Controls.Add(this.pnlSidebar);
-            this.Controls.Add(this.pnlTopBar);
-            this.Controls.Add(this.pnlContent);
+            this.AutoScrollMinSize = new Size(1140, 730);
+            this.BackColor = Color.FromArgb(241, 245, 248);
+            this.ClientSize = new Size(1180, 780);
             this.Name = "ManageUsersForm";
             this.Text = "SCAIS | Manage Users";
-            this.pnlSidebar.ResumeLayout(false);
-            this.pnlTopBar.ResumeLayout(false);
-            this.pnlContent.ResumeLayout(false);
-            this.pnlSearch.ResumeLayout(false);
-            this.pnlSearch.PerformLayout();
-            this.pnlList.ResumeLayout(false);
-            this.pnlTable.ResumeLayout(false);
-            this.pnlHeader.ResumeLayout(false);
-            this.pnlEditor.ResumeLayout(false);
-            this.pnlDetails.ResumeLayout(false);
-            this.pnlName.ResumeLayout(false);
-            this.pnlName.PerformLayout();
-            this.pnlEmail.ResumeLayout(false);
-            this.pnlEmail.PerformLayout();
-            this.pnlRole.ResumeLayout(false);
-            this.pnlStatus.ResumeLayout(false);
-            this.pnlId.ResumeLayout(false);
-            this.pnlId.PerformLayout();
-            this.pnlMajor.ResumeLayout(false);
-            this.pnlPassword.ResumeLayout(false);
-            this.pnlPassword.PerformLayout();
-            this.pnlConfirm.ResumeLayout(false);
-            this.pnlConfirm.PerformLayout();
-            this.pnlAssignment.ResumeLayout(false);
-            this.pnlChoice.ResumeLayout(false);
-            this.pnlStudent.ResumeLayout(false);
             this.pnlAdviser.ResumeLayout(false);
+            this.pnlStudent.ResumeLayout(false);
+            this.pnlChoice.ResumeLayout(false);
+            this.pnlAssignment.ResumeLayout(false);
+            this.pnlConfirm.ResumeLayout(false);
+            this.pnlPassword.ResumeLayout(false);
+            this.pnlMajor.ResumeLayout(false);
+            this.pnlId.ResumeLayout(false);
+            this.pnlStatus.ResumeLayout(false);
+            this.pnlRole.ResumeLayout(false);
+            this.pnlEmail.ResumeLayout(false);
+            this.pnlName.ResumeLayout(false);
+            this.pnlDetails.ResumeLayout(false);
+            this.pnlEditor.ResumeLayout(false);
+            this.pnlHeader.ResumeLayout(false);
+            this.pnlTable.ResumeLayout(false);
+            this.pnlList.ResumeLayout(false);
+            this.pnlSearch.ResumeLayout(false);
+            this.pnlContent.ResumeLayout(false);
+            this.pnlTopBar.ResumeLayout(false);
+            this.pnlSidebar.ResumeLayout(false);
             this.ResumeLayout(false);
-
         }
         #endregion
 

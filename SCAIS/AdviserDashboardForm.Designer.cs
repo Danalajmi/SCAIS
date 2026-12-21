@@ -33,18 +33,11 @@
             this.lblBrand = new System.Windows.Forms.Label();
             this.lblInstitute = new System.Windows.Forms.Label();
             this.lblRole = new System.Windows.Forms.Label();
-            this.btnNavDashboard = new System.Windows.Forms.Button();
             this.btnAdviseeReview = new System.Windows.Forms.Button();
-            this.btnReports = new System.Windows.Forms.Button();
+            this.btnNavDashboard = new System.Windows.Forms.Button();
             this.pnlContent = new System.Windows.Forms.Panel();
-            this.pnlAdvisingReports = new System.Windows.Forms.Panel();
-            this.btnProgressionReport = new System.Windows.Forms.Button();
-            this.label4 = new System.Windows.Forms.Label();
-            this.label5 = new System.Windows.Forms.Label();
-            this.btnStatusReport = new System.Windows.Forms.Button();
-            this.label3 = new System.Windows.Forms.Label();
-            this.label2 = new System.Windows.Forms.Label();
-            this.label1 = new System.Windows.Forms.Label();
+            this.pnlRecentActivity = new System.Windows.Forms.Panel();
+            this.lblActivityTitle = new System.Windows.Forms.Label();
             this.panel1 = new System.Windows.Forms.Panel();
             this.pnlPanelsToReview = new System.Windows.Forms.Panel();
             this.btnViewAdvisees = new System.Windows.Forms.Button();
@@ -73,11 +66,10 @@
             this.sCAISDataSetBindingSource = new System.Windows.Forms.BindingSource(this.components);
             this.btnSignOut = new System.Windows.Forms.Button();
             this.lblBreadcrumb = new System.Windows.Forms.Label();
-            this.lblSemester = new System.Windows.Forms.Label();
             this.pnlTopBar = new System.Windows.Forms.Panel();
             this.pnlSidebar.SuspendLayout();
             this.pnlContent.SuspendLayout();
-            this.pnlAdvisingReports.SuspendLayout();
+            this.pnlRecentActivity.SuspendLayout();
             this.pnlPanelsToReview.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvPendingPlans)).BeginInit();
             this.pnlAssignedAdvisees.SuspendLayout();
@@ -94,14 +86,13 @@
             this.pnlSidebar.Controls.Add(this.lblBrand);
             this.pnlSidebar.Controls.Add(this.lblInstitute);
             this.pnlSidebar.Controls.Add(this.lblRole);
-            this.pnlSidebar.Controls.Add(this.btnNavDashboard);
             this.pnlSidebar.Controls.Add(this.btnAdviseeReview);
-            this.pnlSidebar.Controls.Add(this.btnReports);
+            this.pnlSidebar.Controls.Add(this.btnNavDashboard);
             this.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
             this.pnlSidebar.Margin = new System.Windows.Forms.Padding(2);
             this.pnlSidebar.Name = "pnlSidebar";
-            this.pnlSidebar.Size = new System.Drawing.Size(233, 703);
+            this.pnlSidebar.Size = new System.Drawing.Size(233, 780);
             this.pnlSidebar.TabIndex = 3;
             this.pnlSidebar.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlSidebar_Paint);
             // 
@@ -145,25 +136,6 @@
             this.lblRole.Text = "ADVISER";
             this.lblRole.Click += new System.EventHandler(this.lblRole_Click);
             // 
-            // btnNavDashboard
-            // 
-            this.btnNavDashboard.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(34)))), ((int)(((byte)(61)))), ((int)(((byte)(86)))));
-            this.btnNavDashboard.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnNavDashboard.FlatAppearance.BorderSize = 0;
-            this.btnNavDashboard.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnNavDashboard.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnNavDashboard.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnNavDashboard.Location = new System.Drawing.Point(19, 115);
-            this.btnNavDashboard.Margin = new System.Windows.Forms.Padding(2);
-            this.btnNavDashboard.Name = "btnNavDashboard";
-            this.btnNavDashboard.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
-            this.btnNavDashboard.Size = new System.Drawing.Size(178, 41);
-            this.btnNavDashboard.TabIndex = 3;
-            this.btnNavDashboard.Text = "Dashboard";
-            this.btnNavDashboard.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnNavDashboard.UseVisualStyleBackColor = false;
-            this.btnNavDashboard.Click += new System.EventHandler(this.btnNavDashboard_Click);
-            // 
             // btnAdviseeReview
             // 
             this.btnAdviseeReview.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(36)))), ((int)(((byte)(57)))));
@@ -172,40 +144,40 @@
             this.btnAdviseeReview.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAdviseeReview.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnAdviseeReview.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(217)))), ((int)(((byte)(226)))), ((int)(((byte)(235)))));
-            this.btnAdviseeReview.Location = new System.Drawing.Point(19, 171);
+            this.btnAdviseeReview.Location = new System.Drawing.Point(19, 170);
             this.btnAdviseeReview.Margin = new System.Windows.Forms.Padding(2);
             this.btnAdviseeReview.Name = "btnAdviseeReview";
             this.btnAdviseeReview.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
-            this.btnAdviseeReview.Size = new System.Drawing.Size(178, 41);
+            this.btnAdviseeReview.Size = new System.Drawing.Size(195, 41);
             this.btnAdviseeReview.TabIndex = 4;
             this.btnAdviseeReview.Text = "Advisee Review";
             this.btnAdviseeReview.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnAdviseeReview.UseVisualStyleBackColor = false;
             this.btnAdviseeReview.Click += new System.EventHandler(this.btnAdviseeReview_Click);
             // 
-            // btnReports
+            // btnNavDashboard
             // 
-            this.btnReports.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(36)))), ((int)(((byte)(57)))));
-            this.btnReports.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnReports.FlatAppearance.BorderSize = 0;
-            this.btnReports.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnReports.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnReports.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(217)))), ((int)(((byte)(226)))), ((int)(((byte)(235)))));
-            this.btnReports.Location = new System.Drawing.Point(19, 226);
-            this.btnReports.Margin = new System.Windows.Forms.Padding(2);
-            this.btnReports.Name = "btnReports";
-            this.btnReports.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
-            this.btnReports.Size = new System.Drawing.Size(178, 41);
-            this.btnReports.TabIndex = 5;
-            this.btnReports.Text = "Reports";
-            this.btnReports.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnReports.UseVisualStyleBackColor = false;
-            this.btnReports.Click += new System.EventHandler(this.btnReports_Click);
+            this.btnNavDashboard.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(34)))), ((int)(((byte)(61)))), ((int)(((byte)(86)))));
+            this.btnNavDashboard.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnNavDashboard.FlatAppearance.BorderSize = 0;
+            this.btnNavDashboard.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnNavDashboard.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnNavDashboard.ForeColor = System.Drawing.Color.White;
+            this.btnNavDashboard.Location = new System.Drawing.Point(19, 115);
+            this.btnNavDashboard.Margin = new System.Windows.Forms.Padding(2);
+            this.btnNavDashboard.Name = "btnNavDashboard";
+            this.btnNavDashboard.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
+            this.btnNavDashboard.Size = new System.Drawing.Size(195, 41);
+            this.btnNavDashboard.TabIndex = 3;
+            this.btnNavDashboard.Text = "Dashboard";
+            this.btnNavDashboard.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnNavDashboard.UseVisualStyleBackColor = false;
+            this.btnNavDashboard.Click += new System.EventHandler(this.btnNavDashboard_Click);
             // 
             // pnlContent
             // 
             this.pnlContent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(242)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
-            this.pnlContent.Controls.Add(this.pnlAdvisingReports);
+            this.pnlContent.Controls.Add(this.pnlRecentActivity);
             this.pnlContent.Controls.Add(this.panel1);
             this.pnlContent.Controls.Add(this.pnlPanelsToReview);
             this.pnlContent.Controls.Add(this.lblTitle);
@@ -217,110 +189,30 @@
             this.pnlContent.Location = new System.Drawing.Point(233, 60);
             this.pnlContent.Margin = new System.Windows.Forms.Padding(2);
             this.pnlContent.Name = "pnlContent";
-            this.pnlContent.Size = new System.Drawing.Size(947, 643);
+            this.pnlContent.Size = new System.Drawing.Size(947, 720);
             this.pnlContent.TabIndex = 5;
             // 
-            // pnlAdvisingReports
+            // pnlRecentActivity
             // 
-            this.pnlAdvisingReports.BackColor = System.Drawing.Color.White;
-            this.pnlAdvisingReports.Controls.Add(this.btnProgressionReport);
-            this.pnlAdvisingReports.Controls.Add(this.label4);
-            this.pnlAdvisingReports.Controls.Add(this.label5);
-            this.pnlAdvisingReports.Controls.Add(this.btnStatusReport);
-            this.pnlAdvisingReports.Controls.Add(this.label3);
-            this.pnlAdvisingReports.Controls.Add(this.label2);
-            this.pnlAdvisingReports.Controls.Add(this.label1);
-            this.pnlAdvisingReports.Location = new System.Drawing.Point(506, 210);
-            this.pnlAdvisingReports.Margin = new System.Windows.Forms.Padding(2);
-            this.pnlAdvisingReports.Name = "pnlAdvisingReports";
-            this.pnlAdvisingReports.Size = new System.Drawing.Size(356, 311);
-            this.pnlAdvisingReports.TabIndex = 7;
+            this.pnlRecentActivity.BackColor = System.Drawing.Color.White;
+            this.pnlRecentActivity.Controls.Add(this.lblActivityTitle);
+            this.pnlRecentActivity.Location = new System.Drawing.Point(506, 210);
+            this.pnlRecentActivity.Margin = new System.Windows.Forms.Padding(2);
+            this.pnlRecentActivity.Name = "pnlRecentActivity";
+            this.pnlRecentActivity.Size = new System.Drawing.Size(356, 311);
+            this.pnlRecentActivity.TabIndex = 7;
             // 
-            // btnProgressionReport
+            // lblActivityTitle
             // 
-            this.btnProgressionReport.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnProgressionReport.Location = new System.Drawing.Point(16, 220);
-            this.btnProgressionReport.Margin = new System.Windows.Forms.Padding(2);
-            this.btnProgressionReport.Name = "btnProgressionReport";
-            this.btnProgressionReport.Size = new System.Drawing.Size(154, 41);
-            this.btnProgressionReport.TabIndex = 11;
-            this.btnProgressionReport.Text = "Open Progression";
-            this.btnProgressionReport.UseVisualStyleBackColor = true;
-            // 
-            // label4
-            // 
-            this.label4.AutoSize = true;
-            this.label4.BackColor = System.Drawing.Color.Transparent;
-            this.label4.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
-            this.label4.Location = new System.Drawing.Point(13, 197);
-            this.label4.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(212, 15);
-            this.label4.TabIndex = 12;
-            this.label4.Text = "Review student credits by requirement.";
-            // 
-            // label5
-            // 
-            this.label5.AutoSize = true;
-            this.label5.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(61)))));
-            this.label5.Location = new System.Drawing.Point(13, 174);
-            this.label5.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(192, 19);
-            this.label5.TabIndex = 13;
-            this.label5.Text = "Student course progression";
-            // 
-            // btnStatusReport
-            // 
-            this.btnStatusReport.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnStatusReport.Location = new System.Drawing.Point(16, 101);
-            this.btnStatusReport.Margin = new System.Windows.Forms.Padding(2);
-            this.btnStatusReport.Name = "btnStatusReport";
-            this.btnStatusReport.Size = new System.Drawing.Size(154, 41);
-            this.btnStatusReport.TabIndex = 9;
-            this.btnStatusReport.Text = "Open Status Report";
-            this.btnStatusReport.UseVisualStyleBackColor = true;
-            // 
-            // label3
-            // 
-            this.label3.AutoSize = true;
-            this.label3.BackColor = System.Drawing.Color.Transparent;
-            this.label3.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
-            this.label3.Location = new System.Drawing.Point(13, 82);
-            this.label3.Margin = new System.Windows.Forms.Padding(2);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(334, 15);
-            this.label3.TabIndex = 9;
-            this.label3.Text = "See approved plans, plans in review, and missing submissions.";
-            this.label3.Click += new System.EventHandler(this.label3_Click);
-            // 
-            // label2
-            // 
-            this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(61)))));
-            this.label2.Location = new System.Drawing.Point(13, 58);
-            this.label2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(173, 19);
-            this.label2.TabIndex = 10;
-            this.label2.Text = "Semester advising status";
-            this.label2.Click += new System.EventHandler(this.label2_Click);
-            // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(61)))));
-            this.label1.Location = new System.Drawing.Point(11, 16);
-            this.label1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(174, 28);
-            this.label1.TabIndex = 9;
-            this.label1.Text = "Advising Reports";
+            this.lblActivityTitle.AutoSize = true;
+            this.lblActivityTitle.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblActivityTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(61)))));
+            this.lblActivityTitle.Location = new System.Drawing.Point(11, 16);
+            this.lblActivityTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblActivityTitle.Name = "lblActivityTitle";
+            this.lblActivityTitle.Size = new System.Drawing.Size(157, 28);
+            this.lblActivityTitle.TabIndex = 9;
+            this.lblActivityTitle.Text = "Recent Activity";
             // 
             // panel1
             // 
@@ -333,7 +225,6 @@
             // pnlPanelsToReview
             // 
             this.pnlPanelsToReview.BackColor = System.Drawing.Color.White;
-            this.pnlPanelsToReview.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlPanelsToReview.Controls.Add(this.btnViewAdvisees);
             this.pnlPanelsToReview.Controls.Add(this.lblSearchAdvisees);
             this.pnlPanelsToReview.Controls.Add(this.lblPlanStatusFilter);
@@ -350,7 +241,7 @@
             // btnViewAdvisees
             // 
             this.btnViewAdvisees.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnViewAdvisees.Location = new System.Drawing.Point(19, 246);
+            this.btnViewAdvisees.Location = new System.Drawing.Point(19, 254);
             this.btnViewAdvisees.Margin = new System.Windows.Forms.Padding(2);
             this.btnViewAdvisees.Name = "btnViewAdvisees";
             this.btnViewAdvisees.Size = new System.Drawing.Size(154, 41);
@@ -430,27 +321,27 @@
             this.dgvPendingPlans.RowHeadersWidth = 51;
             this.dgvPendingPlans.RowTemplate.Height = 24;
             this.dgvPendingPlans.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvPendingPlans.Size = new System.Drawing.Size(414, 132);
+            this.dgvPendingPlans.Size = new System.Drawing.Size(425, 144);
             this.dgvPendingPlans.TabIndex = 7;
             this.dgvPendingPlans.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvPendingPlans_CellContentClick);
             // 
             // colStudent
             // 
-            this.colStudent.HeaderText = "Student";
+            this.colStudent.HeaderText = "STUDENT";
             this.colStudent.MinimumWidth = 6;
             this.colStudent.Name = "colStudent";
             this.colStudent.ReadOnly = true;
             // 
             // colStatus
             // 
-            this.colStatus.HeaderText = "Status";
+            this.colStatus.HeaderText = "STATUS";
             this.colStatus.MinimumWidth = 6;
             this.colStatus.Name = "colStatus";
             this.colStatus.ReadOnly = true;
             // 
             // colAction
             // 
-            this.colAction.HeaderText = "Action";
+            this.colAction.HeaderText = "ACTION";
             this.colAction.MinimumWidth = 6;
             this.colAction.Name = "colAction";
             this.colAction.ReadOnly = true;
@@ -479,14 +370,14 @@
             // 
             this.lblTitle.AutoSize = true;
             this.lblTitle.BackColor = System.Drawing.Color.Transparent;
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 22F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 31F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(61)))));
             this.lblTitle.Location = new System.Drawing.Point(30, 32);
             this.lblTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(171, 41);
+            this.lblTitle.Size = new System.Drawing.Size(296, 42);
             this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "Dashboard";
+            this.lblTitle.Text = "Adviser Dashboard";
             // 
             // lblSubtitle
             // 
@@ -497,14 +388,13 @@
             this.lblSubtitle.Location = new System.Drawing.Point(30, 80);
             this.lblSubtitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblSubtitle.Name = "lblSubtitle";
-            this.lblSubtitle.Size = new System.Drawing.Size(91, 19);
+            this.lblSubtitle.Size = new System.Drawing.Size(54, 19);
             this.lblSubtitle.TabIndex = 1;
             this.lblSubtitle.Text = "Adviser";
             // 
             // pnlAssignedAdvisees
             // 
             this.pnlAssignedAdvisees.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.pnlAssignedAdvisees.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlAssignedAdvisees.Controls.Add(this.lblAssignedTitle);
             this.pnlAssignedAdvisees.Controls.Add(this.lblAssignedAdviseesCount);
             this.pnlAssignedAdvisees.Location = new System.Drawing.Point(30, 124);
@@ -543,7 +433,6 @@
             // pnlApprovedPlans
             // 
             this.pnlApprovedPlans.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.pnlApprovedPlans.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlApprovedPlans.Controls.Add(this.lblApprovedTitle);
             this.pnlApprovedPlans.Controls.Add(this.lblApprovedPlansCount);
             this.pnlApprovedPlans.Location = new System.Drawing.Point(306, 124);
@@ -581,7 +470,6 @@
             // pnlNotSubmitted
             // 
             this.pnlNotSubmitted.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.pnlNotSubmitted.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlNotSubmitted.Controls.Add(this.lblNotSubmittedTitle);
             this.pnlNotSubmitted.Controls.Add(this.lblNotSubmittedCount);
             this.pnlNotSubmitted.Location = new System.Drawing.Point(590, 124);
@@ -641,6 +529,7 @@
             this.btnSignOut.TabIndex = 2;
             this.btnSignOut.Text = "Sign out";
             this.btnSignOut.UseVisualStyleBackColor = false;
+            this.btnSignOut.Click += new System.EventHandler(this.btnSignOut_Click);
             // 
             // lblBreadcrumb
             // 
@@ -651,27 +540,13 @@
             this.lblBreadcrumb.Location = new System.Drawing.Point(30, 20);
             this.lblBreadcrumb.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblBreadcrumb.Name = "lblBreadcrumb";
-            this.lblBreadcrumb.Size = new System.Drawing.Size(203, 17);
+            this.lblBreadcrumb.Size = new System.Drawing.Size(250, 17);
             this.lblBreadcrumb.TabIndex = 0;
-            this.lblBreadcrumb.Text = "Academic Advising  /  Dashboard";
-            // 
-            // lblSemester
-            // 
-            this.lblSemester.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(237)))), ((int)(((byte)(251)))));
-            this.lblSemester.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblSemester.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(77)))), ((int)(((byte)(129)))));
-            this.lblSemester.Location = new System.Drawing.Point(379, 17);
-            this.lblSemester.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.lblSemester.Name = "lblSemester";
-            this.lblSemester.Size = new System.Drawing.Size(134, 24);
-            this.lblSemester.TabIndex = 3;
-            this.lblSemester.Text = "Semester 2 · 2026/27";
-            this.lblSemester.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblBreadcrumb.Text = "Academic Advising  /  Adviser Dashboard";
             // 
             // pnlTopBar
             // 
             this.pnlTopBar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.pnlTopBar.Controls.Add(this.lblSemester);
             this.pnlTopBar.Controls.Add(this.lblBreadcrumb);
             this.pnlTopBar.Controls.Add(this.btnSignOut);
             this.pnlTopBar.Dock = System.Windows.Forms.DockStyle.Top;
@@ -683,9 +558,9 @@
             // 
             // AdviserDashboardForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1180, 703);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            this.ClientSize = new System.Drawing.Size(1180, 780);
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlSidebar);
@@ -693,14 +568,14 @@
             this.MaximizeBox = false;
             this.Name = "AdviserDashboardForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "SCAIS - Dashboard";
+            this.Text = "SCAIS | Adviser Dashboard";
             this.Load += new System.EventHandler(this.AdviserDashboardForm_Load);
             this.pnlSidebar.ResumeLayout(false);
             this.pnlSidebar.PerformLayout();
             this.pnlContent.ResumeLayout(false);
             this.pnlContent.PerformLayout();
-            this.pnlAdvisingReports.ResumeLayout(false);
-            this.pnlAdvisingReports.PerformLayout();
+            this.pnlRecentActivity.ResumeLayout(false);
+            this.pnlRecentActivity.PerformLayout();
             this.pnlPanelsToReview.ResumeLayout(false);
             this.pnlPanelsToReview.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvPendingPlans)).EndInit();
@@ -724,9 +599,8 @@
         private System.Windows.Forms.Label lblBrand;
         private System.Windows.Forms.Label lblInstitute;
         private System.Windows.Forms.Label lblRole;
-        private System.Windows.Forms.Button btnNavDashboard;
         private System.Windows.Forms.Button btnAdviseeReview;
-        private System.Windows.Forms.Button btnReports;
+        private System.Windows.Forms.Button btnNavDashboard;
         private System.Windows.Forms.Panel pnlContent;
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.Label lblSubtitle;
@@ -753,18 +627,11 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn colCoursePlanID;
         private SCAISDataSet sCAISDataSet;
         private System.Windows.Forms.BindingSource sCAISDataSetBindingSource;
-        private System.Windows.Forms.Panel pnlAdvisingReports;
-        private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Panel pnlRecentActivity;
+        private System.Windows.Forms.Label lblActivityTitle;
         private System.Windows.Forms.Panel panel1;
-        private System.Windows.Forms.Label label3;
-        private System.Windows.Forms.Button btnStatusReport;
-        private System.Windows.Forms.Button btnProgressionReport;
-        private System.Windows.Forms.Label label4;
-        private System.Windows.Forms.Label label5;
         private System.Windows.Forms.Button btnSignOut;
         private System.Windows.Forms.Label lblBreadcrumb;
-        private System.Windows.Forms.Label lblSemester;
         private System.Windows.Forms.Panel pnlTopBar;
     }
 }
