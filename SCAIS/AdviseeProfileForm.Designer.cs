@@ -24,7 +24,6 @@ namespace SCAIS
             this.btnNavReview = new System.Windows.Forms.Button();
             this.pnlTopBar = new System.Windows.Forms.Panel();
             this.lblBreadcrumb = new System.Windows.Forms.Label();
-            this.lblSemester = new System.Windows.Forms.Label();
             this.btnSignOut = new System.Windows.Forms.Button();
             this.pnlContent = new System.Windows.Forms.Panel();
             this.lblTitle = new System.Windows.Forms.Label();
@@ -55,6 +54,7 @@ namespace SCAIS
             this.lblStatus = new System.Windows.Forms.Label();
             this.lblCredits = new System.Windows.Forms.Label();
             this.pnlRows = new System.Windows.Forms.Panel();
+            this.lblSemester = new System.Windows.Forms.Label();
             this.pnlSidebar.SuspendLayout();
             this.pnlTopBar.SuspendLayout();
             this.pnlContent.SuspendLayout();
@@ -65,9 +65,9 @@ namespace SCAIS
             this.pnlTable.SuspendLayout();
             this.pnlHeader.SuspendLayout();
             this.SuspendLayout();
-            //
+            // 
             // pnlSidebar
-            //
+            // 
             this.pnlSidebar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left)));
             this.pnlSidebar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(37)))), ((int)(((byte)(57)))));
@@ -174,19 +174,6 @@ namespace SCAIS
             this.lblBreadcrumb.Text = "Adviser  /  Assigned advisees  /  Advisee profile";
             this.lblBreadcrumb.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // lblSemester
-            // 
-            this.lblSemester.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblSemester.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(237)))), ((int)(((byte)(250)))));
-            this.lblSemester.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblSemester.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(74)))), ((int)(((byte)(112)))));
-            this.lblSemester.Location = new System.Drawing.Point(543, 16);
-            this.lblSemester.Name = "lblSemester";
-            this.lblSemester.Size = new System.Drawing.Size(133, 26);
-            this.lblSemester.TabIndex = 1;
-            this.lblSemester.Text = "Current plan";
-            this.lblSemester.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
             // btnSignOut
             // 
             this.btnSignOut.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
@@ -274,9 +261,9 @@ namespace SCAIS
             this.btnReview.TabIndex = 3;
             this.btnReview.Text = "View course plan";
             this.btnReview.UseVisualStyleBackColor = false;
-            //
+            // 
             // btnAcademicRecord
-            //
+            // 
             this.btnAcademicRecord.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnAcademicRecord.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnAcademicRecord.FlatAppearance.BorderSize = 0;
@@ -544,6 +531,19 @@ namespace SCAIS
             this.pnlRows.Size = new System.Drawing.Size(858, 159);
             this.pnlRows.TabIndex = 1;
             // 
+            // lblSemester
+            // 
+            this.lblSemester.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblSemester.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(237)))), ((int)(((byte)(250)))));
+            this.lblSemester.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.lblSemester.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(74)))), ((int)(((byte)(112)))));
+            this.lblSemester.Location = new System.Drawing.Point(543, 16);
+            this.lblSemester.Name = "lblSemester";
+            this.lblSemester.Size = new System.Drawing.Size(133, 26);
+            this.lblSemester.TabIndex = 1;
+            this.lblSemester.Text = "Current plan";
+            this.lblSemester.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
             // AdviseeProfileForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
@@ -579,7 +579,6 @@ namespace SCAIS
         private Button btnNavReview;
         private Panel pnlTopBar;
         private Label lblBreadcrumb;
-        private Label lblSemester;
         private Button btnSignOut;
         private Panel pnlContent;
         private Label lblTitle;
@@ -610,5 +609,6 @@ namespace SCAIS
         private Label lblStatus;
         private Label lblCredits;
         private Panel pnlRows;
+        private Label lblSemester;
     }
 }

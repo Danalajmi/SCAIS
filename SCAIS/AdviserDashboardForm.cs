@@ -17,7 +17,6 @@ namespace SCAIS
     public partial class AdviserDashboardForm : Form
     {
         private readonly int adviserId;
-        private readonly int semesterId;
         private readonly string adviserFullName;
         private readonly CoursePlanService coursePlanService;
         private readonly AdvisingService advisingService;
@@ -64,6 +63,7 @@ namespace SCAIS
                 lblNotSubmittedCount.Text = notSubmittedCount.ToString();
                 adviseeData = refreshedAdviseeData;
                 ApplyAdviseeFilters();
+                RefreshActivity();
             }
             catch (Exception ex)
             {
@@ -164,8 +164,14 @@ namespace SCAIS
         {
             InitializeComponent();
             AdviserFormStyling.Apply(this);
+            StylePendingPlans();
+            StyleNavigation(btnNavDashboard, true);
+            StyleNavigation(btnAdviseeReview, false);
             this.adviserId = adviserId;
             this.semesterId = semesterId;
+            foreach (Control card in new Control[] { pnlRecentActivity, pnlPanelsToReview,
+                pnlAssignedAdvisees, pnlApprovedPlans, pnlNotSubmitted, btnViewAdvisees, btnSignOut })
+                RoundCard(card);
             this.adviserFullName = adviserFullName ?? string.Empty;
             lblSubtitle.Text = string.IsNullOrWhiteSpace(adviserFullName)
                 ? "Adviser"
@@ -196,8 +202,6 @@ namespace SCAIS
             cmbPlanStatusFilter.SelectedIndexChanged +=
                 cmbPlanStatusFilter_SelectedIndexChanged;
             btnSignOut.Click += btnSignOut_Click;
-            btnStatusReport.Click += btnStatusReport_Click;
-            btnProgressionReport.Click += btnProgressionReport_Click;
         }
 
         private void AdviserDashboardForm_Disposed(
@@ -363,6 +367,11 @@ namespace SCAIS
 
             int planId = Convert.ToInt32(advisee["CoursePlanID"]);
 
+            OpenPlan(planId);
+        }
+
+        private void OpenPlan(int planId)
+        {
             using (ReviewCoursePlanForm form =
                 new ReviewCoursePlanForm(
                     planId,
@@ -465,16 +474,12 @@ namespace SCAIS
             }
 
             dgvPendingPlans.DataSource = filteredAdvisees;
-        }
-
-        private void label2_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void label3_Click(object sender, EventArgs e)
-        {
-
+            int space = btnViewAdvisees.Top - dgvPendingPlans.Top - 10;
+            int header = dgvPendingPlans.ColumnHeadersHeight;
+            int height = dgvPendingPlans.RowTemplate.Height;
+            int capacity = Math.Max(1, (space - header) / height);
+            dgvPendingPlans.Height = header + height * Math.Max(1, Math.Min(capacity, filteredAdvisees.Rows.Count));
+            dgvPendingPlans.ClearSelection();
         }
 
         private void btnViewAdvisees_Click(object sender, EventArgs e)
@@ -496,6 +501,7 @@ namespace SCAIS
                 form.ShowDialog(this);
                 this.Show();
 
+                if (form.NavigationTarget != AdviserNavigationTarget.SignOut) RefreshDashboard();
                 if (form.NavigationTarget == AdviserNavigationTarget.SignOut)
                 {
                     DialogResult = DialogResult.Cancel;
@@ -509,9 +515,141 @@ namespace SCAIS
             btnViewAdvisees.PerformClick();
         }
 
-        private void btnNavDashboard_Click(object sender, EventArgs e)
+        private static void StyleNavigation(Button button, bool active)
         {
-            this.Activate();
+            button.FlatAppearance.MouseOverBackColor = active ? Color.FromArgb(41, 72, 99) : Color.FromArgb(26, 49, 72);
+            button.FlatAppearance.MouseDownBackColor = Color.FromArgb(46, 80, 110);
+            EventHandler round = delegate
+            {
+                if (button.Width < 14 || button.Height < 14) return;
+                using (var path = TableOutline(button.ClientRectangle, 7))
+                    button.Region = new Region(path);
+            };
+            button.SizeChanged += round;
+            round(button, EventArgs.Empty);
+        }
+
+        private void StylePendingPlans()
+        {
+            var grid = dgvPendingPlans;
+            grid.EnableHeadersVisualStyles = false;
+            grid.BorderStyle = BorderStyle.None;
+            grid.CellBorderStyle = DataGridViewCellBorderStyle.None;
+            grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            grid.ColumnHeadersHeight = 40;
+            grid.RowTemplate.Height = 52;
+            grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
+            grid.AllowUserToResizeColumns = false;
+            var ink = Color.FromArgb(22, 41, 67);
+            var header = Color.FromArgb(233, 240, 245);
+            var padding = new Padding(8, 0, 2, 0);
+            grid.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle {
+                BackColor = header, SelectionBackColor = header, Padding = padding,
+                ForeColor = Color.FromArgb(77, 100, 128),
+                SelectionForeColor = Color.FromArgb(77, 100, 128),
+                Alignment = DataGridViewContentAlignment.MiddleLeft,
+                Font = new Font("Segoe UI", 8.25f, FontStyle.Bold)
+            };
+            grid.DefaultCellStyle = new DataGridViewCellStyle {
+                ForeColor = ink, BackColor = Color.White, Padding = padding,
+                SelectionBackColor = Color.FromArgb(221, 236, 249), SelectionForeColor = ink,
+                Font = new Font("Segoe UI", 9.25f),
+                Alignment = DataGridViewContentAlignment.MiddleLeft
+            };
+            grid.RowsDefaultCellStyle = new DataGridViewCellStyle();
+            grid.AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle {
+                BackColor = Color.FromArgb(248, 250, 252)
+            };
+            colStudent.DefaultCellStyle.Font = new Font("Segoe UI", 9.25f, FontStyle.Bold);
+            colStudent.FillWeight = 157;
+            colStatus.FillWeight = 126;
+            colAction.FillWeight = 125;
+            colAction.DefaultCellStyle.Padding = new Padding(8, 5, 8, 5);
+            foreach (DataGridViewColumn column in grid.Columns)
+                column.SortMode = DataGridViewColumnSortMode.NotSortable;
+            grid.CellPainting += PaintPlanCell;
+            grid.SizeChanged += delegate { RoundPlanGrid(); };
+            pnlPanelsToReview.Paint += delegate(object sender, PaintEventArgs e) {
+                var bounds = grid.Bounds;
+                bounds.Inflate(1, 1);
+                bounds.Width--;
+                bounds.Height--;
+                e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                using (var path = TableOutline(bounds, 8))
+                using (var pen = new Pen(Color.FromArgb(213, 225, 239)))
+                    e.Graphics.DrawPath(pen, path);
+            };
+            RoundPlanGrid();
+        }
+
+        private static System.Drawing.Drawing2D.GraphicsPath TableOutline(Rectangle r, int radius)
+        {
+            var path = new System.Drawing.Drawing2D.GraphicsPath();
+            int d = radius * 2;
+            path.AddArc(r.Left, r.Top, d, d, 180, 90);
+            path.AddArc(r.Right - d, r.Top, d, d, 270, 90);
+            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            path.AddArc(r.Left, r.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
+        private void RoundPlanGrid()
+        {
+            var grid = dgvPendingPlans;
+            using (var path = TableOutline(grid.ClientRectangle, 7))
+                grid.Region = new Region(path);
+            pnlPanelsToReview.Invalidate();
+        }
+
+        private void PaintPlanCell(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.ColumnIndex < 0) return;
+            if (e.RowIndex < 0)
+            {
+                using (var fill = new SolidBrush(Color.FromArgb(233, 240, 245)))
+                    e.Graphics.FillRectangle(fill, e.CellBounds);
+                var label = e.CellBounds;
+                label.X += 8;
+                label.Width -= 10;
+                TextRenderer.DrawText(e.Graphics, dgvPendingPlans.Columns[e.ColumnIndex].HeaderText,
+                    dgvPendingPlans.ColumnHeadersDefaultCellStyle.Font, label, Color.FromArgb(77, 100, 128),
+                    TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+                e.Handled = true;
+                return;
+            }
+            if (e.ColumnIndex != colAction.Index) return;
+            Color background = (e.State & DataGridViewElementStates.Selected) != 0
+                ? dgvPendingPlans.DefaultCellStyle.SelectionBackColor
+                : (e.RowIndex % 2 == 0 ? Color.White : Color.FromArgb(248, 250, 252));
+            using (var fill = new SolidBrush(background))
+                e.Graphics.FillRectangle(fill, e.CellBounds);
+            string actionText = Convert.ToString(e.FormattedValue);
+            if (actionText == "-" || string.IsNullOrWhiteSpace(actionText))
+            {
+                TextRenderer.DrawText(e.Graphics, "—", e.CellStyle.Font, e.CellBounds,
+                    Color.SlateGray, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                e.Handled = true;
+                return;
+            }
+            var box = new Rectangle(e.CellBounds.Left + 8, e.CellBounds.Top + 5,
+                Math.Min(144, e.CellBounds.Width - 16), e.CellBounds.Height - 11);
+            var state = e.Graphics.Save();
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using (var path = TableOutline(box, 6))
+            using (var pen = new Pen(Color.FromArgb(211, 225, 242)))
+            {
+                e.Graphics.FillPath(Brushes.White, path);
+                e.Graphics.DrawPath(pen, path);
+            }
+            e.Graphics.Restore(state);
+            TextRenderer.DrawText(e.Graphics, actionText, colStudent.DefaultCellStyle.Font,
+                box, Color.FromArgb(22, 41, 67), TextFormatFlags.HorizontalCenter |
+                TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            if (dgvPendingPlans.Focused && dgvPendingPlans.CurrentCellAddress == new Point(e.ColumnIndex, e.RowIndex))
+                ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(box, -4, -4));
+            e.Handled = true;
         }
 
         private void btnSignOut_Click(object sender, EventArgs e)
@@ -520,19 +658,137 @@ namespace SCAIS
             Close();
         }
 
-        private void btnReports_Click(object sender, EventArgs e)
+        private void btnNavDashboard_Click(object sender, EventArgs e)
         {
-            OpenAssignedAdvisees(AdviserAdviseeAction.Reports);
+            Activate();
         }
 
-        private void btnStatusReport_Click(object sender, EventArgs e)
+        private readonly int semesterId;
+        private int activityVersion;
+
+        private static void RoundCard(Control card)
         {
-            OpenAssignedAdvisees(AdviserAdviseeAction.Status);
+            EventHandler update = delegate {
+                if (card.Width < 20 || card.Height < 20) return;
+                using (var path = TableOutline(card.ClientRectangle, 10))
+                    card.Region = new Region(path);
+            };
+            card.SizeChanged += update;
+            update(card, EventArgs.Empty);
         }
 
-        private void btnProgressionReport_Click(object sender, EventArgs e)
+        private sealed class Submission
         {
-            OpenAssignedAdvisees(AdviserAdviseeAction.Progression);
+            internal int PlanId;
+            internal string Name;
+            internal DateTime Submitted;
+        }
+
+        private List<Submission> ReadActivity()
+        {
+            const string sql = @"
+                SELECT TOP (4) p.CoursePlanID, u.FullName, p.SubmittedDate
+                FROM dbo.CoursePlan p
+                JOIN dbo.Student s ON s.StudentID = p.StudentID
+                JOIN dbo.[User] u ON u.UserID = s.StudentID
+                WHERE p.SemesterID = @semester AND p.AdviserID = @adviser
+                  AND s.AdviserID = @adviser AND p.SubmittedDate IS NOT NULL
+                  AND p.Status <> 'Draft'
+                ORDER BY p.SubmittedDate DESC, p.CoursePlanID DESC";
+            var items = new List<Submission>();
+            using (var connection = new System.Data.SqlClient.SqlConnection(
+                Properties.Settings.Default.SCAISConnectionString))
+            using (var command = new System.Data.SqlClient.SqlCommand(sql, connection))
+            {
+                command.Parameters.Add("@semester", SqlDbType.Int).Value = semesterId;
+                command.Parameters.Add("@adviser", SqlDbType.Int).Value = adviserId;
+                connection.Open();
+                using (var rows = command.ExecuteReader())
+                while (rows.Read())
+                    items.Add(new Submission { PlanId = rows.GetInt32(0),
+                        Name = rows.GetString(1), Submitted = rows.GetDateTime(2) });
+            }
+            return items;
+        }
+
+        private async void RefreshActivity()
+        {
+            int version = ++activityVersion;
+            List<Submission> items;
+            try { items = await System.Threading.Tasks.Task.Run(() => ReadActivity()); }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+                items = null;
+            }
+            if (!IsDisposed && !Disposing && version == activityVersion)
+                DisplayActivity(items);
+        }
+
+        private static string When(DateTime submitted)
+        {
+            DateTime now = DateTime.Now;
+            var age = now - submitted;
+            if (submitted.Date == now.Date && age.TotalSeconds >= 0)
+            {
+                if (age.TotalMinutes < 1) return "Just now";
+                if (age.TotalHours < 1) return (int)age.TotalMinutes + " min ago";
+                return (int)age.TotalHours + " hr ago";
+            }
+            if (submitted.Date == now.Date.AddDays(-1)) return "Yesterday";
+            return submitted.ToString("d MMM yyyy");
+        }
+
+        private void DisplayActivity(List<Submission> items)
+        {
+            var panel = pnlRecentActivity;
+            for (int i = panel.Controls.Count - 1; i >= 0; i--)
+                if (panel.Controls[i] != lblActivityTitle) panel.Controls[i].Dispose();
+            int top = lblActivityTitle.Bottom + 8;
+            int step = (panel.Height - top - 10) / 4;
+            if (items == null || items.Count == 0)
+            {
+                panel.Controls.Add(new Label { Bounds = new Rectangle(16, top, panel.Width - 32, 60),
+                    ForeColor = Color.SlateGray, Text = items == null ?
+                    "Recent activity is unavailable." : "No plans submitted this semester." });
+                return;
+            }
+            foreach (var item in items)
+            {
+                var entry = new Button {
+                    Bounds = new Rectangle(14, top, panel.Width - 28, step - 6),
+                    FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(245,249,252),
+                    Cursor = Cursors.Hand, Tag = item,
+                    AccessibleName = item.Name + " submitted a plan, " + When(item.Submitted) + ". Open plan"
+                };
+                entry.FlatAppearance.BorderSize = 0;
+                entry.FlatAppearance.MouseOverBackColor = Color.FromArgb(231,241,248);
+                entry.Paint += PaintSubmission;
+                entry.Click += delegate { OpenPlan(item.PlanId); };
+                panel.Controls.Add(entry);
+                RoundCard(entry);
+                top += step;
+            }
+        }
+
+        private void PaintSubmission(object sender, PaintEventArgs e)
+        {
+            var button = (Button)sender;
+            var item = (Submission)button.Tag;
+            int half = button.Height / 2;
+            var flags = TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine |
+                TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter;
+            TextRenderer.DrawText(e.Graphics, item.Name, colStudent.DefaultCellStyle.Font,
+                new Rectangle(11, 3, button.Width - 132, half), Color.FromArgb(22,41,67), flags);
+            TextRenderer.DrawText(e.Graphics, "Submitted a plan", lblActivityTitle.Parent.Font,
+                new Rectangle(11, half - 3, button.Width - 50, half), Color.FromArgb(77,100,128), flags);
+            TextRenderer.DrawText(e.Graphics, When(item.Submitted), dgvPendingPlans.ColumnHeadersDefaultCellStyle.Font,
+                new Rectangle(button.Width - 120, 3, 106, half), Color.FromArgb(0,101,99), flags | TextFormatFlags.Right);
+            using (var pen = new Pen(Color.FromArgb(0,101,99), 1.6f))
+            {
+                int x = button.Width - 22, y = half + half / 2 - 3;
+                e.Graphics.DrawLines(pen, new[] { new Point(x,y-4), new Point(x+4,y), new Point(x,y+4) });
+            }
         }
     }
 }
