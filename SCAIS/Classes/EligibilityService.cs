@@ -138,6 +138,78 @@ public class EligibilityService
 		return true;
 	}
 
+	/// <summary>
+	/// Validates a student's proposed plan on an open connection and
+	/// transaction. Returns true only when every proposed course passes the
+	/// prerequisite and corequisite rules (the same rules the adviser's
+	/// approval applies); otherwise returns false and lists the problems in
+	/// <paramref name="errors"/>.
+	/// </summary>
+	/// <param name="plan">The plan; its ProposedOfferings are validated.</param>
+	/// <param name="studentId">The student who owns the plan.</param>
+	/// <param name="semesterId">The planning semester.</param>
+	/// <param name="connection">An open connection.</param>
+	/// <param name="transaction">The transaction the plan is saved in.</param>
+	/// <param name="errors">One readable message per problem found.</param>
+	public bool ValidatePlan(
+		CoursePlan plan,
+		int studentId,
+		int semesterId,
+		SqlConnection connection,
+		SqlTransaction transaction,
+		out List<string> errors)
+	{
+		errors = new List<string>();
+		if (plan == null || plan.PlanId <= 0)
+		{
+			errors.Add("A valid course plan is required.");
+			return false;
+		}
+
+		List<int> offeringIds = new List<int>();
+		if (plan.ProposedOfferings != null)
+		{
+			foreach (CourseOffering offering in plan.ProposedOfferings)
+			{
+				offeringIds.Add(offering.OfferingId);
+			}
+		}
+
+		DataTable options = GetStudentCourseOptions(
+			studentId,
+			semesterId,
+			offeringIds,
+			connection,
+			transaction);
+		errors = GetSelectionIssues(options, offeringIds);
+		if (errors.Count > 0)
+		{
+			return false;
+		}
+
+		DataTable rules = GetPlanValidationResults(
+			plan.PlanId,
+			offeringIds,
+			connection,
+			transaction);
+		if (rules.Rows.Count != offeringIds.Count)
+		{
+			errors.Add("A selected course offering does not exist.");
+			return false;
+		}
+		foreach (DataRow row in rules.Rows)
+		{
+			string validation = Convert.ToString(row["Validation"]);
+			if (validation != "Passed")
+			{
+				errors.Add(Convert.ToString(row["CourseName"]) + ": " +
+					validation + ".");
+			}
+		}
+
+		return errors.Count == 0;
+	}
+
 	public Dictionary<int, string> GetPlanValidationResults(int planId)
 	{
 		DataTable rows = GetValidationResults(planId, false, null, null);
@@ -1252,5 +1324,380 @@ public class EligibilityService
 				? (int?)null
 				: Convert.ToInt32(result);
 		}
+	}
+
+	// ------------------------------------------------------------------
+	// Student-facing eligibility (EligibleCoursesForm / CourseSelectionForm)
+	//
+	// The adviser methods above work from an existing course plan. A student
+	// may not have a plan yet, so these methods work from the student and the
+	// semester instead. They apply the same pass mark (60) and the same
+	// prerequisite / corequisite rules, so a plan that passes here can also be
+	// approved by an adviser.
+	// ------------------------------------------------------------------
+
+	/// <summary>
+	/// Returns every offering of the semester that belongs to the student's
+	/// specialization curriculum, each with an eligibility verdict.
+	/// Columns: CourseOfferingID, CourseID, CourseCode, CourseTitle,
+	/// CourseName, Credits, Category, Validation, CorequisiteOffered,
+	/// Eligibility (display text) and CanSelect (true when the student may
+	/// put the course in a plan).
+	/// </summary>
+	/// <param name="studentId">The signed-in student.</param>
+	/// <param name="semesterId">The planning semester.</param>
+	/// <param name="selectedOfferingIds">
+	/// Offerings the student has already ticked (may be null). They are used
+	/// to decide whether a corequisite is satisfied.
+	/// </param>
+	public DataTable GetStudentCourseOptions(
+		int studentId,
+		int semesterId,
+		IList<int> selectedOfferingIds)
+	{
+		using (SqlConnection connection = new SqlConnection(
+			SCAIS.Properties.Settings.Default.SCAISConnectionString))
+		{
+			connection.Open();
+			return GetStudentCourseOptions(
+				studentId,
+				semesterId,
+				selectedOfferingIds,
+				connection,
+				null);
+		}
+	}
+
+	/// <summary>
+	/// Same as <see cref="GetStudentCourseOptions(int,int,IList{int})"/> but
+	/// runs on an existing connection and transaction so that a plan can be
+	/// validated atomically at the moment it is submitted.
+	/// </summary>
+	public DataTable GetStudentCourseOptions(
+		int studentId,
+		int semesterId,
+		IList<int> selectedOfferingIds,
+		SqlConnection connection,
+		SqlTransaction transaction)
+	{
+		if (studentId <= 0)
+		{
+			throw new ArgumentOutOfRangeException("studentId");
+		}
+		if (semesterId <= 0)
+		{
+			throw new ArgumentOutOfRangeException("semesterId");
+		}
+		if (connection == null)
+		{
+			throw new ArgumentNullException("connection");
+		}
+
+		int selectedCount =
+			selectedOfferingIds == null ? 0 : selectedOfferingIds.Count;
+		StringBuilder selected = new StringBuilder();
+		if (selectedCount == 0)
+		{
+			selected.Append(
+				"SELECT CAST(NULL AS int) AS CourseOfferingID WHERE 1 = 0");
+		}
+		else
+		{
+			for (int index = 0; index < selectedCount; index++)
+			{
+				if (index > 0)
+				{
+					selected.Append(" UNION ALL ");
+				}
+				selected.Append("SELECT @Selected");
+				selected.Append(index);
+				selected.Append(" AS CourseOfferingID");
+			}
+		}
+
+		const string queryTemplate = @"
+            WITH Selected AS
+            (
+                {0}
+            ),
+            StudentInfo AS
+            (
+                SELECT s.StudentID, s.SpecializationID
+                FROM Student s
+                WHERE s.StudentID = @StudentID
+            ),
+            Candidates AS
+            (
+                SELECT co.CourseOfferingID, co.CourseID, si.StudentID
+                FROM StudentInfo si
+                INNER JOIN CourseOffering co
+                    ON co.SemesterID = @SemesterID
+                WHERE ISNULL(co.IsAvailable, 0) = 1
+                AND EXISTS
+                (
+                    SELECT 1
+                    FROM CurriculumCourse cc
+                    INNER JOIN Curriculum cur
+                        ON cur.CurriculumID = cc.CurriculumID
+                    WHERE cur.SpecializationID = si.SpecializationID
+                    AND cc.CourseID = co.CourseID
+                )
+            )
+            SELECT
+                candidate.CourseOfferingID,
+                candidate.CourseID,
+                course.CourseCode,
+                ISNULL(course.Title, '') AS CourseTitle,
+                CONCAT(course.CourseCode, ' - ', ISNULL(course.Title, ''))
+                    AS CourseName,
+                ISNULL(course.CreditHours, 0) AS Credits,
+                ISNULL(course.CourseCategory, '') AS Category,
+                CASE
+                    WHEN EXISTS
+                    (
+                        SELECT 1
+                        FROM Enrollment e
+                        INNER JOIN CourseOffering eo
+                            ON eo.CourseOfferingID = e.CourseOfferingID
+                        WHERE e.StudentID = candidate.StudentID
+                        AND eo.CourseID = candidate.CourseID
+                        AND e.Status = 'Completed'
+                        AND e.FinalMark >= 60
+                    )
+                        THEN 'Already completed'
+                    WHEN EXISTS
+                    (
+                        SELECT 1
+                        FROM Enrollment e
+                        INNER JOIN CourseOffering eo
+                            ON eo.CourseOfferingID = e.CourseOfferingID
+                        WHERE e.StudentID = candidate.StudentID
+                        AND eo.CourseID = candidate.CourseID
+                        AND e.Status = 'InProgress'
+                    )
+                        THEN 'Currently enrolled'
+                    WHEN missingPrerequisite.CourseName IS NOT NULL
+                        THEN 'Prerequisite not met: ' +
+                            missingPrerequisite.CourseName
+                    WHEN missingCorequisite.CourseName IS NOT NULL
+                        THEN 'Corequisite not met: ' +
+                            missingCorequisite.CourseName
+                    WHEN EXISTS
+                    (
+                        SELECT 1
+                        FROM CourseRequirement requirement
+                        WHERE requirement.CourseID = candidate.CourseID
+                        AND requirement.RequirementType NOT IN
+                            ('Prerequisite', 'Corequisite')
+                    )
+                        THEN 'Unknown requirement type'
+                    ELSE 'Passed'
+                END AS Validation,
+                CAST(CASE
+                    WHEN missingCorequisite.CourseName IS NOT NULL
+                        AND missingCorequisite.IsOffered = 1
+                        THEN 1
+                    ELSE 0
+                END AS bit) AS CorequisiteOffered
+            FROM Candidates candidate
+            INNER JOIN Course course
+                ON course.CourseID = candidate.CourseID
+            OUTER APPLY
+            (
+                SELECT TOP (1)
+                    COALESCE(
+                        NULLIF(LTRIM(RTRIM(requiredCourse.Title)), ''),
+                        requiredCourse.CourseCode) AS CourseName
+                FROM CourseRequirement requirement
+                INNER JOIN Course requiredCourse
+                    ON requiredCourse.CourseID = requirement.RelatedCourseID
+                WHERE requirement.CourseID = candidate.CourseID
+                AND requirement.RequirementType = 'Prerequisite'
+                AND NOT EXISTS
+                (
+                    SELECT 1
+                    FROM Enrollment passed
+                    INNER JOIN CourseOffering passedOffering
+                        ON passedOffering.CourseOfferingID =
+                            passed.CourseOfferingID
+                    WHERE passed.StudentID = candidate.StudentID
+                    AND passedOffering.CourseID = requirement.RelatedCourseID
+                    AND passed.Status = 'Completed'
+                    AND passed.FinalMark >= 60
+                )
+                ORDER BY requiredCourse.CourseCode
+            ) missingPrerequisite
+            OUTER APPLY
+            (
+                SELECT TOP (1)
+                    COALESCE(
+                        NULLIF(LTRIM(RTRIM(requiredCourse.Title)), ''),
+                        requiredCourse.CourseCode) AS CourseName,
+                    CAST(CASE WHEN EXISTS
+                    (
+                        SELECT 1
+                        FROM CourseOffering offered
+                        WHERE offered.CourseID = requirement.RelatedCourseID
+                        AND offered.SemesterID = @SemesterID
+                        AND ISNULL(offered.IsAvailable, 0) = 1
+                    ) THEN 1 ELSE 0 END AS bit) AS IsOffered
+                FROM CourseRequirement requirement
+                INNER JOIN Course requiredCourse
+                    ON requiredCourse.CourseID = requirement.RelatedCourseID
+                WHERE requirement.CourseID = candidate.CourseID
+                AND requirement.RequirementType = 'Corequisite'
+                AND NOT EXISTS
+                (
+                    SELECT 1
+                    FROM Selected chosen
+                    INNER JOIN CourseOffering chosenOffering
+                        ON chosenOffering.CourseOfferingID =
+                            chosen.CourseOfferingID
+                    WHERE chosenOffering.CourseID = requirement.RelatedCourseID
+                    AND chosenOffering.SemesterID = @SemesterID
+                    AND ISNULL(chosenOffering.IsAvailable, 0) = 1
+                )
+                ORDER BY requiredCourse.CourseCode
+            ) missingCorequisite
+            ORDER BY course.CourseCode";
+
+		DataTable results = new DataTable();
+		using (SqlCommand command = new SqlCommand(
+			string.Format(queryTemplate, selected.ToString()),
+			connection,
+			transaction))
+		using (SqlDataAdapter adapter = new SqlDataAdapter(command))
+		{
+			command.Parameters.Add("@StudentID", SqlDbType.Int).Value =
+				studentId;
+			command.Parameters.Add("@SemesterID", SqlDbType.Int).Value =
+				semesterId;
+			for (int index = 0; index < selectedCount; index++)
+			{
+				command.Parameters.Add(
+					"@Selected" + index,
+					SqlDbType.Int).Value = selectedOfferingIds[index];
+			}
+			adapter.Fill(results);
+		}
+
+		results.Columns.Add("Eligibility", typeof(string));
+		results.Columns.Add("CanSelect", typeof(bool));
+		// CanPick: may the student put the course in a plan? Anything except
+		// a course already completed or being taken now. Prerequisites and
+		// corequisites are checked when the plan is submitted.
+		results.Columns.Add("CanPick", typeof(bool));
+		foreach (DataRow row in results.Rows)
+		{
+			string validation = Convert.ToString(row["Validation"]);
+			bool corequisiteOffered =
+				Convert.ToBoolean(row["CorequisiteOffered"]);
+			string eligibility;
+			bool canSelect;
+
+			if (validation == "Passed")
+			{
+				eligibility = "Eligible";
+				canSelect = true;
+			}
+			else if (IsCorequisiteFailure(validation) && corequisiteOffered)
+			{
+				eligibility = "Eligible - also select " +
+					GetCorequisiteFailureName(validation);
+				canSelect = true;
+			}
+			else if (IsCorequisiteFailure(validation))
+			{
+				eligibility = "Not available: " +
+					GetCorequisiteFailureName(validation) +
+					" (corequisite) is not offered this semester";
+				canSelect = false;
+			}
+			else
+			{
+				eligibility = "Not eligible: " + validation;
+				canSelect = false;
+			}
+
+			row["Eligibility"] = eligibility;
+			row["CanSelect"] = canSelect;
+			row["CanPick"] =
+				validation != "Already completed" &&
+				validation != "Currently enrolled";
+		}
+
+		return results;
+	}
+
+	/// <summary>
+	/// Checks a chosen set of offerings against the options returned by
+	/// <see cref="GetStudentCourseOptions(int,int,IList{int},SqlConnection,SqlTransaction)"/>
+	/// and returns one readable message per problem. An empty list means the
+	/// selection can be submitted. Failed prerequisites and corequisites
+	/// block submission; they are never only a warning.
+	/// </summary>
+	public List<string> GetSelectionIssues(
+		DataTable options,
+		IList<int> selectedOfferingIds)
+	{
+		List<string> issues = new List<string>();
+		if (selectedOfferingIds == null || selectedOfferingIds.Count == 0)
+		{
+			issues.Add("Select at least one course.");
+			return issues;
+		}
+
+		HashSet<int> courseIds = new HashSet<int>();
+		HashSet<int> offeringIds = new HashSet<int>();
+		foreach (int offeringId in selectedOfferingIds)
+		{
+			if (!offeringIds.Add(offeringId))
+			{
+				issues.Add("The same course offering was selected twice.");
+				continue;
+			}
+
+			DataRow row = FindRecommendation(options, offeringId);
+			if (row == null)
+			{
+				issues.Add(
+					"A selected course is not available to you this semester.");
+				continue;
+			}
+
+			int courseId = Convert.ToInt32(row["CourseID"]);
+			string code = Convert.ToString(row["CourseCode"]);
+			if (!courseIds.Add(courseId))
+			{
+				issues.Add(code + " is selected more than once.");
+				continue;
+			}
+
+			string validation = Convert.ToString(row["Validation"]);
+			if (validation == "Passed")
+			{
+				continue;
+			}
+			if (IsCorequisiteFailure(validation))
+			{
+				issues.Add(code + " needs its corequisite " +
+					GetCorequisiteFailureName(validation) +
+					" in the same plan.");
+			}
+			else if (validation.StartsWith(
+				"Prerequisite not met: ",
+				StringComparison.Ordinal))
+			{
+				issues.Add(code + " requires " +
+					validation.Substring("Prerequisite not met: ".Length) +
+					" to be passed first.");
+			}
+			else
+			{
+				issues.Add(code + ": " + validation + ".");
+			}
+		}
+
+		return issues;
 	}
 }

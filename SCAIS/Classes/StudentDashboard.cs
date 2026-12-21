@@ -18,6 +18,19 @@ public class StudentDashboard : ICoursePlanObserver {
 	public Student m_Student;
 	public CoursePlanService m_CoursePlanService;
 
+	/// <summary>
+	/// Semester the student is planning for. Defaults to the development
+	/// semester used by the adviser screens.
+	/// </summary>
+	public int SemesterId = CoursePlanService.DevelopmentSemesterId;
+
+	/// <summary>
+	/// Called by <see cref="Update"/> whenever the subject reports a status
+	/// change. The open student screen sets this so it can refresh itself
+	/// or show the notification.
+	/// </summary>
+	public Action<int, PlanStatus> StatusChanged { get; set; }
+
 	public Action RefreshDashboardAction { get; set; }
 
 	public StudentDashboard(){
@@ -51,7 +64,10 @@ public class StudentDashboard : ICoursePlanObserver {
 	/// 
 	/// <param name="plan"></param>
 	public void SubmitPlan(CoursePlan plan){
-
+		if (m_CoursePlanService != null)
+		{
+			m_CoursePlanService.SubmitPlan(plan);
+		}
 	}
 
 	/// 
@@ -60,6 +76,10 @@ public class StudentDashboard : ICoursePlanObserver {
 	// Observer: the Subject (CoursePlanService) calls this when a plan changes.
 	// The screen that owns this observer gives the action that refreshes it.
 	public void Update(int planId, PlanStatus status){
+		if (planId > 0 && StatusChanged != null)
+		{
+			StatusChanged(planId, status);
+		}
 		if (planId > 0 && RefreshDashboardAction != null)
 		{
 			RefreshDashboardAction();
@@ -74,14 +94,44 @@ public class StudentDashboard : ICoursePlanObserver {
 	/// 
 	/// <param name="semesterId"></param>
 	public List<CourseOffering> ViewEligibleCourses(int semesterId){
+		List<CourseOffering> eligible = new List<CourseOffering>();
+		if (m_Student == null || m_Student.StudentId <= 0 || semesterId <= 0)
+		{
+			return eligible;
+		}
 
-		return null;
+		EligibilityService eligibilityService = new EligibilityService();
+		foreach (System.Data.DataRow row in
+			eligibilityService.GetStudentCourseOptions(
+				m_Student.StudentId,
+				semesterId,
+				null).Rows)
+		{
+			if (!Convert.ToBoolean(row["CanSelect"]))
+			{
+				continue;
+			}
+
+			CourseOffering offering = new CourseOffering();
+			offering.OfferingId = Convert.ToInt32(row["CourseOfferingID"]);
+			offering.IsAvailable = true;
+			eligible.Add(offering);
+		}
+
+		return eligible;
 	}
 
 	public PlanStatus ViewPlanStatus(){
+		if (m_CoursePlanService == null ||
+			m_Student == null ||
+			m_Student.StudentId <= 0)
+		{
+			return PlanStatus.Draft;
+		}
 
-		//Change this IMPORTANT
-		return PlanStatus.Draft;
+		List<CoursePlan> plans =
+			m_CoursePlanService.ViewPlans(m_Student.StudentId, SemesterId);
+		return plans.Count == 0 ? PlanStatus.Draft : plans[0].Status;
     }
 
 }//end StudentDashboard

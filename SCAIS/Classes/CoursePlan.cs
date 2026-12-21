@@ -68,9 +68,26 @@ public class CoursePlan {
 		return false;
 	}
 
+	/// <summary>
+	/// Moves the plan from Draft (or NeedsRevision) to Submitted and stamps
+	/// the submission date. Returns false, leaving the plan unchanged, when
+	/// the plan is in any other state or has no proposed courses.
+	/// </summary>
 	public bool Submit(){
 
-		return false;
+		if (status != PlanStatus.Draft && status != PlanStatus.NeedsRevision)
+		{
+			return false;
+		}
+		if (proposedOfferings == null || proposedOfferings.Count == 0)
+		{
+			return false;
+		}
+
+		status = PlanStatus.Submitted;
+		submittedDate = DateTime.Now;
+		reviewedDate = default(DateTime);
+		return true;
 	}
 
 }//end CoursePlan
