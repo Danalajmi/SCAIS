@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using System.Drawing.Printing;
+
 using System.Threading.Tasks;
 using System;
 using System.Drawing;
@@ -27,7 +27,9 @@ namespace SCAIS
             Round(pnlNotes, 10);
             Round(pnlActions, 10);
             Round(btnDownload, 7);
-            Round(btnPrint, 7);
+            Round(btnBackToProfile, 7);
+            Round(btnProfilePdf, 7);
+            
             StartPosition = FormStartPosition.CenterScreen;
             foreach (Control c in new Control[] {lblCode0,lblCode1,lblCode2,lblCourse0,lblCourse1,
                 lblCourse2,lblStatus0,lblStatus1,lblStatus2,pnlRuleIT7008,pnlRuleIT7011})
@@ -42,12 +44,12 @@ namespace SCAIS
             lblAdvice.AutoEllipsis = true;
             foreach (Label l in new[]{lblSubtitle,lblPrepared,lblAdvice,lblTerm,lblSemester,
                 lblCredits,lblGpa,lblCompletion}) { l.UseMnemonic=false; l.Text="—"; }
-            btnPrint.Enabled = btnDownload.Enabled = false;
+            btnProfilePdf.Enabled = btnDownload.Enabled = false;
             lblSubtitle.Text = "Open this report with a student ID.";
         }
 
         private readonly FlowLayoutPanel list = new FlowLayoutPanel();
-        private readonly List<string> reportRows = new List<string>();
+        private readonly ReportPdf.Content reportRows = new ReportPdf.Content();
 
         public AdvisingReportForm(int studentID, int? semesterID = null) : this()
         {
@@ -126,14 +128,14 @@ namespace SCAIS
                 var status = row["Status"].ToString();
                 AddLine(row["CourseCode"].ToString() == "" ? null : row, status, status == "Eligible");
             }
-            btnDownload.Enabled = btnPrint.Enabled = true;
+            btnProfilePdf.Enabled = btnDownload.Enabled = true;
         }
 
         private void AddLine(DataRow course, string status, bool eligible)
         {
             string code = course == null ? "" : course["CourseCode"].ToString();
             string title = course == null ? "" : course["Title"].ToString();
-            reportRows.Add((code + "  " + title + "  " + status).Trim());
+            reportRows.Rows.Add(new ReportPdf.Course { Code = code, Title = title, Status = status });
             int w = list.Width - SystemInformation.VerticalScrollBarWidth - 4;
             var row = new Panel { Width=w, Height=50, Margin=Padding.Empty };
             bool detail = course == null || status.Length > 12;
@@ -158,67 +160,6 @@ namespace SCAIS
         {
             return new Label {Text=text, Left=x, Top=y, Width=w, Height=h, Font=lblCourse0.Font,
                 AutoEllipsis=true, UseMnemonic=false, ForeColor=color, TextAlign=ContentAlignment.MiddleLeft};
-        }
-
-        private string PrintableText()
-        {
-            return string.Join(Environment.NewLine, new[] {
-                lblTerm.Text, lblSubtitle.Text, lblPrepared.Text, "",
-                "Academic overview", "Credits earned: " + lblCredits.Text + "     " +
-                lblGpaCaption.Text + ": " + lblGpa.Text + "     Programme complete: " + lblCompletion.Text,
-                "", lblCourses.Text, string.Join(Environment.NewLine, reportRows), "",
-                "Adviser notes", lblAdvice.Text });
-        }
-
-        private void PrintReport(bool pdf)
-        {
-            try
-            {
-                using (var doc = new PrintDocument())
-                using (var dialog = new PrintDialog {Document=doc, UseEXDialog=true})
-                using (var save = new SaveFileDialog {Filter="PDF files|*.pdf", FileName="AdvisingReport.pdf"})
-                using (var body = new Font("Segoe UI", 10))
-                using (var heading = new Font("Segoe UI", 15, FontStyle.Bold))
-                using (var format = new StringFormat {FormatFlags=StringFormatFlags.LineLimit})
-                {
-                    doc.DocumentName = "SCAIS advising report";
-                    if (pdf)
-                    {
-                        doc.PrinterSettings.PrinterName = "Microsoft Print to PDF";
-                        if (!doc.PrinterSettings.IsValid)
-                        {
-                            MessageBox.Show(this,"Enable Microsoft Print to PDF in Windows or select a PDF printer using Print report.");
-                            return;
-                        }
-                        if (save.ShowDialog(this) != DialogResult.OK) return;
-                        doc.PrinterSettings.PrintToFile = true;
-                        doc.PrinterSettings.PrintFileName = save.FileName;
-                        doc.PrintController = new StandardPrintController();
-                    }
-                    else if (dialog.ShowDialog(this) != DialogResult.OK) return;
-
-                    string remaining = PrintableText();
-                    int page = 0;
-                    doc.PrintPage += delegate(object sender, PrintPageEventArgs e)
-                    {
-                        RectangleF area = e.MarginBounds;
-                        e.Graphics.DrawString("SCAIS   /   Course advising report    ·    " + (++page),
-                            heading, Brushes.MidnightBlue, area.Location);
-                        area.Y += 45; area.Height -= 45;
-                        int fit, lines;
-                        e.Graphics.MeasureString(remaining, body, area.Size, format, out fit, out lines);
-                        if (fit <= 0) throw new InvalidOperationException("Page too small.");
-                        e.Graphics.DrawString(remaining.Substring(0, fit), body, Brushes.Black, area, format);
-                        remaining = remaining.Substring(fit);
-                        e.HasMorePages = remaining.Length > 0;
-                    };
-                    doc.Print();
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(this, "Could not print the report. " + ex.Message);
-            }
         }
 
         private static GraphicsPath Outline(int width, int height, int radius)
@@ -298,14 +239,37 @@ namespace SCAIS
             SetAdviser(studentId, adviserId);
         }
 
-        private void btnPrint_Click(object sender, EventArgs e)
-        {
-            PrintReport(false);
-        }
-
         private void btnDownload_Click(object sender, EventArgs e)
         {
-            PrintReport(true);
+            reportRows.Advising = true;
+            reportRows.Metrics = new[] { "Credits earned", lblCredits.Text, lblGpaCaption.Text,
+                lblGpa.Text, "Programme completion", lblCompletion.Text };
+            reportRows.Notes = lblAdvice.Text;
+            string prepared = lblPrepared.Text;
+            int index = prepared.LastIndexOf("Adviser:", StringComparison.OrdinalIgnoreCase);
+            reportRows.Detail = lblSemester.Text + "     /     " + (index < 0 ? prepared : prepared.Substring(index));
+            ReportPdf.Save(this, "CourseAdvisingReport", lblTitle.Text, lblSubtitle.Text, reportRows);
+        }
+
+        internal void UseProfileNavigation()
+        {
+            btnNavReport.Visible = false;
+            btnNavPlan.BackColor = btnNavReport.BackColor;
+            btnNavPlan.ForeColor = btnNavReport.ForeColor;
+            btnNavPlan.Font = btnNavReport.Font;
+            pnlActions.Visible = false;
+            btnBackToProfile.Visible = btnProfilePdf.Visible = true;
+            int top = btnBackToProfile.Bottom + btnBackToProfile.Height / 2;
+            int shift = top - pnlPrepared.Top;
+            pnlPrepared.Top = top;
+            pnlOverview.Top += shift;
+            pnlCourses.Top += shift;
+            pnlNotes.Top += shift;
+        }
+
+        private void btnBackToProfile_Click(object sender, EventArgs e)
+        {
+            Close();
         }
 
         private void btnNavReport_Click(object sender, EventArgs e)
@@ -313,5 +277,285 @@ namespace SCAIS
             Close();
         }
 
+    }
+    internal static class ReportPdf
+    {
+        internal static void Save(Form owner, string name, string title, string subtitle, Content lines)
+        {
+            using (var dialog = new SaveFileDialog {
+                Filter = "PDF document (*.pdf)|*.pdf", DefaultExt = "pdf", AddExtension = true,
+                FileName = name + ".pdf", OverwritePrompt = true, Title = "Save as PDF" })
+            {
+                if (dialog.ShowDialog(owner) != DialogResult.OK) return;
+                string temp = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(dialog.FileName),
+                    Guid.NewGuid().ToString("N") + ".tmp");
+                try
+                {
+                    owner.UseWaitCursor = true;
+                    using (var output = new System.IO.FileStream(temp, System.IO.FileMode.CreateNew, System.IO.FileAccess.Write))
+                        Write(output, title, subtitle, lines);
+                    if (System.IO.File.Exists(dialog.FileName)) System.IO.File.Replace(temp, dialog.FileName, null);
+                    else System.IO.File.Move(temp, dialog.FileName);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(owner, "Could not save the PDF. " + ex.Message, "Save as PDF",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                finally
+                {
+                    owner.UseWaitCursor = false;
+                    try { System.IO.File.Delete(temp); }
+                    catch (Exception ex) { System.Diagnostics.Trace.TraceError(ex.ToString()); }
+                }
+            }
+        }
+
+        internal sealed class Content
+        {
+            public readonly List<Course> Rows = new List<Course>();
+            public bool Advising;
+            public string[] Metrics;
+            public string Detail, Notes;
+        }
+
+        internal sealed class Course
+        {
+            public string Code, Title, Status, Term, Credits;
+        }
+
+        internal static Content Courses(DataTable courses)
+        {
+            var result = new Content();
+            int completed = 0, active = 0;
+            foreach (DataRow row in courses.Rows)
+            {
+                string status = Normalize(row["Status"].ToString());
+                if (status == "Completed") completed++;
+                if (status == "In progress") active++;
+                result.Rows.Add(new Course {
+                    Code = row["CourseCode"].ToString(), Title = row["Title"].ToString(),
+                    Status = status, Term = row["Term"].ToString(), Credits = row["Credits"].ToString()
+                });
+            }
+            result.Metrics = new[] { "Total courses", result.Rows.Count.ToString(),
+                "Completed", completed.ToString(), "In progress", active.ToString() };
+            return result;
+        }
+
+        private static string Normalize(string status)
+        {
+            switch (status.Replace(" ", "").Replace("_","").ToLowerInvariant())
+            {
+                case "inprogress": return "In progress";
+                case "eligible": return "Eligible";
+                case "completed": return "Completed";
+                case "pending": case "": return "Pending";
+                case "noteligible": return "Not eligible";
+                default: return status.Trim();
+            }
+        }
+
+        private static void Box(Graphics g, Color color, int x, int y, int width, int height, int radius)
+        {
+            using (var path = new GraphicsPath())
+            using (var fill = new SolidBrush(color))
+            {
+                int d = radius * 2;
+                path.AddArc(x,y,d,d,180,90);
+                path.AddArc(x+width-d,y,d,d,270,90);
+                path.AddArc(x+width-d,y+height-d,d,d,0,90);
+                path.AddArc(x,y+height-d,d,d,90,90);
+                path.CloseFigure();
+                g.FillPath(fill,path);
+            }
+        }
+
+        // Render one A4 page at a time so installed fonts can display multilingual names.
+        internal static void Write(System.IO.Stream output, string title, string subtitle, Content lines)
+        {
+            var offsets = new List<long> { 0, 0, 0 };
+            Action<string> emit = text => {
+                byte[] data = System.Text.Encoding.ASCII.GetBytes(text);
+                output.Write(data, 0, data.Length);
+            };
+            emit("%PDF-1.4\n");
+            var kids = new System.Text.StringBuilder();
+            int page = 0;
+            using (var image = new Bitmap(1190,1684))
+            using (var g = Graphics.FromImage(image))
+            using (var body = new Font("Segoe UI", 21, GraphicsUnit.Pixel))
+            using (var header = new Font("Segoe UI", 46, FontStyle.Bold, GraphicsUnit.Pixel))
+            using (var ink = new SolidBrush(Color.FromArgb(22,41,67)))
+            using (var teal = new SolidBrush(Color.FromArgb(6,104,95)))
+            using (var format = new StringFormat(StringFormatFlags.LineLimit))
+            {
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var small = new Font("Segoe UI", 18, FontStyle.Bold, GraphicsUnit.Pixel))
+                using (var section = new Font("Segoe UI", 27, FontStyle.Bold, GraphicsUnit.Pixel))
+                using (var number = new Font("Segoe UI", 36, FontStyle.Bold, GraphicsUnit.Pixel))
+                using (var muted = new SolidBrush(Color.FromArgb(73,96,120)))
+                using (var rule = new Pen(Color.FromArgb(215,226,235), 2))
+                using (var center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                {
+                int y = 0;
+                bool advising = lines.Advising;
+                Action begin = () => {
+                    page++;
+                    g.Clear(Color.White);
+                    g.FillRectangle(ink,0,0,1190,166);
+                    g.FillRectangle(teal,0,166,1190,7);
+                    g.DrawString("SCAIS    /    ACADEMIC ADVISING",small,Brushes.White,65,33);
+                    g.DrawString(title,header,Brushes.White,62,72);
+                    y = 202;
+                    foreach (string text in new[]{subtitle,lines.Detail})
+                    {
+                        if (string.IsNullOrWhiteSpace(text)) continue;
+                        Font font = text == subtitle ? section : body;
+                        int h = (int)Math.Ceiling(g.MeasureString(text,font,1050).Height)+9;
+                        g.DrawString(text,font,text == subtitle ? ink : muted,new RectangleF(65,y,1050,h));
+                        y += h;
+                    }
+                    y += 20;
+                    g.DrawLine(rule,65,1584,1125,1584);
+                    g.DrawString("Bahrain Institute of Technology",body,muted,65,1607);
+                    g.DrawString("Page "+page,small,muted,1030,1609);
+                };
+                Action finish = () => {
+                    int id = offsets.Count;
+                    kids.Append(id + " 0 R ");
+                    offsets.Add(output.Position);
+                    emit(id+" 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im "+(id+2)+" 0 R >> >> /Contents "+(id+1)+" 0 R >>\nendobj\n");
+                    offsets.Add(output.Position);
+                    const string draw = "q 595 0 0 842 0 0 cm /Im Do Q\n";
+                    emit((id+1)+" 0 obj\n<< /Length "+draw.Length+" >>\nstream\n"+draw+"endstream\nendobj\n");
+                    offsets.Add(output.Position);
+                    using (var jpeg = new System.IO.MemoryStream())
+                    {
+                        image.Save(jpeg,System.Drawing.Imaging.ImageFormat.Jpeg);
+                        emit((id+2)+" 0 obj\n<< /Type /XObject /Subtype /Image /Width 1190 /Height 1684 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpeg.Length+" >>\nstream\n");
+                        jpeg.WriteTo(output);
+                        emit("\nendstream\nendobj\n");
+                    }
+                };
+                begin();
+                for (int i=0; i<3; i++)
+                {
+                    int x = 65+i*359;
+                    Box(g, i==0 ? Color.FromArgb(225,245,239) : Color.FromArgb(240,245,250),x,y,342,125,14);
+                    g.DrawString(lines.Metrics[i*2],small,muted,x+21,y+20);
+                    g.DrawString(lines.Metrics[i*2+1],number,i==0 ? teal : ink,x+20,y+54);
+                }
+                y += 168;
+                Action tableHeader = () => {
+                    g.DrawString(advising ? "Course recommendations" : "Curriculum progress",section,ink,63,y);
+                    y += 53;
+                    Box(g,Color.FromArgb(232,239,245),65,y,1060,56,8);
+                    g.DrawString("CODE",small,muted,82,y+16);
+                    g.DrawString("COURSE",small,muted,208,y+16);
+                    if (!advising)
+                    {
+                        g.DrawString("SEMESTER",small,muted,599,y+16);
+                        g.DrawString("CREDITS",small,muted,new RectangleF(1000,y,120,56),center);
+                    }
+                    g.DrawString("STATUS",small,muted,new RectangleF(advising?878:803,y,190,56),center);
+                    y += 56;
+                };
+                tableHeader();
+                foreach (Course row in lines.Rows)
+                {
+                    string status = Normalize(row.Status);
+                    string detail = "";
+                    int split = status.IndexOf('·');
+                    if (split > 0)
+                    {
+                        detail = status.Substring(split+1).Trim();
+                        status = status.Substring(0,split).Trim();
+                    }
+                    string course = row.Title;
+                    if (String.IsNullOrWhiteSpace(row.Code) && String.IsNullOrWhiteSpace(course))
+                    {
+                        course = row.Status;
+                        status = "";
+                    }
+                    if (g.MeasureString(status,small).Width > 176)
+                    {
+                        detail = (status+" "+detail).Trim();
+                        status = "Review";
+                    }
+                    int width = advising ? 633 : 372;
+                    int h = Math.Max(88,(int)Math.Ceiling(g.MeasureString(course,body,width).Height)+32);
+                    string term = (row.Term ?? "").Replace(" · ","\n");
+                    if (!advising) h = Math.Max(h,(int)Math.Ceiling(g.MeasureString(term,body,192).Height)+22);
+                    int extra = detail.Length==0 ? 0 : (int)Math.Ceiling(g.MeasureString(detail,body,882).Height)+16;
+                    if (y+h+extra>1545) { finish(); begin(); tableHeader(); }
+                    g.DrawString(row.Code,small,ink,82,y+h/2-12);
+                    var cell = new RectangleF(208,y+4,width,h-8);
+                    format.LineAlignment = StringAlignment.Center;
+                    g.DrawString(course,body,ink,cell,format);
+                    if (!advising)
+                    {
+                        g.DrawString(term,body,muted,new RectangleF(599,y+3,192,h-6),format);
+                        g.DrawString(row.Credits,body,ink,new RectangleF(1000,y,120,h),center);
+                    }
+                    format.LineAlignment = StringAlignment.Near;
+                    if (status.Length>0)
+                    {
+                        string bg = "#EAF1F6", fg = "#486079";
+                        switch (status.ToLowerInvariant())
+                        {
+                            case "completed": case "eligible": case "approved":
+                                bg="#DDF3EC"; fg="#006C60"; break;
+                            case "in progress": case "planned":
+                                bg="#E1EDFC"; fg="#184C93"; break;
+                            case "failed": case "ineligible": case "not eligible":
+                                bg="#FCE6E6"; fg="#9C3232"; break;
+                            case "review": case "withdrawn":
+                                bg="#FFF0CF"; fg="#805100"; break;
+                        }
+                        int w = Math.Max(136,(int)Math.Ceiling(g.MeasureString(status,small).Width)+32);
+                        int x = (advising?973:898)-w/2;
+                        Box(g,ColorTranslator.FromHtml(bg),x,y+h/2-21,w,42,21);
+                        using(var brush=new SolidBrush(ColorTranslator.FromHtml(fg)))
+                            g.DrawString(status,small,brush,new RectangleF(x,y,w,h),center);
+                    }
+                    y+=h;
+                    if (extra>0) g.DrawString(detail,body,muted,new RectangleF(208,y-7,882,extra));
+                    y+=extra;
+                    g.DrawLine(rule,65,y,1125,y);
+                }
+                if (advising)
+                {
+                    string notes = String.IsNullOrWhiteSpace(lines.Notes) ? "No adviser notes." : lines.Notes.Trim();
+                    bool continued = false;
+                    while (notes.Length>0)
+                    {
+                        y+=38;
+                        if (y>1390) { finish(); begin(); }
+                        int count, rows;
+                        SizeF measured = g.MeasureString(notes,body,new SizeF(998,1540-y-95),format,out count,out rows);
+                        if (count<1) throw new InvalidOperationException("Unable to fit adviser notes.");
+                        int height = (int)Math.Ceiling(measured.Height)+96;
+                        Box(g,Color.FromArgb(239,248,246),65,y,1060,height,14);
+                        g.DrawString(continued?"Adviser notes (continued)":"Adviser notes",section,teal,94,y+17);
+                        g.DrawString(notes.Substring(0,count),body,ink,new RectangleF(95,y+65,998,height-65),format);
+                        notes=notes.Substring(count).TrimStart();
+                        y+=height;
+                        continued=true;
+                    }
+                }
+                finish();
+                }
+            }
+            offsets[1] = output.Position;
+            emit("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+            offsets[2] = output.Position;
+            emit("2 0 obj\n<< /Type /Pages /Count "+page+" /Kids ["+kids+"] >>\nendobj\n");
+            long start = output.Position;
+            emit("xref\n0 "+offsets.Count+"\n0000000000 65535 f \n");
+            for (int i=1; i<offsets.Count; i++) emit(offsets[i].ToString("D10")+" 00000 n \n");
+            emit("trailer\n<< /Size "+offsets.Count+" /Root 1 0 R >>\nstartxref\n"+start+"\n%%EOF\n");
+        }
     }
 }

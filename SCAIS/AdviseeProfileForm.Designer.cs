@@ -27,6 +27,8 @@ namespace SCAIS
             this.btnSignOut = new System.Windows.Forms.Button();
             this.pnlContent = new System.Windows.Forms.Panel();
             this.lblTitle = new System.Windows.Forms.Label();
+            this.btnSavePdf = new System.Windows.Forms.Button();
+            this.btnAdvising = new System.Windows.Forms.Button();
             this.lblSubtitle = new System.Windows.Forms.Label();
             this.btnGenerate = new System.Windows.Forms.Button();
             this.btnReview = new System.Windows.Forms.Button();
@@ -193,6 +195,34 @@ namespace SCAIS
             // pnlContent
             // 
             this.pnlContent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
+            this.btnAdvising.Name = "btnAdvising";
+            this.btnAdvising.Text = "Generate advising report";
+            this.btnAdvising.Location = new System.Drawing.Point(435, 95);
+            this.btnAdvising.Size = new System.Drawing.Size(220, 40);
+            this.btnAdvising.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAdvising.FlatAppearance.BorderSize = 0;
+            this.btnAdvising.BackColor = System.Drawing.Color.FromArgb(6, 104, 95);
+            this.btnAdvising.ForeColor = System.Drawing.Color.White;
+            this.btnAdvising.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.btnAdvising.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnAdvising.UseVisualStyleBackColor = false;
+            this.btnAdvising.Enabled = false;
+            this.btnAdvising.Click += new System.EventHandler(this.btnAdvising_Click);
+            this.pnlContent.Controls.Add(this.btnAdvising);
+            this.btnSavePdf.Name = "btnSavePdf";
+            this.btnSavePdf.Text = "Save as PDF";
+            this.btnSavePdf.Location = new System.Drawing.Point(230, 95);
+            this.btnSavePdf.Size = new System.Drawing.Size(155, 40);
+            this.btnSavePdf.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSavePdf.FlatAppearance.BorderSize = 0;
+            this.btnSavePdf.BackColor = System.Drawing.Color.FromArgb(6, 104, 95);
+            this.btnSavePdf.ForeColor = System.Drawing.Color.White;
+            this.btnSavePdf.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.btnSavePdf.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSavePdf.UseVisualStyleBackColor = false;
+            this.btnSavePdf.Enabled = false;
+            this.btnSavePdf.Click += new System.EventHandler(this.btnSavePdf_Click);
+            this.pnlContent.Controls.Add(this.btnSavePdf);
             this.pnlContent.Controls.Add(this.lblTitle);
             this.pnlContent.Controls.Add(this.lblSubtitle);
             this.pnlContent.Controls.Add(this.btnGenerate);
@@ -559,6 +589,8 @@ namespace SCAIS
         private Label lblBreadcrumb;
         private Button btnSignOut;
         private Panel pnlContent;
+        private Button btnAdvising;
+        private Button btnSavePdf;
         private Label lblTitle;
         private Label lblSubtitle;
         private Button btnGenerate;

@@ -60,8 +60,9 @@ namespace SCAIS
             this.lblCourse2 = new Label();
             this.lblStatus2 = new Label();
             this.lblAdvice = new Label();
+            this.btnBackToProfile = new Button();
+            this.btnProfilePdf = new Button();
             this.btnDownload = new Button();
-            this.btnPrint = new Button();
             this.SuspendLayout();
             this.pnlSidebar.SuspendLayout();
             this.pnlTopBar.SuspendLayout();
@@ -467,14 +468,42 @@ namespace SCAIS
             this.lblAdvice.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.lblAdvice.ForeColor = Color.FromArgb(100, 122, 153);
             this.lblAdvice.TextAlign = ContentAlignment.TopLeft;
+            // btnBackToProfile
+            this.btnBackToProfile.Name = "btnBackToProfile";
+            this.btnBackToProfile.Text = "Back to profile";
+            this.btnBackToProfile.Location = new Point(0, 95);
+            this.btnBackToProfile.Size = new Size(220, 40);
+            this.btnBackToProfile.BackColor = Color.FromArgb(6, 104, 95);
+            this.btnBackToProfile.ForeColor = Color.White;
+            this.btnBackToProfile.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.btnBackToProfile.FlatStyle = FlatStyle.Flat;
+            this.btnBackToProfile.FlatAppearance.BorderSize = 0;
+            this.btnBackToProfile.Cursor = Cursors.Hand;
+            this.btnBackToProfile.UseVisualStyleBackColor = false;
+            this.btnBackToProfile.Visible = false;
+            this.btnBackToProfile.Click += new System.EventHandler(this.btnBackToProfile_Click);
+            // btnProfilePdf
+            this.btnProfilePdf.Name = "btnProfilePdf";
+            this.btnProfilePdf.Text = "Save as PDF";
+            this.btnProfilePdf.Location = new Point(230, 95);
+            this.btnProfilePdf.Size = new Size(155, 40);
+            this.btnProfilePdf.BackColor = Color.FromArgb(6, 104, 95);
+            this.btnProfilePdf.ForeColor = Color.White;
+            this.btnProfilePdf.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+            this.btnProfilePdf.FlatStyle = FlatStyle.Flat;
+            this.btnProfilePdf.FlatAppearance.BorderSize = 0;
+            this.btnProfilePdf.Cursor = Cursors.Hand;
+            this.btnProfilePdf.UseVisualStyleBackColor = false;
+            this.btnProfilePdf.Visible = false;
+            this.btnProfilePdf.Click += new System.EventHandler(this.btnDownload_Click);
             // btnDownload
             this.btnDownload.Name = "btnDownload";
             this.btnDownload.Click += new System.EventHandler(this.btnDownload_Click);
             this.btnDownload.Location = new Point(17, 18);
             this.btnDownload.Size = new Size(154, 37);
             this.btnDownload.TabIndex = 0;
-            this.btnDownload.BackColor = Color.FromArgb(37, 102, 202);
-            this.btnDownload.Text = "Download PDF";
+            this.btnDownload.BackColor = Color.FromArgb(6, 104, 95);
+            this.btnDownload.Text = "Save as PDF";
             this.btnDownload.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
             this.btnDownload.ForeColor = Color.FromArgb(255, 255, 255);
             this.btnDownload.TextAlign = ContentAlignment.MiddleLeft;
@@ -483,22 +512,6 @@ namespace SCAIS
             this.btnDownload.FlatAppearance.BorderSize = 0;
             this.btnDownload.Cursor = Cursors.Hand;
             this.btnDownload.Padding = new Padding(10, 0, 0, 0);
-            // btnPrint
-            this.btnPrint.Name = "btnPrint";
-            this.btnPrint.Click += new System.EventHandler(this.btnPrint_Click);
-            this.btnPrint.Location = new Point(185, 18);
-            this.btnPrint.Size = new Size(140, 37);
-            this.btnPrint.TabIndex = 1;
-            this.btnPrint.BackColor = Color.FromArgb(234, 242, 251);
-            this.btnPrint.Text = "Print report";
-            this.btnPrint.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
-            this.btnPrint.ForeColor = Color.FromArgb(37, 102, 202);
-            this.btnPrint.TextAlign = ContentAlignment.MiddleLeft;
-            this.btnPrint.UseVisualStyleBackColor = false;
-            this.btnPrint.FlatStyle = FlatStyle.Flat;
-            this.btnPrint.FlatAppearance.BorderSize = 0;
-            this.btnPrint.Cursor = Cursors.Hand;
-            this.btnPrint.Padding = new Padding(10, 0, 0, 0);
             this.Controls.Add(this.pnlSidebar);
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlContent);
@@ -517,6 +530,8 @@ namespace SCAIS
             this.pnlContent.Controls.Add(this.pnlOverview);
             this.pnlContent.Controls.Add(this.pnlCourses);
             this.pnlContent.Controls.Add(this.pnlNotes);
+            this.pnlContent.Controls.Add(this.btnBackToProfile);
+            this.pnlContent.Controls.Add(this.btnProfilePdf);
             this.pnlContent.Controls.Add(this.pnlActions);
             this.pnlPrepared.Controls.Add(this.lblTerm);
             this.pnlPrepared.Controls.Add(this.lblPrepared);
@@ -544,7 +559,6 @@ namespace SCAIS
             this.pnlNotes.Controls.Add(this.pnlRuleNotes);
             this.pnlNotes.Controls.Add(this.lblAdvice);
             this.pnlActions.Controls.Add(this.btnDownload);
-            this.pnlActions.Controls.Add(this.btnPrint);
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.AutoScroll = true;
@@ -609,7 +623,8 @@ namespace SCAIS
         private Label lblCourse2;
         private Label lblStatus2;
         private Label lblAdvice;
+        private Button btnBackToProfile;
+        private Button btnProfilePdf;
         private Button btnDownload;
-        private Button btnPrint;
     }
 }
