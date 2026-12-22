@@ -125,7 +125,7 @@ namespace SCAIS
                 {
                     if (target == StudentNavigationTarget.Reports)
                     {
-                        target = ReportsForm.Run(studentId);
+                        target = ReportsForm.Run(session);
                         continue;
                     }
                     using (Form page = CreateForm(target, session))
