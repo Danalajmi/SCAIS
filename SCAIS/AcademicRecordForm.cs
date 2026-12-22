@@ -16,8 +16,7 @@ namespace SCAIS
         private readonly StudentSession session;
         private readonly StudentDashboardService dashboardService =
             new StudentDashboardService();
-        private readonly AcademicRecordService recordService =
-            new AcademicRecordService();
+
 
         private Panel pnlPlanBanner;
         private Label lblBannerTitle;
@@ -140,7 +139,8 @@ namespace SCAIS
             try
             {
                 header = dashboardService.Load(studentId);
-                record = recordService.Load(studentId);
+                session.Observer.ViewAcademicRecord();
+                record = session.Observer.Record;
             }
             catch (SqlException)
             {

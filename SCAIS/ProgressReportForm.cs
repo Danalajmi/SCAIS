@@ -58,9 +58,12 @@ namespace SCAIS
             lblSubtitle.Text = "Student " + studentID;
             try
             {
-                var director = new ReportDirector();
-                director.SetBuilder(new ProgressReportBuilder());
-                var saved = director.ConstructReport(studentID).Snapshot;
+                var student = new Student { StudentId = studentID };
+                var saved = (adviserContext > 0
+                    ? new AdviserDashboard { m_Adviser = new Adviser { AdviserId = adviserContext } }
+                        .GenerateProgressReport(student)
+                    : new StudentDashboard { m_Student = student }
+                        .GenerateProgressReport(student)).Snapshot;
                 lblSubtitle.Text = saved.Get("Subtitle");
                 using (var rows = saved.Courses()) DisplayCourses(rows);
                 if (Generated != null) Generated(saved);

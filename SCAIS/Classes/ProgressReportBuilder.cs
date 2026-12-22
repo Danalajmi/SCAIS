@@ -5,13 +5,17 @@ using System.Data.SqlClient;
 
 namespace SCAIS
 {
+    /// <summary>Builds a progress report from an authorized profile snapshot or a fresh query.</summary>
     internal sealed class ProgressReportBuilder : IReportBuilder
     {
         private ProgressReport report;
         private int stage;
         private readonly int? adviserId;
 
-        public ProgressReportBuilder(int? adviserId = null)
+        private readonly DataTable curriculum;
+        private readonly string studentName;
+
+        public ProgressReportBuilder(int? adviserId = null, DataTable curriculum = null, string studentName = null)
         {
             if (adviserId.HasValue && adviserId.Value <= 0)
             {
@@ -19,6 +23,8 @@ namespace SCAIS
             }
 
             this.adviserId = adviserId;
+            this.curriculum = curriculum;
+            this.studentName = studentName;
         }
 
         private void Require(int studentId, int expected)
@@ -36,7 +42,7 @@ namespace SCAIS
         public void BuildStudentInfo(int studentId)
         {
             report = new ProgressReport(studentId);
-            report.Snapshot.Set("Subtitle", "Student " + studentId);
+            report.Snapshot.Set("Subtitle", studentName == null ? "Student " + studentId : studentName + " · BIT-" + studentId);
             report.Snapshot.Adviser = adviserId;
             stage = 1;
         }
@@ -45,7 +51,9 @@ namespace SCAIS
         {
             Require(studentId, 1);
             stage = 0;
-            BuildAcademicHistory(studentId);
+            // The profile already read the assigned student's rows in its transaction.
+            if (curriculum == null) BuildAcademicHistory(studentId);
+            else AddCourses(curriculum);
             stage = 2;
         }
 

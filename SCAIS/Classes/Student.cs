@@ -19,7 +19,7 @@ public class Student : User
 	private int specializationId;
 	private int studentId;
 	public Specialization m_Specialization;
-	public ProgressionReport m_ProgressionReport;
+	public SCAIS.ProgressReport m_ProgressionReport;
 	public Enrollment m_Enrollment;
 	public CoursePlan m_CoursePlan;
 	public Adviser m_Adviser;

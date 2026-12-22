@@ -158,14 +158,12 @@ namespace SCAIS
 
                 canModifyPlan = coursePlanService != null &&
                     coursePlanService.CanModifyPlan(coursePlanId);
-                EligibilityService eligibilityService =
-                    new EligibilityService();
+                var advising = new AdvisingService(semesterId);
                 var results =
-                    eligibilityService.GetRecommendationResults(
+                    advising.RecommendCourses(
                         coursePlanId,
                         selectedRecommendationIds,
-                        adviserId,
-                        semesterId);
+                        adviserId);
 
                 if (!canModifyPlan)
                 {
@@ -339,17 +337,15 @@ namespace SCAIS
                     return;
                 }
 
-                EligibilityService eligibilityService =
-                    new EligibilityService();
+                var advising = new AdvisingService(semesterId);
                 List<int> proposedRecommendationIds =
                     new List<int>(selectedRecommendationIds);
                 proposedRecommendationIds.Add(offeringId);
                 DataTable currentResults =
-                    eligibilityService.GetRecommendationResults(
+                    advising.RecommendCourses(
                         coursePlanId,
                         proposedRecommendationIds,
-                        adviserId,
-                        semesterId);
+                        adviserId);
                 DataRow currentCandidate = FindCandidate(
                     currentResults,
                     offeringId);
@@ -457,14 +453,12 @@ namespace SCAIS
                 }
 
                 EnsureModificationColumns(submittedCourses);
-                EligibilityService eligibilityService =
-                    new EligibilityService();
+                var advising = new AdvisingService(semesterId);
                 DataTable currentResults =
-                    eligibilityService.GetRecommendationResults(
+                    advising.RecommendCourses(
                         coursePlanId,
                         selectedRecommendationIds,
-                        adviserId,
-                        semesterId);
+                        adviserId);
 
                 if (!CanConfirmPlan(currentResults))
                 {

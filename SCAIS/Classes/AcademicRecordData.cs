@@ -6,6 +6,7 @@ using System.Collections.Generic;
 // The credit totals are simple sums over the course lines.
 public class AcademicRecordData
 {
+    public List<Enrollment> Enrollments { get; } = new List<Enrollment>();
     private readonly List<AcademicRecordRow> rows = new List<AcademicRecordRow>();
 
     public List<AcademicRecordRow> Rows

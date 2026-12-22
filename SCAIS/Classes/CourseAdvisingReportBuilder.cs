@@ -245,6 +245,7 @@ WHERE link.CoursePlanID=@plan ORDER BY c.CourseCode;";
         {
             Require(studentId, 2);
             report.RecommendedCreditHours = CalculateCreditHours();
+            report.Snapshot.Set("RecommendedCreditHours", report.RecommendedCreditHours.ToString());
             report.Snapshot.Set("Gpa", gradedCredits == 0 ? "—" :
                 Math.Round(weightedPoints / gradedCredits, 2, MidpointRounding.AwayFromZero).ToString("0.00"));
             report.Snapshot.Set("Credits", earned + " / " + total);

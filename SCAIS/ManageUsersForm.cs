@@ -1,5 +1,5 @@
 ﻿using System.Data.SqlClient;
-using SCAIS.SCAISDataSetTableAdapters;
+using Account = AdminstrationService.Account;
 using System;
 using System.Data;
 using System.Drawing;
@@ -67,174 +67,11 @@ namespace SCAIS
             lblSubtitle.Text="Open this page from an authenticated administrator session.";
         }
 
-        private sealed class Account
-        {
-            internal int Id;
-            internal string Name, Email;
-            internal bool Active, Student;
-            internal int? Major, Adviser;
-            internal string Role { get { return (Student ? UserRole.Student : UserRole.Adviser).ToString(); } }
-            internal string Display { get { return Name + (Student ? " · BIT-" : " · ") + Id; } }
-            public override string ToString() { return Display; }
-        }
-            private readonly int admin;
+        private readonly AdminstrationService accounts = new AdminstrationService();
+        private readonly int admin;
+
         private List<Account> users = new List<Account>();
         private Dictionary<int,string> majors = new Dictionary<int,string>();
-
-        // Each operation gets a fresh, short-lived DataSet. Changes are discarded on rollback.
-        private void WithAccounts(Action<SCAISDataSet,UserTableAdapter,StudentTableAdapter,AdviserTableAdapter> work,
-                                  int? editingId = null)
-        {
-            using (var scope = new System.Transactions.TransactionScope(
-                System.Transactions.TransactionScopeOption.RequiresNew,
-                new System.Transactions.TransactionOptions {
-                    IsolationLevel = System.Transactions.IsolationLevel.Serializable,
-                    Timeout = TimeSpan.FromSeconds(45) }))
-            using (var data = new SCAISDataSet())
-            using (var usersTA = new UserTableAdapter())
-            using (var studentsTA = new StudentTableAdapter())
-            using (var advisersTA = new AdviserTableAdapter())
-            using (var specializationsTA = new SpecializationTableAdapter())
-            using (var connection = usersTA.Connection)
-            {
-                if (!new System.Data.SqlClient.SqlConnectionStringBuilder(connection.ConnectionString).Enlist)
-                    throw new InvalidOperationException("Enable transaction enlistment on the DataSet connection.");
-                studentsTA.Connection = advisersTA.Connection = specializationsTA.Connection = connection;
-                connection.Open();
-                // Only a subset of the full application DataSet is populated.
-                data.EnforceConstraints = false;
-                usersTA.FillManagedAccounts(data.User,admin,editingId);
-                studentsTA.Fill(data.Student);
-                advisersTA.Fill(data.Adviser);
-                specializationsTA.Fill(data.Specialization);
-                work(data,usersTA,studentsTA,advisersTA);
-                scope.Complete();
-            }
-        }
-
-        private static Account MapAccount(DataRow user,DataRow student)
-        {
-            return new Account {
-                Id=(int)user["UserID"], Name=(string)user["FullName"],
-                Email=(string)user["Email"], Active=(bool)user["IsActive"],
-                Student=student!=null,
-                Adviser=student==null ? null : student["AdviserID"] as int?,
-                Major=student==null ? null : student["SpecializationID"] as int?
-            };
-        }
-
-        private void ReadAccounts()
-        {
-            WithAccounts((data,u,s,a)=>{
-                var studentRows=data.Student.Rows.Cast<DataRow>().ToDictionary(r=>(int)r["StudentID"]);
-                users = data.User.Rows.Cast<DataRow>().Select(r=>{
-                    DataRow student;
-                    studentRows.TryGetValue((int)r["UserID"],out student);
-                    return MapAccount(r,student);
-                }).OrderBy(x=>x.Name).ThenBy(x=>x.Id).ToList();
-                majors = data.Specialization.Rows.Cast<DataRow>().OrderBy(r=>r["Name"].ToString())
-                    .ToDictionary(r=>(int)r["SpecializationID"],r=>r["Name"].ToString());
-            });
-        }
-
-        private static DataRow Find(DataTable table,string key,int id)
-        {
-            return table.Rows.Cast<DataRow>().SingleOrDefault(r=>(int)r[key]==id);
-        }
-
-        private static DataRow CheckOriginal(SCAISDataSet data,Account original)
-        {
-            DataRow row=Find(data.User,"UserID",original.Id);
-            if(row!=null)
-            {
-                Account current=MapAccount(row,Find(data.Student,"StudentID",original.Id));
-                if(current.Name==original.Name && current.Email==original.Email &&
-                   current.Active==original.Active && current.Student==original.Student &&
-                   current.Major==original.Major && current.Adviser==original.Adviser) return row;
-            }
-            throw new DBConcurrencyException("Account changed. Refresh the list before trying again.");
-        }
-
-        private static void Persist(int count)
-        {
-            if(count!=1) throw new DBConcurrencyException("The change could not be saved. Refresh and try again.");
-        }
-
-        private void SaveAccount(Account item,Account original,string hash)
-        {
-            WithAccounts((data,u,s,a)=>{
-                u.CheckUniqueAccount(item.Id,item.Email,original==null);
-                DataRow row = original==null ? data.User.NewRow() : CheckOriginal(data,original);
-                if(original==null) row["UserID"]=item.Id;
-                row["FullName"]=item.Name;
-                row["Email"]=item.Email;
-                row["IsActive"]=item.Active;
-                if(hash!=null) row["PasswordHash"]=hash;
-                if(original==null) data.User.Rows.Add(row);
-                if(!item.Student && original!=null && original.Active && !item.Active &&
-                    data.Student.Rows.Cast<DataRow>().Any(r=>r["AdviserID"] as int? == item.Id))
-                    throw new DBConcurrencyException("Reassign the adviser's students before deactivation.");
-                if(row.RowState!=DataRowState.Unchanged) Persist(u.Update(data.User));
-                if(item.Student)
-                {
-                    if(!item.Major.HasValue || Find(data.Specialization,"SpecializationID",item.Major.Value)==null)
-                        throw new DBConcurrencyException("Select an existing specialization.");
-                    DataRow student = original==null ? data.Student.NewRow() : Find(data.Student,"StudentID",item.Id);
-                    if(original==null)
-                    {
-                        student["StudentID"]=item.Id;
-                        student["AdviserID"]=DBNull.Value;
-                    }
-                    student["SpecializationID"]=item.Major.Value;
-                    if(original==null) data.Student.Rows.Add(student);
-                    if(student.RowState!=DataRowState.Unchanged) Persist(s.Update(data.Student));
-                }
-                else if(original==null)
-                {
-                    DataRow adviser=data.Adviser.NewRow();
-                    adviser["AdviserID"]=item.Id;
-                    data.Adviser.Rows.Add(adviser);
-                    Persist(a.Update(data.Adviser));
-                }
-            },original==null ? (int?)null : original.Id);
-        }
-
-        private void AssignStudent(Account student,int? adviser)
-        {
-            WithAccounts((data,u,s,a)=>{
-                CheckOriginal(data,student);
-                if(adviser.HasValue)
-                {
-                    var user=Find(data.User,"UserID",adviser.Value);
-                    if(user==null || !(bool)user["IsActive"] || Find(data.Adviser,"AdviserID",adviser.Value)==null)
-                        throw new DBConcurrencyException("Select an active adviser.");
-                }
-                var row=Find(data.Student,"StudentID",student.Id);
-                row["AdviserID"]=(object)adviser??DBNull.Value;
-                Persist(s.Update(data.Student));
-            });
-        }
-
-        private void DeleteAccount(Account item)
-        {
-            WithAccounts((data,u,s,a)=>{
-                DataRow user=CheckOriginal(data,item);
-                u.CheckRemoval(item.Id,item.Student);
-                if(item.Student)
-                {
-                    Find(data.Student,"StudentID",item.Id).Delete();
-                    Persist(s.Update(data.Student));
-                }
-                else
-                {
-                    Find(data.Adviser,"AdviserID",item.Id).Delete();
-                    Persist(a.Update(data.Adviser));
-                }
-                user.Delete();
-                Persist(u.Update(data.User));
-            },item.Id);
-        }
-
 
         private Account editing;
         private int page;
@@ -251,7 +88,8 @@ namespace SCAIS
         {
             try
             {
-                ReadAccounts();
+                users = accounts.GetAllUsers().Select(AdminstrationService.FromUser).ToList();
+                majors = accounts.Majors;
                 pnlContent.Enabled=true;
                 ListPage();
             }
@@ -408,7 +246,10 @@ namespace SCAIS
             {
                 string hash=password.Length==0?null:await System.Threading.Tasks.Task.Run(()=>PasswordHasher.Hash(password));
                 if(IsDisposed)return;
-                SaveAccount(item,editing,hash);
+                var user = AdminstrationService.ToUser(item);
+                user.PasswordHash = hash;
+                if (editing == null) accounts.CreateUser(user);
+                else accounts.UpdateUser(user);
                 txtSearch.Clear();
                 Reload();
             }
@@ -419,7 +260,7 @@ namespace SCAIS
         private void Remove()
         {
             if(editing==null||!Confirm("Permanently remove "+editing.Display+"? This cannot be undone."))return;
-            try{DeleteAccount(editing);Reload();}catch(Exception ex){Error(ex);}
+            try{accounts.DeleteUser(editing.Id);Reload();}catch(Exception ex){Error(ex);}
         }
 
         private void Choose()
@@ -455,7 +296,13 @@ namespace SCAIS
             int? next=a==null?(int?)null:a.Id;
             if(next==s.Adviser){Warn("Choose a different adviser.");return;}
             if(!Confirm("Update "+s.Display+" to "+cmbAdviser.SelectedItem+"?"))return;
-            try{AssignStudent(s,next);Reload();}catch(Exception ex){Error(ex);}
+            try
+            {
+                if (next.HasValue) accounts.AssignAdvisee(next.Value, s.Id);
+                else accounts.UnassignAdvisee(s.Adviser.Value, s.Id);
+                Reload();
+            }
+            catch(Exception ex){Error(ex);}
         }
 
         private static GraphicsPath Outline(int width, int height, int radius)

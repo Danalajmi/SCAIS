@@ -47,7 +47,7 @@ namespace SCAIS
             RoundCard(pnlAdviserRemarks);
             RoundCard(btnSignOut);
             foreach (Button button in new[] { btnBackToAdvisees, btnViewAcademicRecord,
-                btnRecommendCourses, btnModifyPlan, btnApprovePlan })
+                btnRecommendCourses, btnModifyPlan, btnReturnForRevision, btnApprovePlan })
             {
                 button.FlatStyle = FlatStyle.Flat;
                 button.UseVisualStyleBackColor = false;
@@ -322,6 +322,7 @@ namespace SCAIS
             {
                 txtAdviserRemarks.ReadOnly = true;
                 dgvSubmittedCourses.ReadOnly = true;
+                btnReturnForRevision.Enabled = false;
                 btnModifyPlan.Enabled = false;
                 btnRecommendCourses.Enabled = false;
                 btnApprovePlan.Enabled = false;
@@ -330,10 +331,14 @@ namespace SCAIS
 
             try
             {
-                bool canModify =
-                    coursePlanService.CanModifyPlan(coursePlanId);
+                var dashboard = AdviserDashboard.ForPlanner(coursePlanService);
+                dashboard.SelectedPlanId = coursePlanId;
+                var submitted = dashboard.ViewSubmittedPlan(studentId, semesterId);
+                bool canModify = submitted != null && submitted.PlanId == coursePlanId;
                 txtAdviserRemarks.ReadOnly = !canModify;
                 dgvSubmittedCourses.ReadOnly = !canModify;
+                // Invalid course choices can still be sent back for correction.
+                btnReturnForRevision.Enabled = canModify;
                 btnModifyPlan.Enabled = canModify;
                 btnRecommendCourses.Enabled = canModify;
                 btnApprovePlan.Enabled =
@@ -341,6 +346,7 @@ namespace SCAIS
             }
             catch (Exception ex)
             {
+                btnReturnForRevision.Enabled = false;
                 btnModifyPlan.Enabled = false;
                 btnRecommendCourses.Enabled = false;
                 btnApprovePlan.Enabled = false;
@@ -430,6 +436,40 @@ namespace SCAIS
             RequestEdit(courses, true);
         }
 
+        /// <summary>Returns the original submission with actionable feedback, without approving edits.</summary>
+        private void btnReturnForRevision_Click(object sender, EventArgs e)
+        {
+            string remarks = txtAdviserRemarks.Text.Trim();
+            if (remarks.Length == 0)
+            {
+                MessageBox.Show(this, "Enter adviser remarks explaining what the student should revise.",
+                    "Return for revision", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtAdviserRemarks.Focus();
+                return;
+            }
+
+            if (MessageBox.Show(this, "Return this plan to " + lblStudentName.Text + " for revision?",
+                "Return for revision", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+
+            try
+            {
+                AdviserDashboard.ForPlanner(coursePlanService).ReturnForRevision(new CoursePlan {
+                    PlanId = coursePlanId, AdviserRemarks = remarks
+                });
+                NavigationTarget = AdviserNavigationTarget.AssignedAdvisees;
+                Close();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+                MessageBox.Show(this, ex is PlanValidationException ? ex.Message :
+                    "The plan could not be returned. Check the database connection and try again.",
+                    "Return for revision", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                RefreshActionAvailability();
+            }
+        }
+
         private void btnApprovePlan_Click(object sender, EventArgs e)
         {
             CoursePlan plan = new CoursePlan
@@ -446,9 +486,13 @@ namespace SCAIS
                         "The adviser course-plan service is unavailable.");
                 }
 
-                string error;
-                if (!coursePlanService.ApprovePlan(plan, out error))
+                try
                 {
+                    AdviserDashboard.ForPlanner(coursePlanService).ApprovePlan(plan);
+                }
+                catch (PlanValidationException failure)
+                {
+                    string error = failure.Message;
                     MessageBox.Show(
                         error,
                         "Plan approval",

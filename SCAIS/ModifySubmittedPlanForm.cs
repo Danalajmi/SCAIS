@@ -505,12 +505,14 @@ namespace SCAIS
 
             try
             {
-                string error;
-                if (!coursePlanService.ApproveRevisedPlan(
-                    plan,
-                    decisions,
-                    out error))
+                try
                 {
+                    plan.Decisions = decisions;
+                    AdviserDashboard.ForPlanner(coursePlanService).ModifyPlan(plan);
+                }
+                catch (PlanValidationException failure)
+                {
+                    string error = failure.Message;
                     MessageBox.Show(
                         error,
                         "Revised plan approval",

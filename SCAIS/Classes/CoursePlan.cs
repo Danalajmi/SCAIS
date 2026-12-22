@@ -13,6 +13,7 @@ using System.IO;
 
 
 
+/// <summary>Tracks one semester selection through submission, review and revision.</summary>
 public class CoursePlan {
 
 	private string adviserRemarks;
@@ -34,22 +35,21 @@ public class CoursePlan {
 		get { return proposedOfferings; }
 	}
 
-    public CoursePlan(){
+    public int StudentId { get; set; }
+    public int SemesterId { get; set; }
+    public int AdviserId { get; set; }
+    internal IList<KeyValuePair<int, string>> Decisions { get; set; }
 
-	}
+    /// <summary>Only a submitted plan can receive an approval.</summary>
+    public bool Approve()
+    {
+        if (Status != PlanStatus.Submitted) return false;
+        Status = PlanStatus.Approved;
+        ReviewedDate = DateTime.Now;
+        return true;
+    }
 
-	~CoursePlan(){
-
-	}
-
-
-	public bool Approve(){
-
-		return false;
-	}
-
-	/// 
-	/// <param name="offerings"></param>
+    /// <summary>Copies the selection so subsequent UI edits cannot mutate this plan.</summary>
 	public bool Modify(List<CourseOffering> offerings){
 
 		if (offerings == null)
@@ -61,12 +61,16 @@ public class CoursePlan {
 		return true;
 	}
 
-	/// 
-	/// <param name="remarks"></param>
-	public bool ReturnForRevision(string remarks){
-
-		return false;
-	}
+    /// <summary>Reopens the same plan for editing and retains the reason.</summary>
+    public bool ReturnForRevision(string remarks)
+    {
+        if (Status != PlanStatus.Submitted || string.IsNullOrWhiteSpace(remarks) || remarks.Length > 1500)
+            return false;
+        Status = PlanStatus.NeedsRevision;
+        AdviserRemarks = remarks;
+        ReviewedDate = DateTime.Now;
+        return true;
+    }
 
 	/// <summary>
 	/// Moves the plan from Draft (or NeedsRevision) to Submitted and stamps

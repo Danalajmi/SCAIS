@@ -82,9 +82,12 @@ namespace SCAIS
 
                 try
                 {
-                    var director = new ReportDirector();
-                    director.SetBuilder(new CourseAdvisingReportBuilder(semesterID));
-                    var saved = await Task.Run(() => director.ConstructReport(studentID).Snapshot);
+                    var student = new Student { StudentId = studentID };
+                    var saved = await Task.Run(() => (adviserContext > 0
+                        ? new AdviserDashboard { m_Adviser = new Adviser { AdviserId = adviserContext }, ReportSemester = semesterID }
+                            .GenerateCourseAdvisingReport(student)
+                        : new StudentDashboard { m_Student = student, SemesterId = semesterID ?? 0 }
+                            .GenerateCourseAdvisingReport(student)).Snapshot);
                     // The student may have closed the dialog while the report was being built.
                     if (!IsDisposed && Visible)
                     {

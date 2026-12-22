@@ -80,7 +80,7 @@ namespace SCAIS
 
             session.Observer.StatusChanged = delegate (int changedPlanId, PlanStatus status)
             {
-                LoadPlans(changedPlanId);
+                LoadPlans(status == PlanStatus.Deleted ? 0 : changedPlanId);
             };
             LoadPlans(0);
         }
@@ -367,13 +367,12 @@ namespace SCAIS
                 return;
             }
 
-            if (session.EditPlanId == planId || session.CopyFromPlanId == planId)
+            if (deleted && (session.EditPlanId == planId || session.CopyFromPlanId == planId))
             {
                 session.PendingOfferings = null;
                 session.EditPlanId = session.CopyFromPlanId = 0;
             }
-            // Deletion has no status notification, so reload the remaining plans here.
-            LoadPlans(0);
+            if (!deleted) LoadPlans(0);
             lblMessage.ForeColor = deleted
                 ? Color.FromArgb(7, 103, 94)
                 : Color.FromArgb(154, 52, 18);

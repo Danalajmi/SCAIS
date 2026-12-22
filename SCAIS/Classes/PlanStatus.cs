@@ -19,6 +19,7 @@ public enum PlanStatus : int {
 	Submitted,
 	Approved,
 	NeedsRevision,
-	Rejected
+	Rejected,
+    Deleted // Observer event only. Deleted rows have no persisted status.
 
 }//end PlanStatus

@@ -24,6 +24,11 @@ public class Course {
 	public CourseRequirement m_CourseRequirement;
 	public CourseOffering m_CourseOffering;
 
+    // A null collection preserves the existing links during a metadata-only edit.
+    internal IEnumerable<int> PrerequisiteIds { get; set; }
+    internal IEnumerable<int> CorequisiteIds { get; set; }
+    internal IEnumerable<int> SpecializationIds { get; set; }
+
     public int CourseId { get { return courseId; } set { courseId = value; } }
     public string CourseCode { get { return courseCode; } set { courseCode = value; } }
     public string Title { get { return title; } set { title = value; } }

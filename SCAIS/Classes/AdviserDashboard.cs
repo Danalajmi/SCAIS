@@ -7,78 +7,74 @@
 ///////////////////////////////////////////////////////////
 
 using System;
-using System.Collections.Generic;
-using System.Text;
-using System.IO;
+using System.Data;
 using SCAIS;
 
+/// <summary>Coordinates adviser actions and receives committed plan changes.</summary>
+public class AdviserDashboard : ICoursePlanObserver
+{
+    public Adviser m_Adviser;
+    public CoursePlanService m_CoursePlanService;
+    public Action RefreshDashboardAction { get; set; }
+    internal int? SelectedPlanId { get; set; }
+    internal int? ReportSemester { get; set; }
+    internal DataTable Curriculum { get; set; }
 
+    internal static AdviserDashboard ForPlanner(CoursePlanService planner)
+    {
+        return new AdviserDashboard {
+            m_Adviser = new Adviser { AdviserId = planner.CurrentAdviserId },
+            m_CoursePlanService = planner, ReportSemester = planner.CurrentSemesterId
+        };
+    }
 
-public class AdviserDashboard : ICoursePlanObserver {
+    /// <summary>Builds a live advising report for the selected semester.</summary>
+    public CourseAdvisingReport GenerateCourseAdvisingReport(Student student)
+    {
+        var director = new ReportDirector();
+        director.SetBuilder(new CourseAdvisingReportBuilder(ReportSemester, m_Adviser.AdviserId));
+        return (CourseAdvisingReport)director.ConstructReport(student.StudentId);
+    }
 
-	public Adviser m_Adviser;
-	public CoursePlanService m_CoursePlanService;
-	public Action RefreshDashboardAction { get; set; }
+    /// <summary>Builds the curriculum history and completion summary together.</summary>
+    public ProgressReport GenerateProgressReport(Student student)
+    {
+        var director = new ReportDirector();
+        director.SetBuilder(new ProgressReportBuilder(m_Adviser.AdviserId, Curriculum, student.FullName));
+        student.m_ProgressionReport = (ProgressReport)director.ConstructReport(student.StudentId);
+        return student.m_ProgressionReport;
+    }
 
-	public AdviserDashboard(){
+    /// <summary>Refreshes subscribed views only after the transaction commits.</summary>
+    public void Update(int planId, PlanStatus status)
+    {
+        if (planId <= 0) return;
+        RefreshDashboardAction?.Invoke();
+    }
 
-	}
+    /// <summary>Approves the submitted selection without edits.</summary>
+    public void ApprovePlan(CoursePlan plan)
+    {
+        if (!m_CoursePlanService.ApprovePlan(plan))
+            throw new PlanValidationException(m_CoursePlanService.ValidationError);
+    }
 
-	~AdviserDashboard(){
+    /// <summary>Applies the adviser's decisions and approval in one transaction.</summary>
+    public void ModifyPlan(CoursePlan plan)
+    {
+        if (!m_CoursePlanService.ModifyPlan(plan))
+            throw new PlanValidationException(m_CoursePlanService.ValidationError);
+    }
 
-	}
+    /// <summary>Returns the submission with the adviser's feedback.</summary>
+    public void ReturnForRevision(CoursePlan plan)
+    {
+        m_CoursePlanService.ReturnForRevision(plan);
+    }
 
-	/// 
-	/// <param name="plan"></param>
-	public void ApprovePlan(CoursePlan plan){
-
-	}
-
-	/// 
-	/// <param name="student"></param>
-	public CourseAdvisingReport GenerateCourseAdvisingReport(Student student){
-
-		return null;
-	}
-
-	/// 
-	/// <param name="student"></param>
-	public ProgressReport GenerateProgressReport(Student student){
-
-		return null;
-	}
-
-	/// 
-	/// <param name="plan"></param>
-	public void ModifyPlan(CoursePlan plan){
-
-	}
-
-	/// 
-	/// <param name="plan"></param>
-	public void ReturnForRevision(CoursePlan plan){
-
-	}
-
-	/// 
-	/// <param name="planId"></param>
-	/// <param name="status"></param>
-	public void Update(int planId, PlanStatus status){
-		if (planId > 0 &&
-			(status == PlanStatus.Approved ||
-				status == PlanStatus.Submitted) &&
-			RefreshDashboardAction != null)
-		{
-			RefreshDashboardAction();
-		}
-	}
-
-	/// 
-	/// <param name="studentId"></param>
-	/// <param name="semesterId"></param>
-	public CoursePlan ViewSubmittedPlan(int studentId, int semesterId){
-
-		return null;
-	}
-
-}//end AdviserDashboard
+    /// <summary>Restricts review to the assigned student and planning semester.</summary>
+    public CoursePlan ViewSubmittedPlan(int studentId, int semesterId)
+    {
+        return m_CoursePlanService.FindSubmission(studentId, semesterId, SelectedPlanId);
+    }
+}

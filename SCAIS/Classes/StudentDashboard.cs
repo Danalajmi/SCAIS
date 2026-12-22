@@ -8,130 +8,96 @@
 
 using System;
 using System.Collections.Generic;
-using System.Text;
-using System.IO;
+using System.Data;
 using SCAIS;
 
+/// <summary>Coordinates student actions and receives committed plan changes.</summary>
+public class StudentDashboard : ICoursePlanObserver
+{
+    public Student m_Student;
+    public CoursePlanService m_CoursePlanService;
+    public Action RefreshDashboardAction { get; set; }
+    public Action<int, PlanStatus> StatusChanged { get; set; }
+    public int SemesterId = CoursePlanService.DevelopmentSemesterId;
 
-public class StudentDashboard : ICoursePlanObserver {
-
-	public Student m_Student;
-	public CoursePlanService m_CoursePlanService;
-
-	/// <summary>
-	/// Semester the student is planning for. Defaults to the development
-	/// semester used by the adviser screens.
-	/// </summary>
-	public int SemesterId = CoursePlanService.DevelopmentSemesterId;
-
-	/// <summary>
-	/// Called by <see cref="Update"/> whenever the subject reports a status
-	/// change. The open student screen sets this so it can refresh itself
-	/// or show the notification.
-	/// </summary>
-	public Action<int, PlanStatus> StatusChanged { get; set; }
-
-	public Action RefreshDashboardAction { get; set; }
-
-	public StudentDashboard(){
-
-	}
-
-	~StudentDashboard(){
-
-	}
-
-	/// 
-	/// <param name="student"></param>
-	public CourseAdvisingReport GenerateCourseAdvisingReport(Student student){
-
-		return null;
-	}
-
-	/// 
-	/// <param name="student"></param>
-	public ProgressReport GenerateProgressReport(Student student){
-
-		return null;
-	}
-
-	/// 
-	/// <param name="plan"></param>
-	public void ModifyPlan(CoursePlan plan){
-
-	}
-
-	/// 
-	/// <param name="plan"></param>
-	public void SubmitPlan(CoursePlan plan){
-		if (m_CoursePlanService != null)
-		{
-			m_CoursePlanService.SubmitPlan(plan);
-		}
-	}
-
-	/// 
-	/// <param name="planId"></param>
-	/// <param name="status"></param>
-	// Observer: the Subject (CoursePlanService) calls this when a plan changes.
-	// The screen that owns this observer gives the action that refreshes it.
-	public void Update(int planId, PlanStatus status){
-		if (planId > 0 && StatusChanged != null)
-		{
-			StatusChanged(planId, status);
-		}
-		if (planId > 0 && RefreshDashboardAction != null)
-		{
-			RefreshDashboardAction();
-		}
-	}
-
-	public List<Enrollment> ViewAcademicRecord(){
-
-		return null;
-	}
-
-	/// 
-	/// <param name="semesterId"></param>
-	public List<CourseOffering> ViewEligibleCourses(int semesterId){
-		List<CourseOffering> eligible = new List<CourseOffering>();
-		if (m_Student == null || m_Student.StudentId <= 0 || semesterId <= 0)
-		{
-			return eligible;
-		}
-
-		EligibilityService eligibilityService = new EligibilityService();
-		foreach (System.Data.DataRow row in
-			eligibilityService.GetStudentCourseOptions(
-				m_Student.StudentId,
-				semesterId,
-				null).Rows)
-		{
-			if (!Convert.ToBoolean(row["CanSelect"]))
-			{
-				continue;
-			}
-
-			CourseOffering offering = new CourseOffering();
-			offering.OfferingId = Convert.ToInt32(row["CourseOfferingID"]);
-			offering.IsAvailable = true;
-			eligible.Add(offering);
-		}
-
-		return eligible;
-	}
-
-	public PlanStatus ViewPlanStatus(){
-		if (m_CoursePlanService == null ||
-			m_Student == null ||
-			m_Student.StudentId <= 0)
-		{
-			return PlanStatus.Draft;
-		}
-
-		List<CoursePlan> plans =
-			m_CoursePlanService.ViewPlans(m_Student.StudentId, SemesterId);
-		return plans.Count == 0 ? PlanStatus.Draft : plans[0].Status;
+    /// <summary>Builds a live advising report for the selected semester.</summary>
+    public CourseAdvisingReport GenerateCourseAdvisingReport(Student student)
+    {
+        var director = new ReportDirector();
+        director.SetBuilder(new CourseAdvisingReportBuilder(SemesterId > 0 ? (int?)SemesterId : null));
+        return (CourseAdvisingReport)director.ConstructReport(student.StudentId);
     }
 
-}//end StudentDashboard
+    /// <summary>Builds the curriculum history and completion summary together.</summary>
+    public ProgressReport GenerateProgressReport(Student student)
+    {
+        var director = new ReportDirector();
+        director.SetBuilder(new ProgressReportBuilder());
+        student.m_ProgressionReport = (ProgressReport)director.ConstructReport(student.StudentId);
+        return student.m_ProgressionReport;
+    }
+
+    /// <summary>Refreshes subscribed views only after the transaction commits.</summary>
+    public void Update(int planId, PlanStatus status)
+    {
+        if (planId <= 0) return;
+        Record = null;
+        StatusChanged?.Invoke(planId, status);
+        RefreshDashboardAction?.Invoke();
+    }
+
+    /// <summary>Saves the working selection without submitting it for review.</summary>
+    public void ModifyPlan(CoursePlan plan)
+    {
+        plan.StudentId = m_Student.StudentId;
+        plan.SemesterId = SemesterId;
+        if (!m_CoursePlanService.ModifyPlan(plan))
+            throw new PlanValidationException(m_CoursePlanService.ValidationError);
+    }
+
+    /// <summary>Submits the selected offerings in the student's current semester.</summary>
+    public void SubmitPlan(CoursePlan plan)
+    {
+        plan.StudentId = m_Student.StudentId;
+        plan.SemesterId = SemesterId;
+        if (!m_CoursePlanService.SubmitPlan(plan))
+            throw new PlanValidationException(m_CoursePlanService.ValidationError);
+    }
+
+    // The form also needs pending curriculum rows, which are not enrollments.
+    internal AcademicRecordData Record { get; private set; }
+
+    /// <summary>Loads both enrollment history and the pending rows used by My Progress.</summary>
+    public List<Enrollment> ViewAcademicRecord()
+    {
+        var advising = new AdvisingService(SemesterId);
+        var history = advising.ViewAcademicHistory(m_Student.StudentId);
+        Record = advising.Record;
+        return history;
+    }
+
+    /// <summary>Returns the latest displayed state. Check HasPlan before displaying a status.</summary>
+    public PlanStatus ViewPlanStatus()
+    {
+        if (Record == null) ViewAcademicRecord();
+        if (!Record.HasPlan) throw new InvalidOperationException("No plan has been saved.");
+        return Record.PlanStatus;
+    }
+
+    // Retain the full table for filters and explanations on ineligible rows.
+    internal DataTable Options { get; private set; }
+    /// <summary>Lists selectable courses and keeps explanations for the remaining rows.</summary>
+    public List<CourseOffering> ViewEligibleCourses(int semesterId)
+    {
+        var advising = new AdvisingService(semesterId);
+        var eligible = advising.RecommendCourses(m_Student.StudentId, semesterId);
+        Options = advising.Options;
+        return eligible;
+    }
+}
+
+/// <summary>Business rule failures that forms display separately from database errors.</summary>
+internal sealed class PlanValidationException : InvalidOperationException
+{
+    internal PlanValidationException(string message) : base(message) { }
+}

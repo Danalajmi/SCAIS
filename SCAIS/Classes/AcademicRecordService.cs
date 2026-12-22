@@ -11,7 +11,6 @@ using System.Data.SqlClient;
 // The pass rule is the same as on the Student Dashboard.
 public class AcademicRecordService
 {
-    private const decimal PassMark = 60m;
     private const string FutureTerm = "Future semester";
 
     public AcademicRecordData Load(int studentId)
@@ -50,6 +49,7 @@ public class AcademicRecordService
     {
         const string query = @"
 			SELECT
+				e.EnrollmentID, co.CourseOfferingID, co.CourseID, co.SemesterID,
 				c.CourseCode,
 				c.Title,
 				c.CreditHours,
@@ -78,10 +78,21 @@ public class AcademicRecordService
                         ? (decimal?)null
                         : Convert.ToDecimal(reader["FinalMark"]);
 
+                    var attempt = new Enrollment {
+                        EnrollmentId = ReadInt(reader, "EnrollmentID"), StudentId = studentId,
+                        Offering = new CourseOffering { OfferingId = ReadInt(reader, "CourseOfferingID"),
+                            CourseId = ReadInt(reader, "CourseID"), SemesterId = ReadInt(reader, "SemesterID") },
+                        Status = enrollmentStatus == "Completed" ? EnrollmentStatus.Completed :
+                            enrollmentStatus == "InProgress" || enrollmentStatus == "Enrolled" ?
+                            EnrollmentStatus.InProgress : EnrollmentStatus.Pending,
+                        FinalMark = finalMark
+                    };
+                    data.Enrollments.Add(attempt);
+
                     string status;
                     if (enrollmentStatus == "Completed")
                     {
-                        if (finalMark.HasValue && finalMark.Value >= PassMark)
+                        if (attempt.Passed)
                         {
                             status = AcademicRecordRow.Completed;
                             settled.Add(code);
@@ -91,7 +102,7 @@ public class AcademicRecordService
                             status = AcademicRecordRow.Failed;
                         }
                     }
-                    else if (enrollmentStatus == "InProgress")
+                    else if (attempt.Status == EnrollmentStatus.InProgress)
                     {
                         status = AcademicRecordRow.InProgress;
                         settled.Add(code);
