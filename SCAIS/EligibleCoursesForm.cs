@@ -41,6 +41,10 @@ namespace SCAIS
             this.session = session;
 
             dgvCourses.AutoGenerateColumns = false;
+            dgvCourses.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
+            colCourse.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            colEligibility.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            CourseDetailsCard.Bind(pnlCourseDetails, dgvCourses, ReportStyle.Blue);
             cmbShow.SelectedIndex = 0;
             cmbCategory.SelectedIndex = 0;
 

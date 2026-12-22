@@ -487,7 +487,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(242)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
-            this.ClientSize = new System.Drawing.Size(1180, 703);
+            this.ClientSize = new System.Drawing.Size(1180, 780);
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlSidebar);

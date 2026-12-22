@@ -82,7 +82,7 @@ public class EligibilityService
     {
         if (student == null) throw new ArgumentNullException("student");
         if (semester == null) throw new ArgumentNullException("semester");
-        Options = GetStudentCourseOptions(student.StudentId, semester.SemesterId, null);
+        Options = GetStudentCourseOptions(student.StudentId, semester.SemesterId, null, includeDetails: true);
         var offerings = Options.Rows.Cast<DataRow>()
             .Select(r => new CourseOffering { OfferingId = (int)r["CourseOfferingID"],
                 CourseId = (int)r["CourseID"], SemesterId = semester.SemesterId, IsAvailable = true })
