@@ -25,20 +25,78 @@ public sealed class AdminOfferingDetails
     public string CourseDisplay { get; set; }
 }
 
-/// <summary>A curriculum entry belongs to a track, not to the global course category.</summary>
+/// <summary>A course placement within a specialization; category and credits come from the catalog.</summary>
 public sealed class AdminCurriculumEntry
 {
     public int SpecializationId { get; set; }
     public int CourseId { get; set; }
     public string CourseDisplay { get; set; }
+    public int CreditHours { get; set; }
     public CourseCategory Category { get; set; }
     public int? RecommendedTerm { get; set; }
-    public int? PrecedingCourseId { get; set; }
+    public int? RecommendedYear { get; set; }
+    // The ordinal is a presentation-only convenience, never stored in SQL.
+    public int? StudyOrder
+    {
+        get { return RecommendedYear.HasValue && RecommendedTerm.HasValue
+            ? (int?)checked((RecommendedYear.Value - 1) * 2 + RecommendedTerm.Value) : null; }
+        set
+        {
+            if (value.HasValue && value.Value < 1) throw new System.ArgumentOutOfRangeException("value");
+            RecommendedYear = value.HasValue ? (int?)((value.Value - 1) / 2 + 1) : null;
+            RecommendedTerm = value.HasValue ? (int?)((value.Value - 1) % 2 + 1) : null;
+        }
+    }
     public string DependencyText { get; set; }
     public List<int> PrerequisiteIds { get; private set; }
 
     public AdminCurriculumEntry()
     {
         PrerequisiteIds = new List<int>();
+    }
+}
+
+/// <summary>Catalog data used when adding an existing course to a curriculum.</summary>
+public sealed class AdminCurriculumCourseOption
+{
+    public int CourseId { get; set; }
+    public string Display { get; set; }
+    public CourseCategory Category { get; set; }
+    public int CreditHours { get; set; }
+    public bool RelevantToTrack { get; set; }
+    public override string ToString() { return Display; }
+}
+
+/// <summary>Calendar availability is independent of the recommended study semester.</summary>
+public sealed class AdminCurriculumOffering
+{
+    public int CourseId { get; set; }
+    public string AcademicYear { get; set; }
+    public string SemesterName { get; set; }
+    public bool Published { get; set; }
+}
+
+/// <summary>A curriculum snapshot, including explicitly saved study years.</summary>
+public sealed class AdminCurriculumPlan
+{
+    public const int SemestersPerYear = 2;
+    // Prevent integer overflow in the presentation-only semester ordinal.
+    public const int MaxYears = int.MaxValue / SemestersPerYear;
+
+    public int SpecializationId { get; set; }
+    public string SpecializationName { get; set; }
+    public int DurationYears { get; set; }
+    public bool SchedulingSupported { get; set; }
+    public List<AdminCurriculumEntry> Entries { get; set; }
+    public List<AdminCurriculumCourseOption> Catalog { get; set; }
+    public List<string> AcademicYears { get; set; }
+    public List<AdminCurriculumOffering> Offerings { get; set; }
+
+    public static string StudySemesterLabel(int? term)
+    {
+        if (!term.HasValue) return "Unassigned";
+        int year = (term.Value - 1) / SemestersPerYear + 1;
+        int semester = (term.Value - 1) % SemestersPerYear + 1;
+        return "Year " + year + " · Semester " + semester;
     }
 }
