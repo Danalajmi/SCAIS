@@ -34,8 +34,6 @@
             this.lblInstitute = new System.Windows.Forms.Label();
             this.lblRole = new System.Windows.Forms.Label();
             this.btnNavDashboard = new System.Windows.Forms.Button();
-            this.btnNavPlan = new System.Windows.Forms.Button();
-            this.btnNavProgress = new System.Windows.Forms.Button();
             this.pnlTopBar = new System.Windows.Forms.Panel();
             this.lblBreadcrumb = new System.Windows.Forms.Label();
             this.lblSemester = new System.Windows.Forms.Label();
@@ -62,8 +60,6 @@
             this.pnlSidebar.Controls.Add(this.lblInstitute);
             this.pnlSidebar.Controls.Add(this.lblRole);
             this.pnlSidebar.Controls.Add(this.btnNavDashboard);
-            this.pnlSidebar.Controls.Add(this.btnNavPlan);
-            this.pnlSidebar.Controls.Add(this.btnNavProgress);
             this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
             this.pnlSidebar.Name = "pnlSidebar";
             this.pnlSidebar.Size = new System.Drawing.Size(230, 780);
@@ -104,7 +100,7 @@
             this.lblRole.Name = "lblRole";
             this.lblRole.Size = new System.Drawing.Size(56, 13);
             this.lblRole.TabIndex = 2;
-            this.lblRole.Text = "STUDENT";
+            this.lblRole.Text = "ADMINISTRATOR";
             // 
             // btnNavDashboard
             // 
@@ -122,38 +118,6 @@
             this.btnNavDashboard.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavDashboard.UseVisualStyleBackColor = false;
             this.btnNavDashboard.Click += new System.EventHandler(this.btnNavDashboard_Click);
-            // 
-            // btnNavPlan
-            // 
-            this.btnNavPlan.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(36)))), ((int)(((byte)(57)))));
-            this.btnNavPlan.FlatAppearance.BorderSize = 0;
-            this.btnNavPlan.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnNavPlan.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnNavPlan.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(217)))), ((int)(((byte)(226)))), ((int)(((byte)(235)))));
-            this.btnNavPlan.Location = new System.Drawing.Point(20, 168);
-            this.btnNavPlan.Name = "btnNavPlan";
-            this.btnNavPlan.Padding = new System.Windows.Forms.Padding(11, 0, 0, 0);
-            this.btnNavPlan.Size = new System.Drawing.Size(190, 40);
-            this.btnNavPlan.TabIndex = 4;
-            this.btnNavPlan.Text = "Plan courses";
-            this.btnNavPlan.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnNavPlan.UseVisualStyleBackColor = false;
-            // 
-            // btnNavProgress
-            // 
-            this.btnNavProgress.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(34)))), ((int)(((byte)(61)))), ((int)(((byte)(86)))));
-            this.btnNavProgress.FlatAppearance.BorderSize = 0;
-            this.btnNavProgress.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnNavProgress.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnNavProgress.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(217)))), ((int)(((byte)(226)))), ((int)(((byte)(235)))));
-            this.btnNavProgress.Location = new System.Drawing.Point(20, 222);
-            this.btnNavProgress.Name = "btnNavProgress";
-            this.btnNavProgress.Padding = new System.Windows.Forms.Padding(11, 0, 0, 0);
-            this.btnNavProgress.Size = new System.Drawing.Size(190, 40);
-            this.btnNavProgress.TabIndex = 5;
-            this.btnNavProgress.Text = "Reports";
-            this.btnNavProgress.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnNavProgress.UseVisualStyleBackColor = false;
             // 
             // pnlTopBar
             // 
@@ -176,7 +140,7 @@
             this.lblBreadcrumb.Name = "lblBreadcrumb";
             this.lblBreadcrumb.Size = new System.Drawing.Size(184, 17);
             this.lblBreadcrumb.TabIndex = 0;
-            this.lblBreadcrumb.Text = "Student  /  Course Progression";
+            this.lblBreadcrumb.Text = "Administration  /  Course Progression";
             this.lblBreadcrumb.Click += new System.EventHandler(this.lblBreadcrumb_Click);
             // 
             // lblSemester
@@ -340,8 +304,6 @@
         private System.Windows.Forms.Label lblInstitute;
         private System.Windows.Forms.Label lblRole;
         private System.Windows.Forms.Button btnNavDashboard;
-        private System.Windows.Forms.Button btnNavPlan;
-        private System.Windows.Forms.Button btnNavProgress;
         private System.Windows.Forms.Panel pnlTopBar;
         private System.Windows.Forms.Label lblBreadcrumb;
         private System.Windows.Forms.Label lblSemester;

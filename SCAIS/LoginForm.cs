@@ -48,50 +48,9 @@ namespace SCAIS
 
                 if (result.IsSuccess)
                 {
-                    AuthenticatedUserContext.Begin(result);
+                    txtPassword.Clear();
                     Result = result;
                     DialogResult = DialogResult.OK;
-                    this.Hide();
-                    try
-                    {
-                        if (result.Role == UserRole.Adviser)
-                        {
-                            using (AdviserDashboardForm form =
-                                new AdviserDashboardForm(
-                                    result.UserId,
-                                    result.FullName,
-                                    CoursePlanService.DevelopmentSemesterId))
-                            {
-                                form.ShowDialog(this);
-                            }
-                        }
-                        else if (result.Role == UserRole.Administrator)
-                        {
-                            using (AdminDashboardForm form = new AdminDashboardForm(result.UserId))
-                            {
-                                form.ShowDialog(this);
-                            }
-                        }
-                        else if (result.Role == UserRole.Student)
-                        {
-                            using (StudentDashboardForm form = new StudentDashboardForm(result.UserId))
-                            {
-                                form.ShowDialog(this);
-                            }
-                        }
-                        else
-                        {
-                            throw new InvalidOperationException("The authenticated user has an unsupported role.");
-                        }
-                    }
-                    finally
-                    {
-                        AuthenticatedUserContext.End();
-                        txtPassword.Clear();
-                        Result = null;
-                        DialogResult = DialogResult.None;
-                        this.Show();
-                    }
                 }
                 else
                 {

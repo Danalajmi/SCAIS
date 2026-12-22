@@ -16,6 +16,9 @@ namespace SCAIS
         {
             AuthenticatedUserContext.RequireRole(UserRole.Adviser);
             InitializeComponent();
+            ReportStyle.Metric(lblCompletedCaption, lblCompleted);
+            ReportStyle.Metric(lblActiveCaption, lblActive);
+            ReportStyle.Metric(lblPlannedCaption, lblPlanned);
             Round(btnSavePdf, 7);
             btnSavePdf.Visible = false;
             Round(btnAdvising, 7);
@@ -317,14 +320,14 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
             int i=pnlRows.Controls.Count;
             int h = pnlHeader.Height, y = i * h;
             var row=new Panel { Top=y, Width=pnlRows.Width-SystemInformation.VerticalScrollBarWidth,
-                Height=h, Margin=Padding.Empty,BackColor=i%2==0?Color.White:Color.FromArgb(248,250,252) };
+                Height=h, Margin=Padding.Empty,BackColor=Color.White };
             Label[] heads={lblCourse,lblTerm,lblStatus,lblCredits};
             string[] values={r==null?"No courses recorded yet.":r["CourseCode"]+" · "+r["Title"],term,status,r==null?"":r["Credits"].ToString()};
             for(int j=0;j<4;j++)
             {
                 var cell=new Label {Text=values[j],Left=heads[j].Left,Width=heads[j].Width,Height=h,
-                    AutoEllipsis=true,UseMnemonic=false,Font=j==0?btnBack.Font:lblSummary.Font,
-                    ForeColor=lblTitle.ForeColor,TextAlign=ContentAlignment.MiddleLeft};
+                    AutoEllipsis=true,UseMnemonic=false,Font=ReportStyle.Body,
+                    ForeColor=j==0?ReportStyle.Blue:ReportStyle.Ink,TextAlign=ContentAlignment.MiddleLeft};
                 if(j==2 && status!="")
                 {
                     cell.Font=lblState.Font;
@@ -337,6 +340,7 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
                 }
                 row.Controls.Add(cell);
             }
+            ReportStyle.Row(row);
             pnlRows.Controls.Add(row);
         }
 
@@ -436,29 +440,13 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
             }
         }
 
+        internal bool OpenAdvising { get; private set; }
+
+        /// <summary>Returns the report request to the adviser session.</summary>
         private void btnAdvising_Click(object sender, EventArgs e)
         {
-            try
-            {
-                using (var report = new AdvisingReportForm(student, adviser, semesterId))
-                {
-                    report.UseProfileNavigation();
-                    report.Generated += SaveGeneratedReport;
-                    Hide();
-                    report.ShowDialog(this);
-                    if (report.NavigationTarget != AdviserNavigationTarget.None)
-                    {
-                        NavigateTo(report.NavigationTarget);
-                        return;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Trace.TraceError(ex.ToString());
-                MessageBox.Show("Could not open the advising report. Check the adviser assignment and database connection.");
-            }
-            if (!IsDisposed) Show();
+            OpenAdvising = true;
+            Close();
         }
     }
 }

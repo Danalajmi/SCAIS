@@ -18,6 +18,9 @@ namespace SCAIS
         {
             AuthenticatedUserContext.RequireReportRole();
             InitializeComponent();
+            ReportStyle.Metric(lblCreditsCaption, lblCredits);
+            ReportStyle.Metric(lblGpaCaption, lblGpa);
+            ReportStyle.Metric(lblCompletionCaption, lblCompletion);
             Round(btnNavDashboard, 6);
             Round(btnNavPlan, 6);
             Round(btnNavProgress, 6);
@@ -219,9 +222,12 @@ namespace SCAIS
             AuthenticatedUserContext.RequireAdviser(adviserId);
             ReportsForm.VerifyAssignment(studentId, adviserId);
             adviserContext = adviserId;
-            btnNavPlan.Text = "Advisee review";
+            btnNavPlan.Text = "Advisee Review";
             btnNavProgress.Visible = false;
-            btnNavReport.Location = btnNavProgress.Location;
+            btnNavReport.Visible = false;
+            btnNavPlan.BackColor = btnNavReport.BackColor;
+            btnNavPlan.ForeColor = btnNavReport.ForeColor;
+            btnNavPlan.Font = btnNavReport.Font;
             lblRole.Text = "ADVISER";
             lblBreadcrumb.Text = "Academic Advising  /  Course Advising Report";
         }
@@ -282,10 +288,6 @@ namespace SCAIS
         /// <summary>Replaces report actions with the controls used by the advisee profile.</summary>
         internal void UseProfileNavigation()
         {
-            btnNavReport.Visible = false;
-            btnNavPlan.BackColor = btnNavReport.BackColor;
-            btnNavPlan.ForeColor = btnNavReport.ForeColor;
-            btnNavPlan.Font = btnNavReport.Font;
             pnlActions.Visible = false;
             btnBackToProfile.Visible = btnProfilePdf.Visible = true;
             int top = btnBackToProfile.Bottom + btnBackToProfile.Height / 2;

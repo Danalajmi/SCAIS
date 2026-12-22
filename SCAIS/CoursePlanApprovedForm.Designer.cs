@@ -38,7 +38,6 @@
             this.lblRole = new System.Windows.Forms.Label();
             this.btnNavDashboard = new System.Windows.Forms.Button();
             this.btnAdviseeReview = new System.Windows.Forms.Button();
-            this.btnReports = new System.Windows.Forms.Button();
             this.pnlContent = new System.Windows.Forms.Panel();
             this.lblAdviserDetails = new System.Windows.Forms.Label();
             this.btnOpenAdvisingReport = new System.Windows.Forms.Button();
@@ -117,7 +116,6 @@
             this.pnlSidebar.Controls.Add(this.lblRole);
             this.pnlSidebar.Controls.Add(this.btnNavDashboard);
             this.pnlSidebar.Controls.Add(this.btnAdviseeReview);
-            this.pnlSidebar.Controls.Add(this.btnReports);
             this.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
             this.pnlSidebar.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
@@ -196,24 +194,6 @@
             this.btnAdviseeReview.Text = "Advisee Review";
             this.btnAdviseeReview.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnAdviseeReview.UseVisualStyleBackColor = false;
-            // 
-            // btnReports
-            // 
-            this.btnReports.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(36)))), ((int)(((byte)(57)))));
-            this.btnReports.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnReports.FlatAppearance.BorderSize = 0;
-            this.btnReports.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnReports.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnReports.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(217)))), ((int)(((byte)(226)))), ((int)(((byte)(235)))));
-            this.btnReports.Location = new System.Drawing.Point(25, 278);
-            this.btnReports.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
-            this.btnReports.Name = "btnReports";
-            this.btnReports.Padding = new System.Windows.Forms.Padding(13, 0, 0, 0);
-            this.btnReports.Size = new System.Drawing.Size(237, 50);
-            this.btnReports.TabIndex = 5;
-            this.btnReports.Text = "Reports";
-            this.btnReports.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnReports.UseVisualStyleBackColor = false;
             // 
             // pnlContent
             // 
@@ -361,7 +341,6 @@
         private System.Windows.Forms.Label lblRole;
         private System.Windows.Forms.Button btnNavDashboard;
         private System.Windows.Forms.Button btnAdviseeReview;
-        private System.Windows.Forms.Button btnReports;
         private System.Windows.Forms.Panel pnlContent;
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.Panel pnlRecommendationInfo;

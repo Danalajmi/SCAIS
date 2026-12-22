@@ -132,14 +132,14 @@
             this.btnNavEligible.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNavEligible.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnNavEligible.ForeColor = System.Drawing.Color.White;
-            this.btnNavEligible.Location = new System.Drawing.Point(20, 350);
-            this.btnNavEligible.Padding = new System.Windows.Forms.Padding(24, 0, 0, 0);
-            this.btnNavEligible.Size = new System.Drawing.Size(190, 40);
-            this.btnNavEligible.Text = "Eligible courses";
+            this.btnNavEligible.Location = new System.Drawing.Point(32, 214);
+            this.btnNavEligible.Padding = new System.Windows.Forms.Padding(14, 0, 0, 0);
+            this.btnNavEligible.Size = new System.Drawing.Size(178, 38);
+            this.btnNavEligible.Text = "Eligible Courses";
             this.btnNavEligible.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavEligible.UseVisualStyleBackColor = false;
             this.btnNavEligible.Name = "btnNavEligible";
-            this.btnNavEligible.TabIndex = 7;
+            this.btnNavEligible.TabIndex = 5;
             // 
             // btnNavSelection
             // 
@@ -149,14 +149,14 @@
             this.btnNavSelection.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNavSelection.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnNavSelection.ForeColor = System.Drawing.Color.White;
-            this.btnNavSelection.Location = new System.Drawing.Point(20, 396);
-            this.btnNavSelection.Padding = new System.Windows.Forms.Padding(24, 0, 0, 0);
-            this.btnNavSelection.Size = new System.Drawing.Size(190, 40);
-            this.btnNavSelection.Text = "Course selection";
+            this.btnNavSelection.Location = new System.Drawing.Point(32, 258);
+            this.btnNavSelection.Padding = new System.Windows.Forms.Padding(14, 0, 0, 0);
+            this.btnNavSelection.Size = new System.Drawing.Size(178, 38);
+            this.btnNavSelection.Text = "Course Selection";
             this.btnNavSelection.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavSelection.UseVisualStyleBackColor = false;
             this.btnNavSelection.Name = "btnNavSelection";
-            this.btnNavSelection.TabIndex = 8;
+            this.btnNavSelection.TabIndex = 6;
             // 
             // btnNavPlan
             // 
@@ -183,14 +183,14 @@
             this.btnNavProgress.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNavProgress.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnNavProgress.ForeColor = System.Drawing.Color.White;
-            this.btnNavProgress.Location = new System.Drawing.Point(20, 222);
+            this.btnNavProgress.Location = new System.Drawing.Point(20, 312);
             this.btnNavProgress.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             this.btnNavProgress.Size = new System.Drawing.Size(190, 40);
             this.btnNavProgress.Text = "My Progress";
             this.btnNavProgress.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavProgress.UseVisualStyleBackColor = false;
             this.btnNavProgress.Name = "btnNavProgress";
-            this.btnNavProgress.TabIndex = 5;
+            this.btnNavProgress.TabIndex = 7;
             //
             // btnNavReports
             //
@@ -200,11 +200,11 @@
             this.btnNavReports.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNavReports.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnNavReports.ForeColor = System.Drawing.Color.White;
-            this.btnNavReports.Location = new System.Drawing.Point(20, 276);
+            this.btnNavReports.Location = new System.Drawing.Point(20, 366);
             this.btnNavReports.Name = "btnNavReports";
             this.btnNavReports.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
             this.btnNavReports.Size = new System.Drawing.Size(190, 40);
-            this.btnNavReports.TabIndex = 6;
+            this.btnNavReports.TabIndex = 8;
             this.btnNavReports.Text = "Reports";
             this.btnNavReports.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavReports.UseVisualStyleBackColor = false;
@@ -271,7 +271,7 @@
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(22, 39, 61);
             this.lblTitle.Location = new System.Drawing.Point(30, 18);
-            this.lblTitle.Text = "Eligible courses";
+            this.lblTitle.Text = "Eligible Courses";
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.TabIndex = 0;
             // 
@@ -323,7 +323,7 @@
             this.cmbShow.Location = new System.Drawing.Point(350, 116);
             this.cmbShow.Size = new System.Drawing.Size(190, 25);
             this.cmbShow.Items.AddRange(new object[] {
-            "Eligible courses",
+            "Eligible Courses",
             "All offerings",
             "Not eligible"});
             this.cmbShow.Name = "cmbShow";

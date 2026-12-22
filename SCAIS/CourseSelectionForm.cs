@@ -48,6 +48,8 @@ namespace SCAIS
                 AuthenticatedUserContext.RequireStudent(session.StudentId);
             }
             InitializeComponent();
+            ReportStyle.Sidebar(pnlSidebar);
+            Shown += delegate { ReportStyle.Table(dgvCourses); };
             this.session = session;
             dgvCourses.AutoGenerateColumns = false;
 
@@ -65,20 +67,8 @@ namespace SCAIS
             btnNavDashboard.Click += delegate { Navigate(StudentNavigationTarget.Dashboard); };
             btnNavEligible.Click += delegate { Navigate(StudentNavigationTarget.EligibleCourses); };
             btnNavPlan.Click += delegate { Navigate(StudentNavigationTarget.MyCoursePlan); };
-            btnNavProgress.Click += delegate
-            {
-                StudentNavigationTarget target = StudentUi.OpenProgress(this, session);
-                if (target != StudentNavigationTarget.None)
-                    Navigate(target);
-            };
-            btnNavReports.Click += delegate
-            {
-                StudentNavigationTarget target = StudentUi.OpenReports(this, session);
-                if (target != StudentNavigationTarget.None)
-                {
-                    Navigate(target);
-                }
-            };
+            btnNavProgress.Click += delegate { Navigate(StudentNavigationTarget.Progress); };
+            btnNavReports.Click += delegate { Navigate(StudentNavigationTarget.Reports); };
             btnSignOut.Click += delegate { Navigate(StudentNavigationTarget.SignOut); };
         }
 
@@ -105,13 +95,18 @@ namespace SCAIS
 
             editPlanId = session.EditPlanId;
             copyFromPlanId = session.CopyFromPlanId;
-            // A plan from another semester must start with an empty selection.
+            // Consume the edit request once. A later visit can supply a different plan.
             session.EditPlanId = 0;
             session.CopyFromPlanId = 0;
 
             try
             {
                 LoadPlanToEdit();
+                if (session.PendingOfferings != null)
+                {
+                    selectedIds = new List<int>(session.PendingOfferings);
+                    session.PendingOfferings = null;
+                }
                 LoadOptions();
             }
             catch (Exception ex)
@@ -615,6 +610,13 @@ namespace SCAIS
         /// </summary>
         private void Navigate(StudentNavigationTarget target)
         {
+            // A submitted plan is final. Only carry an unfinished selection between pages.
+            if (editable && target != StudentNavigationTarget.SignOut)
+            {
+                session.PendingOfferings = selectedIds.ToArray();
+                session.EditPlanId = editPlanId;
+                session.CopyFromPlanId = copyFromPlanId;
+            }
             NavigationTarget = target;
             Close();
         }

@@ -16,13 +16,14 @@ namespace SCAIS
         EligibleCourses,
         CourseSelection,
         MyCoursePlan,
+        Progress,
+        Reports,
         SignOut,
         Exit
     }
 
     /// <summary>
-    /// Implemented by every student planning screen so the navigator can
-    /// read where the student wants to go after the screen closes.
+    /// Exposes the destination chosen before a student page closes.
     /// </summary>
     public interface IStudentPage
     {
@@ -47,6 +48,9 @@ namespace SCAIS
         /// plan). My course plan sets it; Course Selection reads it once.
         /// </summary>
         public int EditPlanId { get; set; }
+
+        /// <summary>Unsaved ticks survive page navigation only for this login.</summary>
+        internal int[] PendingOfferings { get; set; }
 
         /// <summary>
         /// A stored plan whose courses should pre-fill a NEW plan
@@ -107,102 +111,46 @@ namespace SCAIS
     }
 
     /// <summary>
-    /// Opens the student planning screens one after another. Each screen is
-    /// shown modally and reports where the student wants to go next, so the
-    /// forms never need to know about each other.
+    /// Runs one student page at a time with a shared session.
     /// </summary>
     public static class StudentNavigator
     {
-        /// <summary>
-        /// Runs the planning screens starting at <paramref name="start"/>.
-        /// </summary>
-        /// <param name="owner">The window to show the screens over.</param>
-        /// <param name="studentId">The signed-in student.</param>
-        /// <param name="fullName">The student's display name.</param>
-        /// <param name="semesterId">The planning semester.</param>
-        /// <param name="start">The first screen to show.</param>
-        /// <returns>
-        /// The destination that ended planning: Dashboard, SignOut or Exit.
-        /// </returns>
-        public static StudentNavigationTarget Run(
-            IWin32Window owner,
-            int studentId,
-            string fullName,
-            int semesterId,
-            StudentNavigationTarget start)
+        /// <summary>Disposes each page before following its requested destination.</summary>
+        internal static void Run(int studentId, string fullName)
         {
-            StudentSession session;
-            try
+            using (var session = new StudentSession(studentId, fullName, CoursePlanService.DevelopmentSemesterId))
             {
-                session = new StudentSession(studentId, fullName, semesterId);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    ex is InvalidOperationException
-                        ? ex.Message
-                        : StudentUi.ReportError(
-                            ex,
-                            "Course planning could not be opened."),
-                    "Course planning",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-                return StudentNavigationTarget.Dashboard;
-            }
-
-            using (session)
-            {
-                return Run(owner, session, start);
-            }
-        }
-
-        /// <summary>
-        /// Runs the student screens using a session owned by the dashboard.
-        /// </summary>
-        public static StudentNavigationTarget Run(
-            IWin32Window owner,
-            StudentSession session,
-            StudentNavigationTarget start)
-        {
-            if (session == null)
-            {
-                throw new ArgumentNullException("session");
-            }
-
-            StudentNavigationTarget target = start;
-            // Each planning dialog closes before the next one opens, keeping one session across pages.
-            while (target == StudentNavigationTarget.EligibleCourses ||
-                   target == StudentNavigationTarget.CourseSelection ||
-                   target == StudentNavigationTarget.MyCoursePlan)
-            {
-                using (Form form = CreateForm(target, session))
+                var target = StudentNavigationTarget.Dashboard;
+                while (target != StudentNavigationTarget.Exit && target != StudentNavigationTarget.SignOut)
                 {
-                    form.ShowDialog(owner);
-                    target = ((IStudentPage)form).NavigationTarget;
+                    if (target == StudentNavigationTarget.Reports)
+                    {
+                        target = ReportsForm.Run(studentId);
+                        continue;
+                    }
+                    using (Form page = CreateForm(target, session))
+                    {
+                        page.ShowDialog();
+                        target = ((IStudentPage)page).NavigationTarget;
+                        if (target == StudentNavigationTarget.None)
+                            target = page is StudentDashboardForm
+                                ? StudentNavigationTarget.Exit : StudentNavigationTarget.Dashboard;
+                    }
                 }
             }
-
-            return target == StudentNavigationTarget.SignOut ||
-                target == StudentNavigationTarget.Exit
-                ? target
-                : StudentNavigationTarget.Dashboard;
         }
 
-        /// <summary>
-        /// Creates the page form for a navigation target.
-        /// </summary>
-        private static Form CreateForm(
-            StudentNavigationTarget target,
-            StudentSession session)
+        /// <summary>Creates a fresh view so it reloads changes made on the previous page.</summary>
+        private static Form CreateForm(StudentNavigationTarget target, StudentSession session)
         {
             switch (target)
             {
-                case StudentNavigationTarget.CourseSelection:
-                    return new CourseSelectionForm(session);
-                case StudentNavigationTarget.MyCoursePlan:
-                    return new MyCoursePlanForm(session);
-                default:
-                    return new EligibleCoursesForm(session);
+                case StudentNavigationTarget.Dashboard: return new StudentDashboardForm(session.StudentId);
+                case StudentNavigationTarget.Progress: return new AcademicRecordForm(session);
+                case StudentNavigationTarget.EligibleCourses: return new EligibleCoursesForm(session);
+                case StudentNavigationTarget.CourseSelection: return new CourseSelectionForm(session);
+                case StudentNavigationTarget.MyCoursePlan: return new MyCoursePlanForm(session);
+                default: throw new ArgumentOutOfRangeException("target");
             }
         }
     }
@@ -213,64 +161,6 @@ namespace SCAIS
     /// </summary>
     public static class StudentUi
     {
-        /// <summary>Translates academic record dialog results into planning destinations.</summary>
-        internal static StudentNavigationTarget OpenProgress(
-            Form owner, StudentSession session)
-        {
-            using (var progress = new AcademicRecordForm(session))
-            {
-                // Retry means Plan Courses. Closing the dialog without a destination keeps the editor open.
-                switch (progress.ShowDialog(owner))
-                {
-                    case DialogResult.Abort: return StudentNavigationTarget.SignOut;
-                    case DialogResult.OK: return StudentNavigationTarget.Dashboard;
-                    case DialogResult.Retry: return StudentNavigationTarget.MyCoursePlan;
-                    default: return StudentNavigationTarget.None;
-                }
-            }
-        }
-
-        /// <summary>Maps report navigation back to the current planning session.</summary>
-        internal static StudentNavigationTarget OpenReports(
-            Form owner, StudentSession session)
-        {
-            if (session == null)
-            {
-                MessageBox.Show(
-                    owner,
-                    "No authenticated student context is available.",
-                    "Reports",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-                return StudentNavigationTarget.None;
-            }
-
-            using (ReportsForm reports = new ReportsForm(session.StudentId))
-            {
-                if (reports.ShowDialog(owner) == DialogResult.Abort)
-                {
-                    return StudentNavigationTarget.SignOut;
-                }
-
-                if (reports.Destination == "Dashboard")
-                {
-                    return StudentNavigationTarget.Dashboard;
-                }
-
-                if (reports.Destination == "Progress")
-                {
-                    return OpenProgress(owner, session);
-                }
-
-                if (reports.Destination == "Plan")
-                {
-                    return StudentNavigationTarget.MyCoursePlan;
-                }
-
-                return StudentNavigationTarget.None;
-            }
-        }
-
         /// <summary>
         /// Closing a planning page with the window's X button (rather than
         /// one of its own buttons) means the student wants to leave the
@@ -317,6 +207,7 @@ namespace SCAIS
         {
             switch (status)
             {
+                case "Rejected": return "Rejected";
                 case "NeedsRevision":
                     return "Needs revision";
                 case "Submitted":
@@ -337,6 +228,7 @@ namespace SCAIS
                     return Color.FromArgb(7, 103, 94);
                 case "Submitted":
                     return Color.FromArgb(36, 77, 129);
+                case "Rejected": return Color.FromArgb(172, 53, 45);
                 case "NeedsRevision":
                     return Color.FromArgb(154, 90, 0);
                 default:

@@ -36,6 +36,8 @@ namespace SCAIS
                 AuthenticatedUserContext.RequireStudent(session.StudentId);
             }
             InitializeComponent();
+            ReportStyle.Sidebar(pnlSidebar);
+            Shown += delegate { ReportStyle.Table(dgvPlans); ReportStyle.Table(dgvPlanCourses); };
             this.session = session;
             dgvPlans.AutoGenerateColumns = false;
             dgvPlanCourses.AutoGenerateColumns = false;
@@ -52,22 +54,8 @@ namespace SCAIS
             btnNavDashboard.Click += delegate { Navigate(StudentNavigationTarget.Dashboard); };
             btnNavEligible.Click += delegate { Navigate(StudentNavigationTarget.EligibleCourses); };
             btnNavSelection.Click += delegate { Navigate(StudentNavigationTarget.CourseSelection); };
-            btnNavProgress.Click += delegate
-            {
-                StudentNavigationTarget target = StudentUi.OpenProgress(this, session);
-                if (target != StudentNavigationTarget.None &&
-                    target != StudentNavigationTarget.MyCoursePlan)
-                    Navigate(target);
-            };
-            btnNavReports.Click += delegate
-            {
-                StudentNavigationTarget target = StudentUi.OpenReports(this, session);
-                if (target != StudentNavigationTarget.None &&
-                    target != StudentNavigationTarget.MyCoursePlan)
-                {
-                    Navigate(target);
-                }
-            };
+            btnNavProgress.Click += delegate { Navigate(StudentNavigationTarget.Progress); };
+            btnNavReports.Click += delegate { Navigate(StudentNavigationTarget.Reports); };
             btnSignOut.Click += delegate { Navigate(StudentNavigationTarget.SignOut); };
         }
 
@@ -379,6 +367,11 @@ namespace SCAIS
                 return;
             }
 
+            if (session.EditPlanId == planId || session.CopyFromPlanId == planId)
+            {
+                session.PendingOfferings = null;
+                session.EditPlanId = session.CopyFromPlanId = 0;
+            }
             // Deletion has no status notification, so reload the remaining plans here.
             LoadPlans(0);
             lblMessage.ForeColor = deleted
@@ -397,6 +390,7 @@ namespace SCAIS
         private void OpenEditor()
         {
             // A plan from another semester must start with an empty selection.
+            session.PendingOfferings = null;
             session.EditPlanId = 0;
             session.CopyFromPlanId = 0;
             DataRow plan = GetSelectedRow();

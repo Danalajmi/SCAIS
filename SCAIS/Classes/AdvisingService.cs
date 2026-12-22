@@ -163,6 +163,7 @@ public class AdvisingService {
 		{
 			return PlanStatus.Approved;
 		}
+		if (status == "Rejected") return PlanStatus.Rejected;
 		if (status == "NeedsRevision")
 		{
 			return PlanStatus.NeedsRevision;

@@ -263,6 +263,7 @@ public class CoursePlanService : CoursePlanSubject
 							out error);
 					}
 
+					RecordActivity(connection, transaction, plan.PlanId, "Approved");
 					transaction.Commit();
 				}
 				catch
@@ -1008,6 +1009,7 @@ public class CoursePlanService : CoursePlanSubject
 						}
 					}
 
+					RecordActivity(connection, transaction, planId, submit ? "Submitted" : "Draft");
 					transaction.Commit();
 				}
 				catch
@@ -1117,6 +1119,27 @@ public class CoursePlanService : CoursePlanSubject
 			}
 		}
 	}
+
+    /// <summary>Stores the event in the same transaction as the plan, including repeated draft saves.</summary>
+    private static void RecordActivity(SqlConnection connection, SqlTransaction transaction,
+        int planId, string kind)
+    {
+        // Older databases can still save plans before the optional history migration is applied.
+        using (var command = new SqlCommand("SELECT OBJECT_ID(N'dbo.PlanActivity', N'U')", connection, transaction))
+        {
+            if (command.ExecuteScalar() == DBNull.Value) return;
+            command.CommandText = @"
+                INSERT dbo.PlanActivity (CoursePlanID, EventKind, OccurredAt, Remarks)
+                SELECT CoursePlanID, @kind,
+                    COALESCE(CASE @kind WHEN 'Submitted' THEN SubmittedDate
+                                       WHEN 'Approved' THEN ReviewedDate END, GETDATE()),
+                    CASE WHEN @kind = 'Approved' THEN AdviserRemarks END
+                FROM dbo.CoursePlan WHERE CoursePlanID = @plan";
+            command.Parameters.Add("@kind", SqlDbType.VarChar, 30).Value = kind;
+            command.Parameters.Add("@plan", SqlDbType.Int).Value = planId;
+            command.ExecuteNonQuery();
+        }
+    }
 
 	/// <summary>
 	/// The number the student sees for a plan: 1 for their oldest plan, 2

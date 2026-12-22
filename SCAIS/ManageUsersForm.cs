@@ -324,12 +324,12 @@ namespace SCAIS
                 for(int i=0;i<rows.Count;i++)
                 {
                     Account user=rows[i];
-                    var row=new Panel {Top=i*h, Width=pnlRows.Width,Height=h,BackColor=i%2==0?Color.White:Color.FromArgb(248,250,252)};
+                    var row=new Panel {Top=i*h, Width=pnlRows.Width,Height=h,BackColor=Color.White};
                     var heads=new[]{lblHeadName,lblHeadRole,lblHeadStatus};
                     string[] values={user.Display,user.Role,user.Active?"Active":"Inactive"};
                     for(int j=0;j<3;j++) row.Controls.Add(new Label {Text=values[j],UseMnemonic=false,Left=heads[j].Left,
                         Width=heads[j].Width,Height=h,TextAlign=ContentAlignment.MiddleLeft,
-                        AutoEllipsis=true,ForeColor=lblTitle.ForeColor,Font=j==0?btnAssign.Font:txtSearch.Font});
+                        AutoEllipsis=true,ForeColor=ReportStyle.Ink,Font=ReportStyle.Body});
                     var edit=new Button {Text="Edit account",AccessibleName="Edit "+user.Display,Font=btnAssign.Font,FlatStyle=FlatStyle.Flat,
                         Width=btnAssign.Width*145/164,Height=btnAssign.Height,Left=lblHeadAction.Left+2,Top=(h-btnAssign.Height)/2,
                         BackColor=Color.White,ForeColor=lblTitle.ForeColor,Cursor=Cursors.Hand};
@@ -338,6 +338,7 @@ namespace SCAIS
                     edit.Click += EditAccount_Click;
                     Round(edit,7);
                     row.Controls.Add(edit);
+                    ReportStyle.Row(row);
                     pnlRows.Controls.Add(row);
                 }
             }

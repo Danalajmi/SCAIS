@@ -46,6 +46,7 @@ namespace SCAIS
         public ManageCoursesForm()
         {
             InitializeComponent();
+            Shown += delegate { ReportStyle.Table(gridCatalog); ReportStyle.Table(gridOfferings); };
 
             foreach (Button button in new Button[]
             {

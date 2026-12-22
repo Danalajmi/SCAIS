@@ -18,6 +18,7 @@ public enum PlanStatus : int {
 	Draft,
 	Submitted,
 	Approved,
-	NeedsRevision
+	NeedsRevision,
+	Rejected
 
 }//end PlanStatus

@@ -22,6 +22,7 @@ namespace SCAIS
         {
             AuthenticatedUserContext.RequireRole(UserRole.Adviser);
             InitializeComponent();
+            Shown += delegate { ReportStyle.Table(dgvSubmittedCourses); };
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
 
             btnApprovePlan.Enabled = false;
@@ -384,34 +385,21 @@ namespace SCAIS
                 return;
             }
 
-            using (ModifySubmittedPlanForm form =
-                new ModifySubmittedPlanForm(
-                    coursePlanId,
-                    lblStudentName.Text + " · " +
-                    lblStudentDetails.Text,
-                    txtAdviserRemarks.Text,
-                    courses,
-                    coursePlanService,
-                    studentId))
-            {
-                this.Hide();
-                DialogResult result = form.ShowDialog(this);
-                if (form.NavigationTarget != AdviserNavigationTarget.None)
-                {
-                    NavigationTarget = form.NavigationTarget;
-                    this.Close();
-                    return;
-                }
+            RequestEdit(courses, false);
+        }
 
-                if (result == DialogResult.OK)
-                {
-                    this.DialogResult = DialogResult.OK;
-                    this.Close();
-                    return;
-                }
+        internal PlanReviewDraft EditRequest { get; private set; }
+        internal int ApprovedStudentId { get; private set; }
 
-                this.Show();
-            }
+        /// <summary>Copies the grid data before disposal so editing does not depend on the old view.</summary>
+        private void RequestEdit(DataTable courses, bool recommend)
+        {
+            EditRequest = new PlanReviewDraft {
+                PlanId = coursePlanId, StudentId = studentId, Courses = courses.Copy(),
+                Details = lblStudentName.Text + " · " + lblStudentDetails.Text,
+                Remarks = txtAdviserRemarks.Text, Recommend = recommend
+            };
+            Close();
         }
 
         // Return to the advisee list
@@ -439,32 +427,7 @@ namespace SCAIS
                 return;
             }
 
-            using (RecommendCoursesForm form = new RecommendCoursesForm(
-                coursePlanId,
-                lblStudentName.Text + " · " + lblStudentDetails.Text,
-                courses,
-                txtAdviserRemarks.Text,
-                coursePlanService,
-                studentId))
-            {
-                this.Hide();
-                DialogResult result = form.ShowDialog(this);
-                if (form.NavigationTarget != AdviserNavigationTarget.None)
-                {
-                    NavigationTarget = form.NavigationTarget;
-                    this.Close();
-                    return;
-                }
-
-                if (result == DialogResult.OK)
-                {
-                    this.DialogResult = DialogResult.OK;
-                    this.Close();
-                    return;
-                }
-
-                this.Show();
-            }
+            RequestEdit(courses, true);
         }
 
         private void btnApprovePlan_Click(object sender, EventArgs e)
@@ -496,23 +459,7 @@ namespace SCAIS
                     return;
                 }
 
-                using (CoursePlanApprovedForm approvedForm =
-                    new CoursePlanApprovedForm(
-                        studentId,
-                        adviserId,
-                        semesterId))
-                {
-                    Hide();
-                    try { approvedForm.ShowDialog(this); }
-                    catch { Show(); throw; }
-                    if (approvedForm.NavigationTarget != AdviserNavigationTarget.None)
-                    {
-                        NavigationTarget = approvedForm.NavigationTarget;
-                        Close();
-                        return;
-                    }
-                }
-
+                ApprovedStudentId = studentId;
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }

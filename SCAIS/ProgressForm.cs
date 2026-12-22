@@ -16,6 +16,7 @@ namespace SCAIS
         {
             AuthenticatedUserContext.RequireRole(UserRole.Administrator);
             InitializeComponent();
+            ReportStyle.Sidebar(pnlSidebar);
             btnSignOut.Click += btnSignOut_Click;
         }
 
@@ -41,7 +42,7 @@ namespace SCAIS
 
         private void btnNavDashboard_Click(object sender, EventArgs e)
         {
-
+            Close();
         }
 
         private void enrollmentBindingNavigatorSaveItem_Click(object sender, EventArgs e)

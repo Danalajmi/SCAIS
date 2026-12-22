@@ -7,7 +7,7 @@ using System.Windows.Forms;
 namespace SCAIS
 {
     /// <summary>Displays course history and plan status for the current student session.</summary>
-    public partial class AcademicRecordForm : Form
+    public partial class AcademicRecordForm : Form, IStudentPage
     {
         private static readonly Font ChipFont =
             new Font("Segoe UI", 8.25F, FontStyle.Bold);
@@ -41,15 +41,13 @@ namespace SCAIS
             this.session = session;
             studentId = session == null ? 0 : session.StudentId;
             InitializeComponent();
+            ReportStyle.Sidebar(pnlSidebar);
+            Shown += delegate { ReportStyle.Table(dgvCourses); };
 
             ApplyFigmaLayout();
 
             btnNavDashboard.Click += btnNavDashboard_Click;
-            btnNavPlan.Click += delegate
-            {
-                DialogResult = DialogResult.Retry;
-                Close();
-            };
+            btnNavPlan.Click += delegate { Navigate(StudentNavigationTarget.MyCoursePlan); };
             btnSignOut.Click += btnSignOut_Click;
             dgvCourses.CellPainting += dgvCourses_CellPainting;
             Load += AcademicRecordForm_Load;
@@ -218,6 +216,10 @@ namespace SCAIS
                     lblBannerTitle.Text = "Course plan approved";
                     lblBannerText.Text = adviser + " approved your plan." + remarks;
                     break;
+                case PlanStatus.Rejected:
+                    lblBannerTitle.Text = "Course plan rejected";
+                    lblBannerText.Text = adviser + " rejected your plan." + remarks;
+                    break;
                 case PlanStatus.NeedsRevision:
                     lblBannerTitle.Text = "Course plan needs revision";
                     lblBannerText.Text = adviser + " returned your plan for "
@@ -322,41 +324,31 @@ namespace SCAIS
             return path;
         }
 
-        /// <summary>Returns to the dashboard for the current role.</summary>
+        public StudentNavigationTarget NavigationTarget { get; private set; }
+
+        /// <summary>Returns a destination without opening another modal window.</summary>
+        private void Navigate(StudentNavigationTarget target)
+        {
+            NavigationTarget = target;
+            Close();
+        }
+
+        /// <summary>Returns to the student dashboard.</summary>
         private void btnNavDashboard_Click(object sender, EventArgs e)
         {
-            DialogResult = DialogResult.OK;
-            Close();
+            Navigate(StudentNavigationTarget.Dashboard);
         }
 
-        /// <summary>Opens report history and forwards any destination chosen there.</summary>
+        /// <summary>Opens report history.</summary>
         private void btnNavReports_Click(object sender, EventArgs e)
         {
-            using (ReportsForm form = new ReportsForm(studentId))
-            {
-                if (form.ShowDialog(this) == DialogResult.Abort)
-                {
-                    DialogResult = DialogResult.Abort;
-                    Close();
-                }
-                else if (form.Destination == "Dashboard")
-                {
-                    DialogResult = DialogResult.OK;
-                    Close();
-                }
-                else if (form.Destination == "Plan")
-                {
-                    DialogResult = DialogResult.Retry;
-                    Close();
-                }
-            }
+            Navigate(StudentNavigationTarget.Reports);
         }
 
-        /// <summary>Propagates sign-out to the owning window.</summary>
+        /// <summary>Ends the current student session.</summary>
         private void btnSignOut_Click(object sender, EventArgs e)
         {
-            DialogResult = DialogResult.Abort;
-            Close();
+            Navigate(StudentNavigationTarget.SignOut);
         }
     }
 }

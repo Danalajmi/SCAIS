@@ -21,6 +21,9 @@ namespace SCAIS
         public AdminDashboardForm()
         {
             InitializeComponent();
+            ReportStyle.Metric(lblPublishedTitle, lblPublishedCount);
+            ReportStyle.Metric(lblDraftTitle, lblDraftCount);
+            ReportStyle.Metric(lblSpecializationTitle, lblSpecializationCount);
             // The planning semester is shown as plain text in the dashboard content.
             lblSemester.Visible = false;
 
@@ -91,7 +94,7 @@ namespace SCAIS
             pnlContent.SuspendLayout();
             try
             {
-                HideManagementPages();
+                CloseOtherSections(section);
                 tlpDashboard.Visible = section == "Dashboard";
                 if (section == "Catalog" || section == "Offerings")
                 {
@@ -141,10 +144,19 @@ namespace SCAIS
             pnlContent.Controls.Add(form);
         }
 
-        private void HideManagementPages()
+        /// <summary>Catalog and offerings share a control. Dispose it when another section replaces it.</summary>
+        private void CloseOtherSections(string section)
         {
-            if (coursesForm != null) coursesForm.Hide();
-            if (specializationsForm != null) specializationsForm.Hide();
+            if (coursesForm != null && section != "Catalog" && section != "Offerings")
+            {
+                coursesForm.Dispose();
+                coursesForm = null;
+            }
+            if (specializationsForm != null && section != "Specializations")
+            {
+                specializationsForm.Dispose();
+                specializationsForm = null;
+            }
         }
 
         private void UpdateNavigation(string section)
@@ -170,39 +182,34 @@ namespace SCAIS
             Text = "SCAIS - " + title;
         }
 
-        // Reuse the existing account-management screen and respect its requested destination.
+        private bool openUsers;
+
+        /// <summary>Ends the dashboard page before opening account management.</summary>
         private void OpenUserManagement(object sender, EventArgs e)
         {
-            if (administratorId <= 0)
-                return;
+            openUsers = true;
+            Close();
+        }
 
-            string destination;
-
-            using (ManageUsersForm form = new ManageUsersForm(administratorId))
+        /// <summary>Returns to the selected administrative section with fresh data.</summary>
+        internal static void Run(int administratorId)
+        {
+            string section = "Dashboard";
+            while (true)
             {
-                form.StartPosition = FormStartPosition.Manual;
-                form.Bounds = this.WindowState == FormWindowState.Normal
-                    ? this.Bounds
-                    : this.RestoreBounds;
-
-                form.WindowState = this.WindowState;
-                form.ShowInTaskbar = false;
-
-                form.ShowDialog(this);
-                destination = form.Destination;
-            }
-
-            // The independent account screen may have changed shared records.
-            presenter.InvalidateReadCache();
-            dashboardNeedsRefresh = true;
-            if (destination == "SignOut")
-                Close();
-            else if (destination == "Catalog" ||
-                     destination == "Offerings" ||
-                     destination == "Specializations" ||
-                     destination == "Dashboard")
-            {
-                NavigateToSection(destination);
+                using (var dashboard = new AdminDashboardForm(administratorId))
+                {
+                    if (section != "Dashboard")
+                        dashboard.Load += delegate { dashboard.NavigateToSection(section); };
+                    dashboard.ShowDialog();
+                    if (!dashboard.openUsers) return;
+                }
+                using (var users = new ManageUsersForm(administratorId))
+                {
+                    users.ShowDialog();
+                    if (users.Destination == "SignOut") return;
+                    section = users.Destination ?? "Dashboard";
+                }
             }
         }
 

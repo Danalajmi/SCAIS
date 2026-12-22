@@ -12,8 +12,8 @@ using System.Data.SqlClient;
 
 namespace SCAIS
 {
-    /// <summary>Owns the student session and displays the latest plan and academic record.</summary>
-    public partial class StudentDashboardForm : Form
+    /// <summary>Displays the latest plan and academic record.</summary>
+    public partial class StudentDashboardForm : Form, IStudentPage
     {
         private static readonly Font ChipFont =
             new Font("Segoe UI", 8.25F, FontStyle.Bold);
@@ -27,7 +27,7 @@ namespace SCAIS
             new StudentDashboardService();
         private readonly AcademicRecordService recordService =
             new AcademicRecordService();
-        private StudentSession studentSession;
+        public StudentNavigationTarget NavigationTarget { get; private set; }
 
         private Label lblCard1Note;
         private Label lblCard2Note;
@@ -39,12 +39,7 @@ namespace SCAIS
         private Panel pnlPlanRows;
         private Button btnContinuePlanning;
 
-        private Panel pnlProgress;
-        private Label lblProgressText;
-        private Panel pnlProgressFill;
-        private Label lblCurrentCourse;
-        private Label lblCurrentChip;
-        private Button btnViewProgress;
+        private FlowLayoutPanel activityRows;
 
         /// <summary>Provides the parameterless entry point required by the WinForms designer.</summary>
         public StudentDashboardForm() : this(0)
@@ -57,36 +52,10 @@ namespace SCAIS
             AuthenticatedUserContext.RequireStudent(studentId);
             this.studentId = studentId;
             InitializeComponent();
+            ReportStyle.Sidebar(pnlSidebar);
             ApplyFigmaLayout();
             Load += StudentDashboard_Load;
-            Disposed += StudentDashboardForm_Disposed;
-        }
 
-        /// <summary>Creates one planning session per dashboard and subscribes to its refresh notifications.</summary>
-        private StudentSession GetStudentSession()
-        {
-            if (studentSession == null)
-            {
-                studentSession = new StudentSession(
-                    studentId,
-                    string.Empty,
-                    CoursePlanService.DevelopmentSemesterId);
-                studentSession.Observer.RefreshDashboardAction +=
-                    RefreshDashboard;
-            }
-
-            return studentSession;
-        }
-
-        /// <summary>Removes the dashboard callback before releasing the shared session.</summary>
-        private void StudentDashboardForm_Disposed(object sender, EventArgs e)
-        {
-            if (studentSession == null)
-                return;
-
-            studentSession.Observer.RefreshDashboardAction -= RefreshDashboard;
-            studentSession.Dispose();
-            studentSession = null;
         }
 
         /// <summary>Loads the initial dashboard for the signed-in student.</summary>
@@ -121,17 +90,17 @@ namespace SCAIS
                 cards[i].Size = new Size(278, 108);
 
                 titles[i].Text = titleTexts[i];
-                titles[i].Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+                ReportStyle.Card(cards[i]);
+                ReportStyle.Metric(titles[i], values[i]);
                 titles[i].Location = new Point(14, 13);
 
-                values[i].Font = new Font("Segoe UI", 19.5F, FontStyle.Bold);
                 values[i].Location = new Point(12, 32);
 
                 cards[i].Controls.Add(notes[i]);
             }
 
             BuildPlanPanel();
-            BuildProgressPanel();
+            BuildActivityPanel();
         }
 
         /// <summary>Creates the plan preview and its course selection shortcut.</summary>
@@ -168,48 +137,21 @@ namespace SCAIS
             pnlContent.Controls.Add(pnlPlan);
         }
 
-        /// <summary>Creates the credit completion bar and link to the academic record.</summary>
-        private void BuildProgressPanel()
+        /// <summary>Uses the existing right-hand dashboard card for scrollable plan history.</summary>
+        private void BuildActivityPanel()
         {
-            pnlProgress = NewCard(572, 248, 320, 370);
-
-            pnlProgress.Controls.Add(NewLabel(
-                14.25F, FontStyle.Bold, Ink, 18, 16, "Academic progress"));
-
-            lblProgressText = NewLabel(9.75F, FontStyle.Regular, Muted, 18, 57);
-            pnlProgress.Controls.Add(lblProgressText);
-
-            Panel track = new Panel();
-            track.BackColor = Color.FromArgb(225, 237, 251);
-            track.Location = new Point(18, 87);
-            track.Size = new Size(282, 8);
-            pnlProgressFill = new Panel();
-            pnlProgressFill.BackColor = Green;
-            pnlProgressFill.Location = new Point(0, 0);
-            pnlProgressFill.Size = new Size(0, 8);
-            track.Controls.Add(pnlProgressFill);
-            pnlProgress.Controls.Add(track);
-
-            pnlProgress.Controls.Add(NewDivider(18, 108, 282));
-
-            pnlProgress.Controls.Add(NewLabel(
-                9.75F, FontStyle.Bold, Ink, 18, 122, "Current course"));
-
-            lblCurrentCourse = NewLabel(10.5F, FontStyle.Bold, Ink, 18, 152);
-            pnlProgress.Controls.Add(lblCurrentCourse);
-
-            lblCurrentChip = new Label();
-            lblCurrentChip.Location = new Point(18, 184);
-            StyleChip(lblCurrentChip, AcademicRecordRow.InProgress,
-                Color.FromArgb(225, 237, 251), Color.FromArgb(36, 77, 129));
-            pnlProgress.Controls.Add(lblCurrentChip);
-
-            btnViewProgress = NewButton("View my progress", 164, false);
-            btnViewProgress.Location = new Point(18, 223);
-            btnViewProgress.Click += btnNavProgress_Click;
-            pnlProgress.Controls.Add(btnViewProgress);
-
-            pnlContent.Controls.Add(pnlProgress);
+            Panel card = NewCard(572, 248, 320, 370);
+            card.Controls.Add(NewLabel(14.25F, FontStyle.Bold, Ink, 18, 16, "Recent Activity"));
+            activityRows = new FlowLayoutPanel {
+                Bounds = new Rectangle(18, 54, 292, 246), AutoScroll = true,
+                WrapContents = false, FlowDirection = FlowDirection.TopDown
+            };
+            card.Controls.Add(activityRows);
+            var progress = NewButton("View my progress", 164, false);
+            progress.Location = new Point(18, 310);
+            progress.Click += btnNavProgress_Click;
+            card.Controls.Add(progress);
+            pnlContent.Controls.Add(card);
         }
 
         /// <summary>Reloads the student profile and academic record before updating the dashboard panels.</summary>
@@ -248,7 +190,7 @@ namespace SCAIS
 
             ShowCards(record);
             ShowPlan(record);
-            ShowProgress(record);
+            ShowActivity();
         }
 
         /// <summary>Populates the summary cards from the academic record.</summary>
@@ -320,6 +262,8 @@ namespace SCAIS
                         + "The result will appear here." + more;
                 case PlanStatus.Approved:
                     return adviser + " approved your plan." + more;
+                case PlanStatus.Rejected:
+                    return adviser + " rejected your plan. Open My Progress to read the remarks.";
                 case PlanStatus.NeedsRevision:
                     return adviser + " returned your plan for revision. "
                         + "Open My progress to read the remarks." + more;
@@ -333,9 +277,9 @@ namespace SCAIS
             AcademicRecordRow course, int top, string chipText, Color back, Color fore)
         {
             Label name = NewLabel(
-                9.75F, FontStyle.Bold, Ink, 0, top + 2, course.Title);
+                9F, FontStyle.Regular, ReportStyle.Ink, 0, top + 2, course.Title);
             Label detail = NewLabel(
-                9F, FontStyle.Regular, Muted, 0, top + 24,
+                9F, FontStyle.Regular, ReportStyle.Blue, 0, top + 24,
                 course.CourseCode + " \u00B7 " + course.Credits + " credits");
 
             Label chip = new Label();
@@ -347,24 +291,54 @@ namespace SCAIS
             pnlPlanRows.Controls.Add(chip);
         }
 
-        /// <summary>Updates the credit completion bar and handles students with no current course.</summary>
-        private void ShowProgress(AcademicRecordData record)
+        /// <summary>Displays the latest plan events without blocking the rest of the dashboard on a query error.</summary>
+        private void ShowActivity()
         {
-            int percent = record.CompletionPercent;
-            lblProgressText.Text = percent + "% of required credits completed";
-            pnlProgressFill.Width = 282 * percent / 100;
+            while (activityRows.Controls.Count > 0) activityRows.Controls[0].Dispose();
+            try
+            {
+                using (DataTable rows = dashboardService.RecentActivity(studentId))
+                {
+                    if (rows.Rows.Count == 0)
+                        activityRows.Controls.Add(NewLabel(9.5F, FontStyle.Regular, Muted, 0, 0, "No plan activity yet."));
+                    foreach (DataRow row in rows.Rows) AddActivity(row);
+                }
+            }
+            catch (SqlException ex)
+            {
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+                activityRows.Controls.Add(NewLabel(9.5F, FontStyle.Regular, Muted, 0, 0, "Activity is unavailable."));
+            }
+        }
 
-            AcademicRecordRow current = record.CurrentCourse;
-            if (current == null)
+        /// <summary>Pairs each colour with a text label and wraps long adviser comments.</summary>
+        private void AddActivity(DataRow row)
+        {
+            string title;
+            Color colour;
+            switch (Convert.ToString(row["EventKind"]))
             {
-                lblCurrentCourse.Text = "No course in progress";
-                lblCurrentChip.Visible = false;
+                case "Approved": title = "Approved"; colour = Green; break;
+                case "Submitted": title = "Submitted"; colour = Color.FromArgb(37, 102, 202); break;
+                case "Rejected": title = "Rejected"; colour = Color.FromArgb(172, 53, 45); break;
+                case "NeedsRevision": title = "Needs revision"; colour = Color.FromArgb(164, 92, 4); break;
+                default: title = "Draft saved"; colour = Muted; break;
             }
-            else
-            {
-                lblCurrentCourse.Text = current.Title + " \u00B7 " + current.CourseCode;
-                lblCurrentChip.Visible = true;
-            }
+            var item = new Panel { Width = 268, Height = 62, Margin = Padding.Empty };
+            item.Controls.Add(NewLabel(11F, FontStyle.Regular, colour, 0, 7, "●"));
+            item.Controls.Add(NewLabel(10F, FontStyle.Bold, Ink, 20, 8,
+                "Plan #" + row["PlanNumber"] + " · " + title));
+            string date = row.IsNull("OccurredAt") ? "Date unavailable"
+                : Convert.ToDateTime(row["OccurredAt"]).ToString("dd MMM yyyy  ·  HH:mm");
+            var detail = NewLabel(9F, FontStyle.Regular, Muted, 20, 30);
+            detail.UseMnemonic = false;
+            detail.MaximumSize = new Size(244, 0);
+            string remarks = Convert.ToString(row["Remarks"]).Trim();
+            detail.Text = date + (remarks.Length == 0 ? "" : Environment.NewLine + "Adviser: " + remarks);
+            item.Controls.Add(detail);
+            item.Height = Math.Max(62, detail.Top + detail.GetPreferredSize(new Size(244, 0)).Height + 12);
+            item.Controls.Add(NewDivider(0, item.Height - 1, item.Width));
+            activityRows.Controls.Add(item);
         }
 
         /// <summary>Creates a dashboard label with the requested typography.</summary>
@@ -386,7 +360,7 @@ namespace SCAIS
         {
             Panel card = new Panel();
             card.BackColor = Color.White;
-            card.BorderStyle = BorderStyle.FixedSingle;
+            ReportStyle.Card(card);
             card.Location = new Point(x, y);
             card.Size = new Size(width, height);
             return card;
@@ -469,7 +443,7 @@ namespace SCAIS
                 back = Color.FromArgb(221, 242, 236);
                 fore = Green;
             }
-            else if (record.PlanStatus == PlanStatus.NeedsRevision)
+            else if (record.PlanStatus == PlanStatus.NeedsRevision || record.PlanStatus == PlanStatus.Rejected)
             {
                 back = Color.FromArgb(252, 228, 228);
                 fore = Color.FromArgb(155, 44, 44);
@@ -481,44 +455,17 @@ namespace SCAIS
             }
         }
 
-        /// <summary>Runs the planning workflow and propagates sign-out or exit to the login form.</summary>
-        private void OpenStudentPlanning(StudentNavigationTarget start)
+        /// <summary>The login loop disposes this dashboard before displaying the requested page.</summary>
+        private void Navigate(StudentNavigationTarget target)
         {
-            StudentNavigationTarget target;
-            try
-            {
-                target = StudentNavigator.Run(
-                    this,
-                    GetStudentSession(),
-                    start);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    StudentUi.ReportError(
-                        ex,
-                        "Course planning could not be opened."),
-                    "Course planning",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-                return;
-            }
-
-            if (target == StudentNavigationTarget.SignOut ||
-                target == StudentNavigationTarget.Exit)
-            {
-                DialogResult = DialogResult.Cancel;
-                Close();
-                return;
-            }
-
-            RefreshDashboard();
+            NavigationTarget = target;
+            Close();
         }
 
         /// <summary>Opens course selection directly from the plan preview.</summary>
         private void btnContinuePlanning_Click(object sender, EventArgs e)
         {
-            OpenStudentPlanning(StudentNavigationTarget.CourseSelection);
+            Navigate(StudentNavigationTarget.CourseSelection);
         }
 
         private void label1_Click(object sender, EventArgs e)
@@ -559,68 +506,19 @@ namespace SCAIS
         /// <summary>Opens My Course Plan as the starting page for planning.</summary>
         private void btnNavPlan_Click(object sender, EventArgs e)
         {
-            OpenStudentPlanning(StudentNavigationTarget.MyCoursePlan);
+            Navigate(StudentNavigationTarget.MyCoursePlan);
         }
 
         /// <summary>Requests the academic record through the student navigation flow.</summary>
         private void btnNavProgress_Click(object sender, EventArgs e)
         {
-            try
-            {
-                using (AcademicRecordForm form =
-                    new AcademicRecordForm(GetStudentSession()))
-                {
-                    DialogResult result = form.ShowDialog(this);
-                    if (result == DialogResult.Abort)
-                    {
-                        DialogResult = DialogResult.Cancel;
-                        Close();
-                        return;
-                    }
-
-                    if (result == DialogResult.Retry)
-                    {
-                        OpenStudentPlanning(StudentNavigationTarget.MyCoursePlan);
-                        return;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    StudentUi.ReportError(
-                        ex,
-                        "My progress could not be opened."),
-                    "My progress",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-                return;
-            }
-
-            RefreshDashboard();
+            Navigate(StudentNavigationTarget.Progress);
         }
 
-        /// <summary>Opens report history and forwards any destination chosen there.</summary>
+        /// <summary>Opens the student’s saved reports.</summary>
         private void btnNavReports_Click(object sender, EventArgs e)
         {
-            using (ReportsForm form = new ReportsForm(studentId))
-            {
-                if (form.ShowDialog(this) == DialogResult.Abort)
-                {
-                    DialogResult = DialogResult.Cancel;
-                    Close();
-                    return;
-                }
-
-                if (form.Destination == "Progress")
-                {
-                    btnNavProgress_Click(sender, e);
-                }
-                else if (form.Destination == "Plan")
-                {
-                    OpenStudentPlanning(StudentNavigationTarget.MyCoursePlan);
-                }
-            }
+            Navigate(StudentNavigationTarget.Reports);
         }
 
         private void pnlTopBar_Paint(object sender, PaintEventArgs e)
@@ -641,8 +539,7 @@ namespace SCAIS
         /// <summary>Propagates sign-out to the owning window.</summary>
         private void btnSignOut_Click(object sender, EventArgs e)
         {
-            DialogResult = DialogResult.Cancel;
-            Close();
+            Navigate(StudentNavigationTarget.SignOut);
         }
 
         private void pnlSidebar_Paint(object sender, PaintEventArgs e)

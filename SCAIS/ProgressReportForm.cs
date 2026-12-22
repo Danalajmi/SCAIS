@@ -126,13 +126,12 @@ namespace SCAIS
                 {
                     var row = new Panel {
                         Size = new Size(width, height), Margin = Padding.Empty,
-                        BackColor = flowCourses.Controls.Count % 2 == 0
-                            ? Color.White : Color.FromArgb(248,250,252)
+                        BackColor = Color.White
                     };
                     string title = course["CourseCode"] + " · " + course["Title"];
-                    Cell(row, lblCourse0, title, btnNavReport.Font);
-                    Cell(row, lblTerm0, course["Term"].ToString(), btnNavPlan.Font);
-                    Cell(row, lblCredits0, course["Credits"].ToString(), btnNavPlan.Font);
+                    Cell(row, lblCourse0, title, ReportStyle.Body).ForeColor = ReportStyle.Blue;
+                    Cell(row, lblTerm0, course["Term"].ToString(), ReportStyle.Body);
+                    Cell(row, lblCredits0, course["Credits"].ToString(), ReportStyle.Body);
                     string status = course["Status"].ToString().Trim();
                     var badge = Cell(row, lblStatus0, status.Length == 0 ? "Pending" : status, lblInstitute.Font);
                     badge.TextAlign = ContentAlignment.MiddleCenter;
@@ -155,6 +154,7 @@ namespace SCAIS
                             break;
                     }
                     Round(badge, 6);
+                    ReportStyle.Row(row);
                     flowCourses.Controls.Add(row);
                 }
             }
@@ -219,9 +219,12 @@ namespace SCAIS
             AuthenticatedUserContext.RequireAdviser(adviserId);
             ReportsForm.VerifyAssignment(studentId, adviserId);
             adviserContext = adviserId;
-            btnNavPlan.Text = "Advisee review";
+            btnNavPlan.Text = "Advisee Review";
             btnNavProgress.Visible = false;
-            btnNavReport.Location = btnNavProgress.Location;
+            btnNavReport.Visible = false;
+            btnNavPlan.BackColor = btnNavReport.BackColor;
+            btnNavPlan.ForeColor = btnNavReport.ForeColor;
+            btnNavPlan.Font = btnNavReport.Font;
             lblRole.Text = "ADVISER";
             lblBreadcrumb.Text = "Academic Advising  /  Progression Report";
         }

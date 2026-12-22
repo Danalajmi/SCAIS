@@ -38,6 +38,8 @@ namespace SCAIS
                 AuthenticatedUserContext.RequireStudent(session.StudentId);
             }
             InitializeComponent();
+            ReportStyle.Sidebar(pnlSidebar);
+            Shown += delegate { ReportStyle.Table(dgvCourses); };
             this.session = session;
 
             dgvCourses.AutoGenerateColumns = false;
@@ -57,20 +59,8 @@ namespace SCAIS
             btnNavDashboard.Click += delegate { Navigate(StudentNavigationTarget.Dashboard); };
             btnNavSelection.Click += delegate { Navigate(StudentNavigationTarget.CourseSelection); };
             btnNavPlan.Click += delegate { Navigate(StudentNavigationTarget.MyCoursePlan); };
-            btnNavProgress.Click += delegate
-            {
-                StudentNavigationTarget target = StudentUi.OpenProgress(this, session);
-                if (target != StudentNavigationTarget.None)
-                    Navigate(target);
-            };
-            btnNavReports.Click += delegate
-            {
-                StudentNavigationTarget target = StudentUi.OpenReports(this, session);
-                if (target != StudentNavigationTarget.None)
-                {
-                    Navigate(target);
-                }
-            };
+            btnNavProgress.Click += delegate { Navigate(StudentNavigationTarget.Progress); };
+            btnNavReports.Click += delegate { Navigate(StudentNavigationTarget.Reports); };
             btnSignOut.Click += delegate { Navigate(StudentNavigationTarget.SignOut); };
         }
 

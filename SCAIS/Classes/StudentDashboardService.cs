@@ -12,6 +12,51 @@ public class StudentDashboardService
 {
     private const decimal PassMark = 60m;
 
+    /// <summary>Combines saved events with plan dates from before activity tracking was enabled.</summary>
+    public DataTable RecentActivity(int studentId)
+    {
+        SCAIS.AuthenticatedUserContext.RequireStudent(studentId);
+        using (var connection = new SqlConnection(SCAIS.Properties.Settings.Default.SCAISConnectionString))
+        using (var command = connection.CreateCommand())
+        {
+            connection.Open();
+            command.CommandText = "SELECT OBJECT_ID(N'dbo.PlanActivity', N'U')";
+            bool tracked = command.ExecuteScalar() != DBNull.Value;
+            // Never infer a draft save from a submitted plan or invent a timestamp for an old draft.
+            command.CommandText = @"
+                WITH Plans AS (
+                    SELECT CoursePlanID, ROW_NUMBER() OVER (ORDER BY CoursePlanID) AS PlanNumber,
+                           ISNULL(Status, 'Draft') AS Status, SubmittedDate, ReviewedDate, AdviserRemarks
+                    FROM dbo.CoursePlan WHERE StudentID = @student
+                ), History AS (" + (tracked ? @"
+                    SELECT a.CoursePlanID, a.EventKind, a.OccurredAt, a.Remarks, a.ActivityID
+                    FROM dbo.PlanActivity a JOIN Plans p ON p.CoursePlanID = a.CoursePlanID"
+                    : @"SELECT CoursePlanID, Status AS EventKind, ReviewedDate AS OccurredAt,
+                               AdviserRemarks AS Remarks, 0 AS ActivityID FROM Plans WHERE 1 = 0") + @"
+                ), Events AS (
+                    SELECT * FROM History
+                    UNION ALL
+                    SELECT p.CoursePlanID, e.Kind, e.EventTime, e.Notes, 0
+                    FROM Plans p CROSS APPLY (VALUES
+                        (CASE WHEN p.Status = 'Draft' THEN 'Draft' END, NULL, NULL),
+                        (CASE WHEN p.SubmittedDate IS NOT NULL OR p.Status = 'Submitted' THEN 'Submitted' END, p.SubmittedDate, NULL),
+                        (CASE WHEN p.Status IN ('Approved','NeedsRevision','Rejected') THEN p.Status END,
+                         p.ReviewedDate, p.AdviserRemarks)
+                    ) e(Kind, EventTime, Notes)
+                    WHERE e.Kind IS NOT NULL
+                      AND NOT EXISTS (SELECT 1 FROM History h WHERE h.CoursePlanID = p.CoursePlanID
+                          AND h.EventKind = e.Kind AND (e.EventTime IS NULL OR h.OccurredAt = e.EventTime))
+                )
+                SELECT TOP (20) p.PlanNumber, e.EventKind, e.OccurredAt, e.Remarks, e.ActivityID
+                FROM Events e JOIN Plans p ON e.CoursePlanID = p.CoursePlanID
+                ORDER BY e.OccurredAt DESC, e.ActivityID DESC, p.PlanNumber DESC";
+            command.Parameters.Add("@student", SqlDbType.Int).Value = studentId;
+            var rows = new DataTable();
+            using (var adapter = new SqlDataAdapter(command)) adapter.Fill(rows);
+            return rows;
+        }
+    }
+
     // Returns null when the student does not exist.
     public StudentDashboardData Load(int studentId)
     {

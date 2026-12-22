@@ -40,6 +40,7 @@ namespace SCAIS
         public ManageSpecializationsForm()
         {
             InitializeComponent();
+            Shown += delegate { ReportStyle.Table(gridSpecializations); };
             curriculumTips=new ToolTip(components);
             foreach (Button button in new Button[]
             {

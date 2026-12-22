@@ -57,6 +57,8 @@ namespace SCAIS
         {
             AuthenticatedUserContext.RequireRole(UserRole.Adviser);
             InitializeComponent();
+            ReportStyle.Sidebar(pnlSidebar);
+            Shown += delegate { ReportStyle.Table(dgvAdvisees); };
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
             StyleAdvisees();
             this.adviserFullName = adviserFullName ?? string.Empty;

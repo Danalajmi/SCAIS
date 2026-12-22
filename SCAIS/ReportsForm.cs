@@ -106,32 +106,32 @@ namespace SCAIS
         /// <summary>Generates an advising snapshot for the current semester context.</summary>
         private void btnGenerateAdvising_Click_1(object sender, EventArgs e)
         {
-            using (var report = new AdvisingReportForm(student, semesterContext))
-            {
-                report.Generated += SaveReport;
-                if (!OpenReport(report)) return;
-            }
-            RefreshHistory();
+            RequestReport("Advising", null);
         }
 
-        /// <summary>Generates a progression snapshot and refreshes history on return.</summary>
+        /// <summary>Requests a fresh progression report.</summary>
         private void btnGenerateProgression_Click(object sender, EventArgs e)
         {
-            using (var report = new ProgressReportForm(student))
-            {
-                report.Generated += SaveReport;
-                if (!OpenReport(report)) return;
-            }
-            RefreshHistory();
+            RequestReport("Progress", null);
+        }
+
+        private string requestedKind;
+        private ReportSnapshot requestedSnapshot;
+
+        /// <summary>A saved snapshot bypasses generation and must not be saved a second time.</summary>
+        private void RequestReport(string kind, ReportSnapshot snapshot)
+        {
+            requestedKind = kind;
+            requestedSnapshot = snapshot;
+            Close();
         }
 
         /// <summary>Stores a generated snapshot under the current role without blocking viewing if storage fails.</summary>
-        private void SaveReport(ReportSnapshot report)
+        private static void SaveReport(int student, ReportSnapshot report)
         {
             try
             {
-                if (adviserContext > 0) ReportHistory.SaveForAdviser(student, adviserContext, report);
-                else ReportHistory.Save(student,report);
+                ReportHistory.Save(student, report);
             }
             catch (Exception ex)
             {
@@ -190,9 +190,7 @@ namespace SCAIS
             try
             {
                 var saved = ReportHistory.Load(student,(int)button.Tag);
-                using (Form report = saved.Kind == "Advising"
-                    ? (Form)new AdvisingReportForm(saved) : new ProgressReportForm(saved))
-                    if (!OpenReport(report)) return;
+                RequestReport(saved.Kind, saved);
             }
             catch (Exception ex)
             {
@@ -216,9 +214,12 @@ namespace SCAIS
             AuthenticatedUserContext.RequireAdviser(adviserId);
             ReportsForm.VerifyAssignment(studentId, adviserId);
             adviserContext = adviserId;
-            btnNavPlan.Text = "Advisee review";
+            btnNavPlan.Text = "Advisee Review";
             btnNavProgress.Visible = false;
-            btnNavReport.Location = btnNavProgress.Location;
+            btnNavReport.Visible = false;
+            btnNavPlan.BackColor = btnNavReport.BackColor;
+            btnNavPlan.ForeColor = btnNavReport.ForeColor;
+            btnNavPlan.Font = btnNavReport.Font;
             lblRole.Text = "ADVISER";
             lblBreadcrumb.Text = "Academic Advising  /  Student Reports";
         }
@@ -263,7 +264,6 @@ namespace SCAIS
             if (student > 0) RefreshHistory();
         }
 
-        private int? semesterContext;
         /// <summary>Opens reports for an assigned advisee and a specific semester.</summary>
         public ReportsForm(int studentId, int adviserId, int semesterId)
             : this(studentId, true)
@@ -272,7 +272,6 @@ namespace SCAIS
             if (semesterId <= 0)
                 throw new ArgumentOutOfRangeException("semesterId");
             SetAdviser(studentId, adviserId);
-            semesterContext = semesterId;
         }
 
         /// <summary>Rejects access unless the student is assigned to the specified adviser.</summary>
@@ -290,36 +289,53 @@ namespace SCAIS
             }
         }
 
-        /// <summary>Returns true when the report closes back to history and false when navigation leaves Reports.</summary>
-        private bool OpenReport(Form report)
+        /// <summary>Closes history before opening a report. Returning creates a fresh history list.</summary>
+        internal static StudentNavigationTarget Run(int studentId)
         {
-            var advising = report as AdvisingReportForm;
-            var progress = report as ProgressReportForm;
-            if (adviserContext > 0)
+            while (true)
             {
-                if (advising != null) advising.SetAdviser(student, adviserContext);
-                else progress.SetAdviser(student, adviserContext);
+                string kind, destination;
+                ReportSnapshot snapshot;
+                using (var history = new ReportsForm(studentId))
+                {
+                    history.ShowDialog();
+                    destination = history.Destination;
+                    kind = history.requestedKind;
+                    snapshot = history.requestedSnapshot;
+                }
+                if (kind == null) return Resolve(destination);
+                if (kind == "Advising")
+                {
+                    using (var page = snapshot == null ? new AdvisingReportForm(studentId) : new AdvisingReportForm(snapshot))
+                    {
+                        if (snapshot == null) page.Generated += report => SaveReport(studentId, report);
+                        page.ShowDialog();
+                        destination = page.Destination;
+                    }
+                }
+                else
+                {
+                    using (var page = snapshot == null ? new ProgressReportForm(studentId) : new ProgressReportForm(snapshot))
+                    {
+                        if (snapshot == null) page.Generated += report => SaveReport(studentId, report);
+                        page.ShowDialog();
+                        destination = page.Destination;
+                    }
+                }
+                if (destination != null) return Resolve(destination);
             }
-            Hide();
-            try
+        }
+
+        /// <summary>Converts report actions to the destinations used by the student session.</summary>
+        private static StudentNavigationTarget Resolve(string destination)
+        {
+            switch (destination)
             {
-                report.ShowDialog(this);
-                NavigationTarget = advising != null ? advising.NavigationTarget : progress.NavigationTarget;
-                Destination = advising != null ? advising.Destination : progress.Destination;
+                case "SignOut": return StudentNavigationTarget.SignOut;
+                case "Progress": return StudentNavigationTarget.Progress;
+                case "Plan": return StudentNavigationTarget.MyCoursePlan;
+                default: return StudentNavigationTarget.Dashboard;
             }
-            finally
-            {
-                // Only a return to history should reveal this window. Other destinations belong to the caller.
-                if (NavigationTarget == AdviserNavigationTarget.None && Destination == null) Show();
-            }
-            if (NavigationTarget == AdviserNavigationTarget.None && Destination == null) return true;
-            // The owner handles sign-out after this modal dialog has unwound.
-            if (NavigationTarget == AdviserNavigationTarget.SignOut)
-            {
-                DialogResult = DialogResult.Abort;
-            }
-            Close();
-            return false;
         }
 
     }

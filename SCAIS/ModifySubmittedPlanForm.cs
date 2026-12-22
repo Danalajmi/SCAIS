@@ -9,9 +9,7 @@ namespace SCAIS
     public partial class ModifySubmittedPlanForm : Form
     {
         private int coursePlanId;
-        private int studentId;
         private int adviserId;
-        private int semesterId;
         private CoursePlanService coursePlanService;
         private bool canModifyPlan;
         private bool proposedPlanEligible;
@@ -27,6 +25,7 @@ namespace SCAIS
         {
             AuthenticatedUserContext.RequireRole(UserRole.Adviser);
             InitializeComponent();
+            Shown += delegate { ReportStyle.Table(dgvModifiedCourses); };
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
 
             btnApproveRevisedPlan.Enabled = false;
@@ -89,7 +88,6 @@ namespace SCAIS
         {
             AuthenticatedUserContext.RequireAdviser(adviserId);
             this.adviserId = adviserId;
-            semesterId = CoursePlanService.DevelopmentSemesterId;
         }
 
         public ModifySubmittedPlanForm(
@@ -101,12 +99,10 @@ namespace SCAIS
             int studentId = 0) : this()
         {
             this.coursePlanId = coursePlanId;
-            this.studentId = studentId;
             this.coursePlanService = coursePlanService;
             if (coursePlanService != null)
             {
                 adviserId = coursePlanService.CurrentAdviserId;
-                semesterId = coursePlanService.CurrentSemesterId;
             }
             if (coursePlanService != null &&
                 !AuthenticatedUserContext.IsDesignTime)
@@ -529,25 +525,6 @@ namespace SCAIS
                 }
 
                 ApprovalCompleted = true;
-                using (CoursePlanApprovedForm approvedForm =
-                    studentId > 0
-                        ? new CoursePlanApprovedForm(
-                            studentId,
-                            coursePlanService.CurrentAdviserId,
-                            coursePlanService.CurrentSemesterId)
-                        : new CoursePlanApprovedForm())
-                {
-                    Hide();
-                    try { approvedForm.ShowDialog(this); }
-                    catch { Show(); throw; }
-                    if (approvedForm.NavigationTarget != AdviserNavigationTarget.None)
-                    {
-                        NavigationTarget = approvedForm.NavigationTarget;
-                        Close();
-                        return;
-                    }
-                }
-
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }

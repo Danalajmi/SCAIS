@@ -11,12 +11,10 @@ namespace SCAIS
         private const string DefaultRecommendationDescription =
             "Validate recommended courses against completed courses and the current plan.";
         private int coursePlanId;
-        private int studentId;
         private int adviserId;
         private int semesterId;
         private DataTable submittedCourses;
         private CoursePlanService coursePlanService;
-        private string adviserRemarks = string.Empty;
         private readonly List<int> selectedRecommendationIds =
             new List<int>();
         private readonly Dictionary<int, decimal> selectedRecommendationCredits =
@@ -25,8 +23,23 @@ namespace SCAIS
         private bool selectedPlanCanBeConfirmed;
         private readonly HashSet<int> missingCorequisiteCourseIds =
             new HashSet<int>();
-        private bool approvalCompleted;
-        private bool closeCancelled;
+        internal DataTable Revision { get; private set; }
+
+        /// <summary>Restores recommendations when the revised plan editor is cancelled.</summary>
+        internal void RestoreSelection(PlanReviewDraft draft)
+        {
+            selectedRecommendationIds.AddRange(draft.Selected);
+            foreach (var item in draft.Credits) selectedRecommendationCredits[item.Key] = item.Value;
+        }
+
+        /// <summary>Retains the chosen offerings and their credits across page changes.</summary>
+        internal void StoreSelection(PlanReviewDraft draft)
+        {
+            draft.Selected.Clear();
+            draft.Selected.AddRange(selectedRecommendationIds);
+            draft.Credits.Clear();
+            foreach (var item in selectedRecommendationCredits) draft.Credits[item.Key] = item.Value;
+        }
 
         public AdviserNavigationTarget NavigationTarget { get; private set; }
 
@@ -34,6 +47,7 @@ namespace SCAIS
         {
             AuthenticatedUserContext.RequireRole(UserRole.Adviser);
             InitializeComponent();
+            Shown += delegate { ReportStyle.Table(dgvRecommendedCourses); };
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
             lblInfoDescription.MaximumSize = new Size(
                 pnlRecommendationInfo.ClientSize.Width - 28,
@@ -119,7 +133,6 @@ namespace SCAIS
             : this(coursePlanId, studentDetails)
         {
             this.coursePlanService = coursePlanService;
-            this.studentId = studentId;
             if (coursePlanService != null)
             {
                 adviserId = coursePlanService.CurrentAdviserId;
@@ -130,7 +143,6 @@ namespace SCAIS
             this.submittedCourses = submittedCourses == null
                 ? null
                 : submittedCourses.Copy();
-            this.adviserRemarks = adviserRemarks ?? string.Empty;
         }
 
         // Retrieve available courses for the selected semester
@@ -520,36 +532,8 @@ namespace SCAIS
                     revisedCourses.Rows.Add(recommendation);
                 }
 
-                using (ModifySubmittedPlanForm form =
-                    new ModifySubmittedPlanForm(
-                        coursePlanId,
-                        lblStudentDetails.Text,
-                        adviserRemarks,
-                        revisedCourses,
-                        coursePlanService,
-                        studentId))
-                {
-                    this.Hide();
-                    DialogResult result = form.ShowDialog(this);
-                    // Sign-out from the approval screen returns a navigation target instead of OK.
-                    approvalCompleted = form.ApprovalCompleted;
-
-                    if (form.NavigationTarget !=
-                        AdviserNavigationTarget.None)
-                    {
-                        RequestNavigation(form.NavigationTarget);
-                        return;
-                    }
-
-                    if (result == DialogResult.OK)
-                    {
-                        this.DialogResult = DialogResult.OK;
-                        this.Close();
-                        return;
-                    }
-
-                    this.Show();
-                }
+                Revision = revisedCourses;
+                Close();
             }
             catch (Exception ex)
             {
@@ -668,21 +652,15 @@ namespace SCAIS
 
         private void RequestNavigation(AdviserNavigationTarget target)
         {
-            closeCancelled = false;
             NavigationTarget = target;
-            this.Close();
-
-            if (closeCancelled)
-            {
-                this.Show();
-            }
+            Close();
         }
 
         private void RecommendCoursesForm_FormClosing(
             object sender,
             FormClosingEventArgs e)
         {
-            if (approvalCompleted || selectedRecommendationIds.Count == 0)
+            if (Revision != null || selectedRecommendationIds.Count == 0)
             {
                 return;
             }
@@ -697,7 +675,6 @@ namespace SCAIS
             if (answer != DialogResult.Yes)
             {
                 e.Cancel = true;
-                closeCancelled = true;
                 NavigationTarget = AdviserNavigationTarget.None;
                 this.DialogResult =
                     System.Windows.Forms.DialogResult.None;

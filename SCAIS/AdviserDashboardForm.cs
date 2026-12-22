@@ -17,21 +17,12 @@ namespace SCAIS
     public partial class AdviserDashboardForm : Form
     {
         private readonly int adviserId;
-        private readonly string adviserFullName;
-        private readonly CoursePlanService coursePlanService;
         private readonly AdvisingService advisingService;
-        private readonly AdviserDashboard adviserDashboardObserver;
         private DataTable adviseeData;
-
-        private void RefreshDashboard()
-        {
-            RefreshDashboard(false);
-        }
-
-        private void RefreshDashboardAfterApproval()
-        {
-            RefreshDashboard(true);
-        }
+        internal bool ApprovalRecorded { get; set; }
+        internal bool OpenReview { get; private set; }
+        internal int RequestedPlan { get; private set; }
+        internal AdviserAdviseeAction RequestedAction { get; private set; }
 
         private void RefreshDashboard(bool approvalWasCommitted)
         {
@@ -164,6 +155,10 @@ namespace SCAIS
         {
             AuthenticatedUserContext.RequireAdviser(adviserId);
             InitializeComponent();
+            Shown += delegate { ReportStyle.Table(dgvPendingPlans); };
+            ReportStyle.Metric(lblAssignedTitle, lblAssignedAdviseesCount);
+            ReportStyle.Metric(lblApprovedTitle, lblApprovedPlansCount);
+            ReportStyle.Metric(lblNotSubmittedTitle, lblNotSubmittedCount);
             AdviserFormStyling.Apply(this);
             StylePendingPlans();
             StyleNavigation(btnNavDashboard, true);
@@ -173,22 +168,13 @@ namespace SCAIS
             foreach (Control card in new Control[] { pnlRecentActivity, pnlPanelsToReview,
                 pnlAssignedAdvisees, pnlApprovedPlans, pnlNotSubmitted, btnViewAdvisees, btnSignOut })
                 RoundCard(card);
-            this.adviserFullName = adviserFullName ?? string.Empty;
             lblSubtitle.Text = string.IsNullOrWhiteSpace(adviserFullName)
                 ? "Adviser"
                 : adviserFullName;
 
             if (adviserId > 0 && semesterId > 0)
             {
-                coursePlanService =
-                    new CoursePlanService(adviserId, semesterId);
                 advisingService = new AdvisingService(semesterId);
-                adviserDashboardObserver = new AdviserDashboard();
-                adviserDashboardObserver.m_CoursePlanService =
-                    coursePlanService;
-                adviserDashboardObserver.RefreshDashboardAction =
-                    RefreshDashboardAfterApproval;
-                coursePlanService.Attach(adviserDashboardObserver);
             }
 
             dgvPendingPlans.AutoGenerateColumns = false;
@@ -197,22 +183,10 @@ namespace SCAIS
             colAction.DataPropertyName = "ActionText";
             colCoursePlanID.DataPropertyName = "CoursePlanID";
             cmbPlanStatusFilter.SelectedIndex = 0;
-            Disposed += AdviserDashboardForm_Disposed;
             txtSearchAdvisees.TextChanged +=
                 txtSearchAdvisees_TextChanged;
             cmbPlanStatusFilter.SelectedIndexChanged +=
                 cmbPlanStatusFilter_SelectedIndexChanged;
-        }
-
-        private void AdviserDashboardForm_Disposed(
-            object sender,
-            EventArgs e)
-        {
-            if (coursePlanService != null &&
-                adviserDashboardObserver != null)
-            {
-                coursePlanService.Detach(adviserDashboardObserver);
-            }
         }
 
         internal static class AdviserFormStyling
@@ -325,7 +299,7 @@ namespace SCAIS
 
         private void AdviserDashboardForm_Load(object sender, EventArgs e)
         {
-            if (coursePlanService == null || adviserId <= 0)
+            if (advisingService == null || adviserId <= 0)
             {
                 MessageBox.Show(
                     "No authenticated adviser context is available.",
@@ -336,7 +310,7 @@ namespace SCAIS
                 return;
             }
 
-            RefreshDashboard();
+            RefreshDashboard(ApprovalRecorded);
         }
 
         private void lblAssignedAdviseesCount_Click(object sender, EventArgs e)
@@ -375,94 +349,13 @@ namespace SCAIS
             RunAdviserScreens(planId, AdviserAdviseeAction.None);
         }
 
-        // Each modal page returns its next destination before the next page is created.
+        /// <summary>Returns the requested review context to the session navigator.</summary>
         private void RunAdviserScreens(int plan, AdviserAdviseeAction action)
         {
-            int student = 0, draftPlan = 0;
-            string draft = null;
-            bool record = false, signOut = false;
-            Hide();
-            try
-            {
-                while (true)
-                {
-                    AdviserNavigationTarget target;
-                    if (plan > 0)
-                    {
-                        using (var page = new ReviewCoursePlanForm(plan, coursePlanService))
-                        {
-                            if (draftPlan == plan && draft != null)
-                                page.Shown += RestorePlanDraft;
-                            pendingRemarks = draft;
-                            page.ShowDialog(this);
-                            pendingRemarks = null;
-                            target = page.NavigationTarget;
-                            draftPlan = plan;
-                            draft = page.DraftRemarks;
-                            plan = 0;
-                            if (page.RequestedRecordId > 0)
-                            {
-                                student = page.RequestedRecordId;
-                                record = true;
-                                continue;
-                            }
-                            if (target == AdviserNavigationTarget.None && student > 0) continue;
-                        }
-                    }
-                    else if (student > 0)
-                    {
-                        using (var page = new AdviseeProfileForm(student, adviserId, semesterId, coursePlanService, record))
-                        {
-                            record = false;
-                            page.ShowDialog(this);
-                            target = page.NavigationTarget;
-                            plan = page.RequestedPlanId;
-                            if (plan > 0) continue;
-                            if (target == AdviserNavigationTarget.None)
-                                target = AdviserNavigationTarget.AssignedAdvisees;
-                        }
-                    }
-                    else
-                    {
-                        using (var page = new AssignedAdviseesForm(coursePlanService, advisingService, action, adviserFullName))
-                        {
-                            page.ShowDialog(this);
-                            target = page.NavigationTarget;
-                            student = page.RequestedStudentId;
-                            if (student > 0) continue;
-                        }
-                    }
-                    if (target == AdviserNavigationTarget.AssignedAdvisees)
-                    {
-                        student = 0;
-                        draft = null;
-                        action = AdviserAdviseeAction.None;
-                        continue;
-                    }
-                    signOut = target == AdviserNavigationTarget.SignOut;
-                    break;
-                }
-            }
-            finally
-            {
-                pendingRemarks = null;
-                if (signOut)
-                {
-                    DialogResult = DialogResult.Cancel;
-                    Close();
-                }
-                else if (!IsDisposed)
-                {
-                    Show();
-                    RefreshDashboard();
-                }
-            }
-        }
-
-        private string pendingRemarks;
-        private void RestorePlanDraft(object sender, EventArgs e)
-        {
-            ((ReviewCoursePlanForm)sender).RestoreRemarks(pendingRemarks);
+            OpenReview = true;
+            RequestedPlan = plan;
+            RequestedAction = action;
+            Close();
         }
 
         private void txtSearchAdvisees_TextChanged(
