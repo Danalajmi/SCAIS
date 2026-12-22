@@ -34,6 +34,7 @@
             this.btnApprovePlan = new System.Windows.Forms.Button();
             this.btnBackToAdvisees = new System.Windows.Forms.Button();
             this.btnRecommendCourses = new System.Windows.Forms.Button();
+            this.pnlCourseDetails = new System.Windows.Forms.Panel();
             this.pnlAdviserRemarks = new System.Windows.Forms.Panel();
             this.txtAdviserRemarks = new System.Windows.Forms.TextBox();
             this.label1 = new System.Windows.Forms.Label();
@@ -74,6 +75,11 @@
             this.pnlContent.Controls.Add(this.btnApprovePlan);
             this.pnlContent.Controls.Add(this.btnBackToAdvisees);
             this.pnlContent.Controls.Add(this.btnRecommendCourses);
+            this.pnlCourseDetails.Name = "pnlCourseDetails";
+            this.pnlCourseDetails.Location = new System.Drawing.Point(580, 236);
+            this.pnlCourseDetails.Size = new System.Drawing.Size(278, 313);
+            this.pnlCourseDetails.BackColor = System.Drawing.Color.White;
+            this.pnlContent.Controls.Add(this.pnlCourseDetails);
             this.pnlContent.Controls.Add(this.pnlAdviserRemarks);
             this.pnlContent.Controls.Add(this.pnlStudentInfo);
             this.pnlContent.Controls.Add(this.dgvSubmittedCourses);
@@ -159,7 +165,7 @@
             this.pnlAdviserRemarks.Location = new System.Drawing.Point(37, 436);
             this.pnlAdviserRemarks.Margin = new System.Windows.Forms.Padding(4);
             this.pnlAdviserRemarks.Name = "pnlAdviserRemarks";
-            this.pnlAdviserRemarks.Size = new System.Drawing.Size(821, 113);
+            this.pnlAdviserRemarks.Size = new System.Drawing.Size(528, 113);
             this.pnlAdviserRemarks.TabIndex = 11;
             // 
             // txtAdviserRemarks
@@ -170,7 +176,7 @@
             this.txtAdviserRemarks.MaxLength = 1500;
             this.txtAdviserRemarks.Multiline = true;
             this.txtAdviserRemarks.Name = "txtAdviserRemarks";
-            this.txtAdviserRemarks.Size = new System.Drawing.Size(794, 48);
+            this.txtAdviserRemarks.Size = new System.Drawing.Size(502, 48);
             this.txtAdviserRemarks.TabIndex = 13;
             // 
             // label1
@@ -241,7 +247,7 @@
             this.dgvSubmittedCourses.RowHeadersVisible = false;
             this.dgvSubmittedCourses.RowHeadersWidth = 51;
             this.dgvSubmittedCourses.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvSubmittedCourses.Size = new System.Drawing.Size(821, 185);
+            this.dgvSubmittedCourses.Size = new System.Drawing.Size(528, 185);
             this.dgvSubmittedCourses.TabIndex = 9;
             this.dgvSubmittedCourses.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dvgSubmittedCourses_CellContentClick);
             // 
@@ -503,6 +509,7 @@
         private System.Windows.Forms.Panel pnlStudentInfo;
         private System.Windows.Forms.Label lblStudentDetails;
         private System.Windows.Forms.Label lblStudentName;
+        private System.Windows.Forms.Panel pnlCourseDetails;
         private System.Windows.Forms.Panel pnlAdviserRemarks;
         private System.Windows.Forms.TextBox txtAdviserRemarks;
         private System.Windows.Forms.Label label1;
