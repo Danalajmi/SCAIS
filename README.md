@@ -1,5 +1,18 @@
 # SCAIS
 
+## Project layout
+
+Open `SCAIS/SCAIS.slnx` in Visual Studio. The application starts in `SCAIS/Program.cs`.
+
+- `SCAIS/Forms` groups screens by role, authentication and reports. Each form stays with its designer and resources.
+- `SCAIS/Classes` contains domain objects, enums, models, dashboards, services, security, factories, observers and report builders.
+- `SCAIS/Data` contains repositories, report history and the active typed DataSet.
+- `SCAIS/Navigation`, `SCAIS/Presenters` and `SCAIS/UI` contain navigation, presentation logic and shared controls.
+- `Database` contains schema, seed and migration scripts. Review the standalone scripts in `Database/Queries` before use.
+- `Archive` preserves superseded files and upgrade logs outside the build.
+
+Local database files remain beside the project when present. Building without those files still requires a configured SQL Server database to run the app.
+
 ## Curriculum placement migration
 
 The curriculum year and term are planning guidance, not eligibility rules.
