@@ -280,6 +280,7 @@ namespace SCAIS
                 return "Awaiting review";
             }
 
+            if (advisee.m_CoursePlan.Status == PlanStatus.NeedsRevision) return "Needs revision";
             return advisee.m_CoursePlan.Status.ToString();
         }
 

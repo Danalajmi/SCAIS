@@ -15,6 +15,7 @@ using System.IO;
 
 
 
+/// <summary>Provides academic history, recommendations and assigned advisees.</summary>
 public class AdvisingService {
 	private readonly int semesterId;
 
@@ -33,37 +34,33 @@ public class AdvisingService {
 		this.semesterId = semesterId;
 	}
 
-	~AdvisingService(){
+    internal AcademicRecordData Record { get; private set; }
+    internal DataTable Options { get; private set; }
 
-	}
+    /// <summary>Includes eligible offerings even before the first draft exists.</summary>
+    public List<CourseOffering> RecommendCourses(int studentId, int semesterId)
+    {
+        var eligibility = new EligibilityService();
+        var result = eligibility.GetEligibleOfferings(new Student { StudentId = studentId },
+            new Semester { SemesterId = semesterId });
+        Options = eligibility.Options;
+        return result;
+    }
 
-	/// 
-	/// <param name="studentId"></param>
-	/// <param name="semesterId"></param>
-	public List<CourseOffering> RecommendCourses(int studentId, int semesterId){
+    /// <summary>Revalidates the adviser's tentative selections against the submitted plan.</summary>
+    public DataTable RecommendCourses(int planId, IList<int> selected, int adviserId)
+    {
+        return new EligibilityService().GetRecommendationResults(planId, selected, adviserId, semesterId);
+    }
 
-		Student student = new Student
-		{
-			StudentId = studentId
-		};
-		Semester semester = new Semester
-		{
-			SemesterId = semesterId
-		};
+    /// <summary>Returns enrollment attempts separately from planned and future courses.</summary>
+    public List<Enrollment> ViewAcademicHistory(int studentId)
+    {
+        Record = new AcademicRecordService().Load(studentId);
+        return Record.Enrollments;
+    }
 
-		EligibilityService eligibilityService = new EligibilityService();
-		return eligibilityService.GetEligibleOfferings(student, semester);
-	}
-
-	/// 
-	/// <param name="studentId"></param>
-	public List<Enrollment> ViewAcademicHistory(int studentId){
-
-		return null;
-	}
-
-	/// 
-	/// <param name="adviser"></param>
+    /// <summary>Limits the adviser list to current assignments and the selected semester.</summary>
 	public List<Student> ViewAssignedAdvisees(Adviser adviser){
 
 		if (adviser == null)

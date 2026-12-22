@@ -254,6 +254,7 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
             pnlTable.Height = pnlContent.Height - pnlTable.Top - 1;
             pnlRows.Height = pnlTable.Height - pnlRows.Top - 1;
             string status=info["Status"].ToString().Trim();
+            if (status == "NeedsRevision") status = "Needs revision";
             bool pending=new[]{"submitted","pending","pending review","awaiting review"}.Contains(status.ToLowerInvariant());
             lblState.Text=planId==0?"No plan":pending?"Awaiting review":status==""?"Unspecified":status;
             Style(lblState,lblState.Text);
@@ -264,26 +265,21 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
             if (planId!=0 && lblNotes.Text.Trim()=="") lblNotes.Text="No adviser remarks yet.";
             lblPlanned.Text=plan.Sum(Credits).ToString();
             lblPlannedCaption.Text=planId!=0 && info.IsNull("SubmittedDate")?"Credits in current plan":"Credits in submitted plan";
-            int earned=0,total=0,active=0;
-            foreach (DataRow r in data.Tables[2].Rows)
-            {
-                total+=Credits(r);
-                string state=r["Status"].ToString().Trim().ToLowerInvariant();
-                if(state=="completed" && !r.IsNull("FinalMark") && Convert.ToDecimal(r["FinalMark"])>=60) earned+=Credits(r);
-                if(state.Replace(" ","")=="inprogress") active+=Credits(r);
-            }
+            var dashboard = new AdviserDashboard {
+                m_Adviser = new Adviser { AdviserId = adviser }, Curriculum = data.Tables[2]
+            };
+            var summary = dashboard.GenerateProgressReport(new Student { StudentId = student, FullName = lblTitle.Text });
+            int earned = summary.CompletedCourses.Sum(c => c.Credits);
+            int active = summary.InProgressCourses.Sum(c => c.Credits);
+            int total = earned + active + summary.PendingCourses.Sum(c => c.Credits);
             lblCompleted.Text=earned+" / "+total;
             lblActive.Text=active.ToString();
-            int percent = total == 0 ? 0 : (int)Math.Round(100m * earned / total);
             ReportSnapshot report = null;
             if (progress)
             {
                 lblPlannedCaption.Text = "Curriculum completion";
-                lblPlanned.Text = total == 0 ? "—" : percent + "%";
-                report = new ReportSnapshot(student, "Progress");
-                report.Set("Subtitle", lblTitle.Text + " · BIT-" + student);
-                report.Percent = percent;
-                report.Adviser = adviser;
+                lblPlanned.Text = total == 0 ? "—" : summary.ProgressSummary + "%";
+                report = summary.Snapshot;
             }
             pnlRows.AutoScrollPosition = Point.Empty;
             pnlRows.SuspendLayout();
@@ -297,8 +293,6 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
                         string courseTerm = r["Term"].ToString();
                         string state = r["Status"].ToString();
                         AddRow(r, courseTerm, state);
-                        report.Add(r["CourseID"].ToString(), r["CourseCode"].ToString(),
-                            r["Title"].ToString(), state, courseTerm, r["Credits"].ToString());
                     }
                 }
                 else

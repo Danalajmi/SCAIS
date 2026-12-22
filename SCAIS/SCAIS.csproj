@@ -143,7 +143,6 @@
     <Compile Include="Classes\ICoursePlanObserver.cs" />
     <Compile Include="Classes\IReportBuilder.cs" />
     <Compile Include="Classes\PlanStatus.cs" />
-    <Compile Include="Classes\ProgressionReport.cs" />
     <Compile Include="Classes\ProgressReport.cs" />
     <Compile Include="Classes\ProgressReportBuilder.cs" />
     <Compile Include="Classes\Report.cs" />

@@ -49,7 +49,8 @@ namespace SCAIS
                 finally
                 {
                     // Clear the authenticated identity even if a page failed to initialize.
-                    AuthenticatedUserContext.End();
+                    if (result != null && result.User != null) result.User.logout();
+                    else AuthenticatedUserContext.End();
                 }
             }
         }

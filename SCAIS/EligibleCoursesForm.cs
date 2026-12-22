@@ -10,8 +10,6 @@ namespace SCAIS
     public partial class EligibleCoursesForm : Form, IStudentPage
     {
         private readonly StudentSession session;
-        private readonly EligibilityService eligibilityService =
-            new EligibilityService();
         private DataTable options;
 
         /// <summary>Where the student asked to go when this form closed.</summary>
@@ -90,10 +88,8 @@ namespace SCAIS
         {
             try
             {
-                options = eligibilityService.GetStudentCourseOptions(
-                    session.StudentId,
-                    session.SemesterId,
-                    null);
+                session.Observer.ViewEligibleCourses(session.SemesterId);
+                options = session.Observer.Options;
             }
             catch (Exception ex)
             {
@@ -105,17 +101,6 @@ namespace SCAIS
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
                 return;
-            }
-
-            int eligible = 0;
-            int credits = 0;
-            foreach (DataRow row in options.Rows)
-            {
-                if (Convert.ToBoolean(row["CanSelect"]))
-                {
-                    eligible++;
-                    credits += Convert.ToInt32(row["Credits"]);
-                }
             }
 
             ApplyFilters();

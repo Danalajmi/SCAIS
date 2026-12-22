@@ -404,34 +404,47 @@ namespace SCAIS
                 editable && selectedIds.Count > 0 && pendingPlanId == 0;
         }
 
+        /// <summary>Keeps the original ID when editing a draft or returned submission.</summary>
+        private CoursePlan SelectedPlan()
+        {
+            CoursePlan plan = new CoursePlan();
+            plan.PlanId = editPlanId;
+            plan.Status = planStatus == "NeedsRevision"
+                ? PlanStatus.NeedsRevision
+                : PlanStatus.Draft;
+            List<CourseOffering> chosen = new List<CourseOffering>();
+            foreach (int offeringId in selectedIds)
+            {
+                CourseOffering offering = new CourseOffering();
+                offering.OfferingId = offeringId;
+                offering.IsAvailable = true;
+                chosen.Add(offering);
+            }
+            plan.Modify(chosen);
+            return plan;
+        }
+
         /// <summary>Saves the chosen offerings and keeps an existing draft open for further edits.</summary>
         private void btnSaveDraft_Click(object sender, EventArgs e)
         {
             int savedPlanId;
-            string error;
             pendingNotice = string.Empty;
-            bool saved;
             try
             {
-                saved = session.Planner.SaveDraft(
-                    session.StudentId,
-                    session.SemesterId,
-                    editPlanId,
-                    selectedIds,
-                    out savedPlanId,
-                    out error);
+                var plan = SelectedPlan();
+                session.Observer.ModifyPlan(plan);
+                savedPlanId = plan.PlanId;
+            }
+            catch (PlanValidationException ex)
+            {
+                ShowMessage(ex.Message, true);
+                return;
             }
             catch (Exception ex)
             {
                 ShowMessage(
                     StudentUi.ReportError(ex, "Your draft could not be saved."),
                     true);
-                return;
-            }
-
-            if (!saved)
-            {
-                ShowMessage(error, true);
                 return;
             }
 
@@ -473,43 +486,14 @@ namespace SCAIS
             }
 
             int submittedPlanId;
-            string error;
             pendingNotice = string.Empty;
-            bool submitted;
             try
             {
-                // Preserve the returned plan’s identity so resubmission updates the original record.
-                CoursePlan plan = new CoursePlan();
-                plan.PlanId = editPlanId;
-                plan.Status = planStatus == "NeedsRevision"
-                    ? PlanStatus.NeedsRevision
-                    : PlanStatus.Draft;
-                List<CourseOffering> chosen = new List<CourseOffering>();
-                foreach (int offeringId in selectedIds)
-                {
-                    CourseOffering offering = new CourseOffering();
-                    offering.OfferingId = offeringId;
-                    offering.IsAvailable = true;
-                    chosen.Add(offering);
-                }
-                plan.Modify(chosen);
-
-                submitted = session.Planner.SubmitPlan(
-                    plan,
-                    session.StudentId,
-                    session.SemesterId,
-                    out submittedPlanId,
-                    out error);
+                var plan = SelectedPlan();
+                session.Observer.SubmitPlan(plan);
+                submittedPlanId = plan.PlanId;
             }
-            catch (Exception ex)
-            {
-                ShowMessage(
-                    StudentUi.ReportError(ex, "Your plan could not be submitted."),
-                    true);
-                return;
-            }
-
-            if (!submitted)
+            catch (PlanValidationException ex)
             {
                 // Keep validation issues visible after the warning is dismissed.
                 MessageBox.Show(
@@ -517,9 +501,14 @@ namespace SCAIS
                     "Submit plan",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
-                submitIssues = FormatIssues(error);
+                submitIssues = FormatIssues(ex.Message);
                 UpdateSummary();
                 ShowMessage(string.Empty, false);
+                return;
+            }
+            catch (Exception ex)
+            {
+                ShowMessage(StudentUi.ReportError(ex, "Your plan could not be submitted."), true);
                 return;
             }
 

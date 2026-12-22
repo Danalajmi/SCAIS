@@ -161,7 +161,11 @@ namespace SCAIS
                             !Confirm(form,"Remove the unchecked track-specific curriculum memberships? Shared course entries in other tracks will remain."))
                             return;
                     }
-                    service.SaveCourse(course,form.PrerequisiteIds,form.CorequisiteIds,form.CourseSpecializationIds);
+                    course.PrerequisiteIds = form.PrerequisiteIds;
+                    course.CorequisiteIds = form.CorequisiteIds;
+                    course.SpecializationIds = form.CourseSpecializationIds;
+                    if (form.EditingCourseId.HasValue) service.UpdateCourse(course);
+                    else service.CreateCourse(course);
                     form.ShowCourseSaved(course.CourseCode+" - "+course.Title);
                     Changed();
                 });
@@ -217,7 +221,9 @@ namespace SCAIS
                         CourseId=RequireId(form.OfferingCourseId,"a course"),SemesterId=RequireId(form.OfferingSemesterId,"a semester"),
                         IsAvailable=form.AvailabilityText=="Published"};
                     string semester=form.OfferingSemesterText+" · "+form.AcademicYearText;
-                    service.SaveOffering(offering);
+                    if (offering.OfferingId > 0) service.UpdateOffering(offering);
+                    else service.CreateOffering(new Course { CourseId = offering.CourseId, m_CourseOffering = offering },
+                        new Semester { SemesterId = offering.SemesterId });
                     form.ShowOfferingSaved(semester,offering.IsAvailable);
                     Changed();
                 });
@@ -318,7 +324,8 @@ namespace SCAIS
                 if (track==null) track=new Specialization();
                 track.Name=dialog.TrackName;
                 track.Description=dialog.TrackDescription;
-                service.SaveSpecialization(track);
+                if (id.HasValue) service.UpdateSpecialization(track);
+                else service.CreateSpecialization(track);
             }
             Changed();
             form.ShowSpecializations();

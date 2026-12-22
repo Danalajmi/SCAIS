@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 
+/// <summary>Persists plan transitions and notifies attached dashboards after commit.</summary>
 public class CoursePlanService : CoursePlanSubject
 {
 	public const int DevelopmentSemesterId = 1;
@@ -50,6 +51,35 @@ public class CoursePlanService : CoursePlanSubject
 	{
 	}
 
+    /// <summary>Reads one pending submission without loading the student's other plans.</summary>
+    internal CoursePlan FindSubmission(int studentId, int semesterId, int? planId)
+    {
+        if (studentId <= 0 || currentAdviserId <= 0 || semesterId != currentSemesterId) return null;
+        const string sql = @"SELECT TOP (1) p.CoursePlanID, p.SubmittedDate, p.AdviserRemarks
+            FROM dbo.CoursePlan p JOIN dbo.Student s ON s.StudentID=p.StudentID
+            WHERE p.StudentID=@student AND p.AdviserID=@adviser AND s.AdviserID=@adviser
+              AND p.SemesterID=@semester AND p.Status='Submitted'
+              AND (@plan IS NULL OR p.CoursePlanID=@plan)
+            ORDER BY p.SubmittedDate DESC, p.CoursePlanID DESC";
+        using (var db = new SqlConnection(SCAIS.Properties.Settings.Default.SCAISConnectionString))
+        using (var cmd = new SqlCommand(sql, db))
+        {
+            cmd.Parameters.Add("@student", SqlDbType.Int).Value = studentId;
+            cmd.Parameters.Add("@semester", SqlDbType.Int).Value = semesterId;
+            cmd.Parameters.Add("@adviser", SqlDbType.Int).Value = currentAdviserId;
+            cmd.Parameters.Add("@plan", SqlDbType.Int).Value = (object)planId ?? DBNull.Value;
+            db.Open();
+            using (var row = cmd.ExecuteReader())
+            {
+                if (!row.Read()) return null;
+                return new CoursePlan { PlanId = row.GetInt32(0), StudentId = studentId,
+                    AdviserId = currentAdviserId, SemesterId = semesterId, Status = PlanStatus.Submitted,
+                    SubmittedDate = row.IsDBNull(1) ? default(DateTime) : row.GetDateTime(1),
+                    AdviserRemarks = Convert.ToString(row[2]) };
+            }
+        }
+    }
+
 	public bool CanModifyPlan(int planId)
 	{
 		if (planId <= 0 || currentAdviserId <= 0 ||
@@ -83,12 +113,13 @@ public class CoursePlanService : CoursePlanSubject
 		}
 	}
 
-	///
-	/// <param name="plan"></param>
+    /// <summary>Approves a submission and retains any validation message for the dashboard.</summary>
 	public bool ApprovePlan(CoursePlan plan)
 	{
-		string error;
-		return ApprovePlan(plan, out error);
+        string error;
+        bool approved = ApprovePlan(plan, out error);
+        ValidationError = error;
+        return approved;
 	}
 
 	public bool ApprovePlan(CoursePlan plan, out string error)
@@ -128,7 +159,8 @@ public class CoursePlanService : CoursePlanSubject
 		}
 
 		List<int> approvedOfferingIds = null;
-		DateTime reviewedDate = DateTime.Now;
+		// Stage the transition separately so a rollback leaves the caller untouched.
+		var decision = new CoursePlan { Status = PlanStatus.Submitted };
 		using (SqlConnection connection = new SqlConnection(
 			SCAIS.Properties.Settings.Default.SCAISConnectionString))
 		{
@@ -251,9 +283,9 @@ public class CoursePlanService : CoursePlanSubject
 						connection,
 						transaction);
 
-					if (!UpdateApprovedPlan(
+					if (!decision.Approve() || !UpdateDecision(
 						plan,
-						reviewedDate,
+						decision,
 						connection,
 						transaction))
 					{
@@ -287,8 +319,8 @@ public class CoursePlanService : CoursePlanSubject
 			});
 		}
 		plan.Modify(approvedOfferings);
-		plan.Status = PlanStatus.Approved;
-		plan.ReviewedDate = reviewedDate;
+		plan.Status = decision.Status;
+		plan.ReviewedDate = decision.ReviewedDate;
 		currentPlan = plan;
 
 		Notify(plan.PlanId, PlanStatus.Approved);
@@ -493,16 +525,16 @@ public class CoursePlanService : CoursePlanSubject
 		}
 	}
 
-	private bool UpdateApprovedPlan(
+	private bool UpdateDecision(
 		CoursePlan plan,
-		DateTime reviewedDate,
+		CoursePlan decision,
 		SqlConnection connection,
 		SqlTransaction transaction)
 	{
 		const string query = @"
             UPDATE cp
             SET cp.AdviserRemarks = @AdviserRemarks,
-                cp.Status = 'Approved',
+                cp.Status = @Decision,
                 cp.ReviewedDate = @ReviewedDate
             FROM CoursePlan cp
             INNER JOIN Student s
@@ -524,35 +556,80 @@ public class CoursePlanService : CoursePlanSubject
 			command.Parameters.Add("@AdviserRemarks", SqlDbType.VarChar, 1500).Value =
 				(object)plan.AdviserRemarks ?? DBNull.Value;
 			command.Parameters.Add("@ReviewedDate", SqlDbType.DateTime).Value =
-				reviewedDate;
+				decision.ReviewedDate;
+			command.Parameters.Add("@Decision", SqlDbType.VarChar, 30).Value = decision.Status.ToString();
 			return command.ExecuteNonQuery() == 1;
 		}
 	}
 
-	public PlanStatus GetState()
-	{
-		return currentPlan.Status;
-	}
+    /// <summary>Returns the last committed state for this session.</summary>
+    public PlanStatus GetState()
+    {
+        if (currentPlan == null) throw new InvalidOperationException("No plan is selected.");
+        return currentPlan.Status;
+    }
 
-	///
-	/// <param name="plan"></param>
-	public bool ModifyPlan(CoursePlan plan)
-	{
-		return plan != null && plan.ProposedOfferings != null;
-	}
+    internal string ValidationError { get; private set; }
 
-	///
-	/// <param name="plan"></param>
-	public void ReturnForRevision(CoursePlan plan)
-	{
-	}
+    /// <summary>Persists a student draft or an adviser's reviewed changes.</summary>
+    public bool ModifyPlan(CoursePlan plan)
+    {
+        ValidationError = "A valid course selection is required.";
+        if (plan == null) return false;
+        string error;
+        bool saved;
+        if (currentAdviserId > 0)
+            saved = ApproveRevisedPlan(plan, plan.Decisions, out error);
+        else
+        {
+            if (plan.ProposedOfferings == null) return false;
+            int id;
+            var ids = plan.ProposedOfferings.ConvertAll(o => o.OfferingId);
+            saved = plan.PlanId == 0
+                ? SaveDraft(plan.StudentId, plan.SemesterId, ids, out id, out error)
+                : SaveDraft(plan.StudentId, plan.SemesterId, plan.PlanId, ids, out id, out error);
+            if (saved)
+            {
+                plan.PlanId = id;
+                plan.Status = GetState();
+            }
+        }
+        ValidationError = error;
+        return saved;
+    }
 
-	///
-	/// <param name="plan"></param>
+    /// <summary>Commits feedback and activity together before notifying observers.</summary>
+    public void ReturnForRevision(CoursePlan plan)
+    {
+        var decision = new CoursePlan { Status = PlanStatus.Submitted };
+        if (plan == null || plan.PlanId <= 0 || currentAdviserId <= 0 ||
+            !decision.ReturnForRevision(plan.AdviserRemarks))
+            throw new PlanValidationException("Select a submitted plan and provide revision remarks.");
+
+        using (var connection = new SqlConnection(SCAIS.Properties.Settings.Default.SCAISConnectionString))
+        {
+            connection.Open();
+            using (var transaction = connection.BeginTransaction(IsolationLevel.Serializable))
+            {
+                // The guarded update rechecks both assignment and submitted state.
+                if (!UpdateDecision(plan, decision, connection, transaction))
+                    throw new PlanValidationException("The submission is no longer available for review.");
+                RecordActivity(connection, transaction, plan.PlanId, "NeedsRevision");
+                transaction.Commit();
+            }
+        }
+        plan.Status = decision.Status;
+        plan.ReviewedDate = decision.ReviewedDate;
+        currentPlan = plan;
+        Notify(plan.PlanId, GetState());
+    }
+
 	public bool SubmitPlan(CoursePlan plan)
 	{
-		string error;
-		return SubmitPlan(plan, out error);
+        string error;
+        bool submitted = SubmitPlan(plan, out error);
+        ValidationError = error;
+        return submitted;
 	}
 
 	/// <summary>
@@ -566,6 +643,15 @@ public class CoursePlanService : CoursePlanSubject
 	public bool SubmitPlan(CoursePlan plan, out string error)
 	{
 		error = string.Empty;
+        if (plan != null && plan.ProposedOfferings != null && plan.StudentId > 0)
+        {
+            int id;
+            if (!SubmitPlan(plan, plan.StudentId, plan.SemesterId, out id, out error)) return false;
+            plan.PlanId = id;
+            plan.Status = GetState();
+            plan.SubmittedDate = currentPlan.SubmittedDate;
+            return true;
+        }
 		if (plan == null || plan.PlanId <= 0)
 		{
 			error = "A valid course plan is required.";
@@ -629,14 +715,9 @@ public class CoursePlanService : CoursePlanSubject
 			offeringIds.Add(offering.OfferingId);
 		}
 
-		return SaveStudentPlan(
-			studentId,
-			semesterId,
-			plan.PlanId,
-			offeringIds,
-			true,
-			out planId,
-			out error);
+        return plan.PlanId == 0
+            ? SubmitSelection(studentId, semesterId, offeringIds, out planId, out error)
+            : SubmitSelection(studentId, semesterId, plan.PlanId, offeringIds, out planId, out error);
 	}
 
 	/// <summary>
@@ -803,7 +884,7 @@ public class CoursePlanService : CoursePlanSubject
 			}
 		}
 
-		PlanStatus savedStatus = submit ? PlanStatus.Submitted : PlanStatus.Draft;
+		CoursePlan saved;
 		using (SqlConnection connection = new SqlConnection(
 			SCAIS.Properties.Settings.Default.SCAISConnectionString))
 		{
@@ -860,7 +941,7 @@ public class CoursePlanService : CoursePlanSubject
 							studentId,
 							connection,
 							transaction,
-							out existingStatus);
+							out existingStatus, semesterId);
 						if (existingPlanId == 0)
 						{
 							return RejectStudentPlan(
@@ -929,14 +1010,8 @@ public class CoursePlanService : CoursePlanSubject
 							out error);
 					}
 
-					if (!submit && existingStatus == "NeedsRevision")
-					{
-						savedStatus = PlanStatus.NeedsRevision;
-					}
-
-					// The plan object the diagram works with: it carries the
-					// proposed offerings and knows how to Submit() itself.
-					CoursePlan plan = new CoursePlan();
+                    // Validate the exact selection written in this transaction.
+                    var plan = new CoursePlan { StudentId = studentId, SemesterId = semesterId, AdviserId = adviserId };
 					plan.PlanId = planId;
 					plan.Status = existingPlanId > 0 &&
 						existingStatus == "NeedsRevision"
@@ -952,27 +1027,14 @@ public class CoursePlanService : CoursePlanSubject
 					}
 					plan.Modify(proposed);
 
-					EligibilityService eligibility = new EligibilityService();
+					EligibilityService eligibility = new EligibilityService(connection, transaction);
 
 					if (submit)
 					{
-						// 1. ValidatePlan(plan): bool
-						List<string> issues;
-						if (!eligibility.ValidatePlan(
-							plan,
-							studentId,
-							semesterId,
-							connection,
-							transaction,
-							out issues))
-						{
-							return RejectStudentPlan(
-								transaction,
-								string.Join(Environment.NewLine, issues.ToArray()),
-								out error);
-						}
+                        if (!eligibility.ValidatePlan(plan))
+                            return RejectStudentPlan(transaction,
+                                string.Join(Environment.NewLine, eligibility.Issues), out error);
 
-						// 2. plan.Submit(): bool, before anything is saved.
 						if (!plan.Submit())
 						{
 							return RejectStudentPlan(
@@ -981,12 +1043,10 @@ public class CoursePlanService : CoursePlanSubject
 								out error);
 						}
 
-						// 3. SavePlan(plan)
 						MarkPlanSubmitted(
 							plan,
 							connection,
 							transaction);
-						savedStatus = plan.Status;
 					}
 					else
 					{
@@ -1009,6 +1069,7 @@ public class CoursePlanService : CoursePlanSubject
 						}
 					}
 
+                    saved = plan;
 					RecordActivity(connection, transaction, planId, submit ? "Submitted" : "Draft");
 					transaction.Commit();
 				}
@@ -1023,14 +1084,9 @@ public class CoursePlanService : CoursePlanSubject
 			}
 		}
 
-		CoursePlan saved = new CoursePlan();
-		saved.PlanId = planId;
-		saved.Status = savedStatus;
 		currentPlan = saved;
 
-		// Self-message: Notify() runs on this service and calls Update() on
-		// every attached observer (for example AdviserDashboard).
-		Notify(planId, savedStatus);
+		Notify(planId, GetState());
 		return true;
 	}
 
@@ -1090,18 +1146,20 @@ public class CoursePlanService : CoursePlanSubject
 		int studentId,
 		SqlConnection connection,
 		SqlTransaction transaction,
-		out string status)
+		out string status, int? semesterId = null)
 	{
 		const string query = @"
             SELECT CoursePlanID, Status
             FROM CoursePlan WITH (UPDLOCK, HOLDLOCK)
             WHERE CoursePlanID = @CoursePlanID
-            AND StudentID = @StudentID";
+            AND StudentID = @StudentID
+            AND (@SemesterID IS NULL OR SemesterID = @SemesterID)";
 
 		status = null;
 		using (SqlCommand command =
 			new SqlCommand(query, connection, transaction))
 		{
+            command.Parameters.Add("@SemesterID", SqlDbType.Int).Value = (object)semesterId ?? DBNull.Value;
 			command.Parameters.Add("@CoursePlanID", SqlDbType.Int).Value =
 				planId;
 			command.Parameters.Add("@StudentID", SqlDbType.Int).Value =
@@ -1132,8 +1190,8 @@ public class CoursePlanService : CoursePlanSubject
                 INSERT dbo.PlanActivity (CoursePlanID, EventKind, OccurredAt, Remarks)
                 SELECT CoursePlanID, @kind,
                     COALESCE(CASE @kind WHEN 'Submitted' THEN SubmittedDate
-                                       WHEN 'Approved' THEN ReviewedDate END, GETDATE()),
-                    CASE WHEN @kind = 'Approved' THEN AdviserRemarks END
+                                       WHEN 'Approved' THEN ReviewedDate WHEN 'NeedsRevision' THEN ReviewedDate END, GETDATE()),
+                    CASE WHEN @kind IN ('Approved','NeedsRevision') THEN AdviserRemarks END
                 FROM dbo.CoursePlan WHERE CoursePlanID = @plan";
             command.Parameters.Add("@kind", SqlDbType.VarChar, 30).Value = kind;
             command.Parameters.Add("@plan", SqlDbType.Int).Value = planId;
@@ -1317,6 +1375,7 @@ public class CoursePlanService : CoursePlanSubject
 		const string query = @"
             UPDATE CoursePlan
             SET Status = 'Submitted',
+                AdviserID = @AdviserID,
                 SubmittedDate = @SubmittedDate,
                 ReviewedDate = NULL
             WHERE CoursePlanID = @CoursePlanID
@@ -1327,6 +1386,7 @@ public class CoursePlanService : CoursePlanSubject
 		{
 			command.Parameters.Add("@CoursePlanID", SqlDbType.Int).Value =
 				plan.PlanId;
+            command.Parameters.Add("@AdviserID", SqlDbType.Int).Value = plan.AdviserId;
 			command.Parameters.Add("@SubmittedDate", SqlDbType.DateTime).Value =
 				plan.SubmittedDate;
 			if (command.ExecuteNonQuery() != 1)
@@ -1409,6 +1469,8 @@ public class CoursePlanService : CoursePlanSubject
 					}
 
 					transaction.Commit();
+                    if (currentPlan != null && currentPlan.PlanId == planId) currentPlan = null;
+                    Notify(planId, PlanStatus.Deleted);
 					return true;
 				}
 				catch
@@ -1432,7 +1494,7 @@ public class CoursePlanService : CoursePlanSubject
 	public DataTable GetStudentPlans(int studentId)
 	{
 		const string query = @"
-            SELECT cp.CoursePlanID, cp.SemesterID,
+            SELECT cp.CoursePlanID, cp.SemesterID, cp.AdviserID,
                    CONCAT(sem.Name, ' ', sem.AcademicYear) AS SemesterName,
                    ISNULL(cp.Status, 'Draft') AS Status,
                    cp.SubmittedDate, cp.ReviewedDate, cp.AdviserRemarks,
@@ -1518,6 +1580,9 @@ public class CoursePlanService : CoursePlanSubject
 			}
 
 			CoursePlan plan = new CoursePlan();
+            plan.StudentId = studentId;
+            plan.SemesterId = semesterId;
+            plan.AdviserId = row["AdviserID"] as int? ?? 0;
 			plan.PlanId = Convert.ToInt32(row["CoursePlanID"]);
 			PlanStatus status;
 			plan.Status = Enum.TryParse(

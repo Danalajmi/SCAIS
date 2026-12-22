@@ -125,7 +125,7 @@ namespace SCAIS
                 {
                     if (target == StudentNavigationTarget.Reports)
                     {
-                        target = ReportsForm.Run(studentId);
+                        target = ReportsForm.Run(session);
                         continue;
                     }
                     using (Form page = CreateForm(target, session))
@@ -145,7 +145,7 @@ namespace SCAIS
         {
             switch (target)
             {
-                case StudentNavigationTarget.Dashboard: return new StudentDashboardForm(session.StudentId);
+                case StudentNavigationTarget.Dashboard: return new StudentDashboardForm(session.StudentId, session.Observer);
                 case StudentNavigationTarget.Progress: return new AcademicRecordForm(session);
                 case StudentNavigationTarget.EligibleCourses: return new EligibleCoursesForm(session);
                 case StudentNavigationTarget.CourseSelection: return new CourseSelectionForm(session);

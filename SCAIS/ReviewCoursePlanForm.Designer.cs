@@ -30,6 +30,7 @@
         {
             this.pnlContent = new System.Windows.Forms.Panel();
             this.btnModifyPlan = new System.Windows.Forms.Button();
+            this.btnReturnForRevision = new System.Windows.Forms.Button();
             this.btnApprovePlan = new System.Windows.Forms.Button();
             this.btnBackToAdvisees = new System.Windows.Forms.Button();
             this.btnRecommendCourses = new System.Windows.Forms.Button();
@@ -69,6 +70,7 @@
             // 
             this.pnlContent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(242)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.pnlContent.Controls.Add(this.btnModifyPlan);
+            this.pnlContent.Controls.Add(this.btnReturnForRevision);
             this.pnlContent.Controls.Add(this.btnApprovePlan);
             this.pnlContent.Controls.Add(this.btnBackToAdvisees);
             this.pnlContent.Controls.Add(this.btnRecommendCourses);
@@ -89,15 +91,25 @@
             // btnModifyPlan
             // 
             this.btnModifyPlan.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnModifyPlan.Location = new System.Drawing.Point(527, 572);
+            this.btnModifyPlan.Location = new System.Drawing.Point(481, 572);
             this.btnModifyPlan.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnModifyPlan.Name = "btnModifyPlan";
-            this.btnModifyPlan.Size = new System.Drawing.Size(154, 45);
-            this.btnModifyPlan.TabIndex = 15;
+            this.btnModifyPlan.Size = new System.Drawing.Size(103, 45);
+            this.btnModifyPlan.TabIndex = 17;
             this.btnModifyPlan.Text = "Modify plan";
             this.btnModifyPlan.UseVisualStyleBackColor = true;
             this.btnModifyPlan.Click += new System.EventHandler(this.btnModifyPlan_Click);
             // 
+            // btnReturnForRevision
+            //
+            this.btnReturnForRevision.Enabled = false;
+            this.btnReturnForRevision.Name = "btnReturnForRevision";
+            this.btnReturnForRevision.Text = "Return for revision";
+            this.btnReturnForRevision.Location = new System.Drawing.Point(591, 572);
+            this.btnReturnForRevision.Size = new System.Drawing.Size(143, 45);
+            this.btnReturnForRevision.TabIndex = 18;
+            this.btnReturnForRevision.Click += new System.EventHandler(this.btnReturnForRevision_Click);
+            //
             // btnApprovePlan
             // 
             this.btnApprovePlan.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(27)))), ((int)(((byte)(75)))), ((int)(((byte)(61)))));
@@ -105,13 +117,13 @@
             this.btnApprovePlan.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnApprovePlan.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnApprovePlan.ForeColor = System.Drawing.Color.White;
-            this.btnApprovePlan.Location = new System.Drawing.Point(690, 572);
+            this.btnApprovePlan.Location = new System.Drawing.Point(741, 572);
             this.btnApprovePlan.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnApprovePlan.Name = "btnApprovePlan";
             this.btnApprovePlan.EnabledChanged += new System.EventHandler(this.btnApprovePlan_EnabledChanged);
             this.btnApprovePlan.Click += new System.EventHandler(this.btnApprovePlan_Click);
-            this.btnApprovePlan.Size = new System.Drawing.Size(168, 45);
-            this.btnApprovePlan.TabIndex = 14;
+            this.btnApprovePlan.Size = new System.Drawing.Size(117, 45);
+            this.btnApprovePlan.TabIndex = 19;
             this.btnApprovePlan.Text = "Approve plan";
             this.btnApprovePlan.UseVisualStyleBackColor = false;
             // 
@@ -121,8 +133,8 @@
             this.btnBackToAdvisees.Location = new System.Drawing.Point(37, 572);
             this.btnBackToAdvisees.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnBackToAdvisees.Name = "btnBackToAdvisees";
-            this.btnBackToAdvisees.Size = new System.Drawing.Size(154, 45);
-            this.btnBackToAdvisees.TabIndex = 13;
+            this.btnBackToAdvisees.Size = new System.Drawing.Size(123, 45);
+            this.btnBackToAdvisees.TabIndex = 14;
             this.btnBackToAdvisees.Text = "Back to advisees";
             this.btnBackToAdvisees.UseVisualStyleBackColor = true;
             this.btnBackToAdvisees.Click += new System.EventHandler(this.btnBackToAdvisees_Click);
@@ -130,11 +142,11 @@
             // btnRecommendCourses
             // 
             this.btnRecommendCourses.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnRecommendCourses.Location = new System.Drawing.Point(353, 572);
+            this.btnRecommendCourses.Location = new System.Drawing.Point(327, 572);
             this.btnRecommendCourses.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnRecommendCourses.Name = "btnRecommendCourses";
-            this.btnRecommendCourses.Size = new System.Drawing.Size(154, 45);
-            this.btnRecommendCourses.TabIndex = 12;
+            this.btnRecommendCourses.Size = new System.Drawing.Size(147, 45);
+            this.btnRecommendCourses.TabIndex = 16;
             this.btnRecommendCourses.Text = "Recommend courses";
             this.btnRecommendCourses.UseVisualStyleBackColor = true;
             this.btnRecommendCourses.Click += new System.EventHandler(this.btnRecommendCourses_Click);
@@ -268,12 +280,12 @@
             // btnViewAcademicRecord
             // 
             this.btnViewAcademicRecord.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnViewAcademicRecord.Location = new System.Drawing.Point(195, 572);
+            this.btnViewAcademicRecord.Location = new System.Drawing.Point(167, 572);
             this.btnViewAcademicRecord.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnViewAcademicRecord.Name = "btnViewAcademicRecord";
             this.btnViewAcademicRecord.Click += new System.EventHandler(this.btnViewAcademicRecord_Click);
-            this.btnViewAcademicRecord.Size = new System.Drawing.Size(154, 45);
-            this.btnViewAcademicRecord.TabIndex = 8;
+            this.btnViewAcademicRecord.Size = new System.Drawing.Size(153, 45);
+            this.btnViewAcademicRecord.TabIndex = 15;
             this.btnViewAcademicRecord.Text = "View academic record";
             this.btnViewAcademicRecord.UseVisualStyleBackColor = true;
             // 
@@ -496,6 +508,7 @@
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Button btnRecommendCourses;
         private System.Windows.Forms.Button btnModifyPlan;
+        private System.Windows.Forms.Button btnReturnForRevision;
         private System.Windows.Forms.Button btnApprovePlan;
         private System.Windows.Forms.Button btnBackToAdvisees;
         private System.Windows.Forms.DataGridViewTextBoxColumn colCourse;

@@ -20,7 +20,7 @@ namespace SCAIS
         }
 
         /// <summary>Checks the entry role before enabling report generation.</summary>
-        private ReportsForm(int studentId, bool adviserEntry)
+        private ReportsForm(int studentId, bool adviserEntry, StudentSession session = null)
         {
             if (adviserEntry)
                 AuthenticatedUserContext.RequireRole(UserRole.Adviser);
@@ -30,6 +30,13 @@ namespace SCAIS
             student = studentId;
             lblSemester.Text = "Student reports";
             lblSubtitle.Text = student > 0 ? "Student " + student : "Open Reports with a student ID.";
+            if (!adviserEntry && student > 0)
+            {
+                var profile = session?.Profile ?? new StudentRepository().GetProfile(student);
+                if (profile != null)
+                    lblSubtitle.Text = (session?.FullName ?? profile.FullName) + " · " +
+                        profile.SpecializationName + " · Student ID " + student;
+            }
             btnGenerateAdvising.Enabled = btnGenerateProgression.Enabled = student > 0;
             ShowHistory(null);
             if (student > 0) Shown += delegate { RefreshHistory(); };
@@ -290,13 +297,14 @@ namespace SCAIS
         }
 
         /// <summary>Closes history before opening a report. Returning creates a fresh history list.</summary>
-        internal static StudentNavigationTarget Run(int studentId)
+        internal static StudentNavigationTarget Run(StudentSession session)
         {
+            int studentId = session.StudentId;
             while (true)
             {
                 string kind, destination;
                 ReportSnapshot snapshot;
-                using (var history = new ReportsForm(studentId))
+                using (var history = new ReportsForm(studentId, false, session))
                 {
                     history.ShowDialog();
                     destination = history.Destination;

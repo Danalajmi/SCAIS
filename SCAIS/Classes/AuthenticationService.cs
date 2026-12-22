@@ -58,7 +58,9 @@ public class AuthenticationService
                 "Cannot reach the database. Please try again.");
         }
 
-        if (user == null || !PasswordHasher.Verify(password, user.PasswordHash))
+        // Verify credentials before disclosing disabled or ambiguous role information.
+        if (user == null || ((!user.IsActive || !user.Role.HasValue) &&
+            !PasswordHasher.Verify(password, user.PasswordHash)))
         {
             return LoginResult.Failure(InvalidCredentials);
         }
@@ -80,11 +82,13 @@ public class AuthenticationService
         UserFactory factory = CreateFactory(user);
         User domainUser = factory.CreateUser();
 
+        domainUser.PasswordHash = user.PasswordHash;
+        if (!domainUser.login(email, password)) return LoginResult.Failure(InvalidCredentials);
         return LoginResult.Success(domainUser, user.Role.Value);
     }
 
     /// <summary>Picks the concrete factory that matches the user's role.</summary>
-    private static UserFactory CreateFactory(UserCredentials user)
+    internal static UserFactory CreateFactory(UserCredentials user)
     {
         switch (user.Role.Value)
         {

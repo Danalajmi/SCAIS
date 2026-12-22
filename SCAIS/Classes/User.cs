@@ -13,6 +13,7 @@ using System.IO;
 
 
 
+/// <summary>Shared identity and account operations for all three roles.</summary>
 public abstract class User {
 
 	private string email;
@@ -45,39 +46,70 @@ public abstract class User {
 		set { isActive = value; }
 	}
 
-	public User(){
+    // Only populated while checking credentials or saving an administrator's reset.
+    internal string PasswordHash { get { return passwordHash; } set { passwordHash = value; } }
 
-	}
+    /// <summary>Verifies the current password and refuses a concurrent password reset.</summary>
+    public bool changePassword(string oldPassword, string newPassword)
+    {
+        if (!IsCurrentUser || string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 8)
+            return false;
+        var account = new UserRepository().FindByEmail(Email);
+        if (account == null || account.UserId != UserId || !account.IsActive ||
+            !PasswordHasher.Verify(oldPassword, account.PasswordHash)) return false;
+        return new UserRepository().ChangePassword(UserId, account.PasswordHash, PasswordHasher.Hash(newPassword));
+    }
 
-	~User(){
+    private bool IsCurrentUser
+    {
+        get { return UserId > 0 && SCAIS.AuthenticatedUserContext.CurrentUserId == UserId; }
+    }
 
-	}
+    /// <summary>Checks the account created by the role factory without retaining its hash.</summary>
+    public bool login(string email, string password)
+    {
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password)) return false;
+        if (passwordHash == null)
+        {
+            var stored = new UserRepository().FindByEmail(email.Trim());
+            if (stored == null || !stored.IsActive || !stored.Role.HasValue ||
+                (UserId > 0 && stored.UserId != UserId) ||
+                AuthenticationService.CreateFactory(stored).CreateUser().GetType() != GetType() ||
+                !PasswordHasher.Verify(password, stored.PasswordHash)) return false;
+            UserId = stored.UserId;
+            if (this is Student) ((Student)this).StudentId = UserId;
+            if (this is Adviser) ((Adviser)this).AdviserId = UserId;
+            FullName = stored.FullName;
+            Email = stored.Email;
+            IsActive = true;
+            return true;
+        }
+        try
+        {
+            return IsActive && string.Equals(Email, email.Trim(), StringComparison.OrdinalIgnoreCase)
+                && PasswordHasher.Verify(password, passwordHash);
+        }
+        finally { passwordHash = null; }
+    }
 
-	/// 
-	/// <param name="oldPassword"></param>
-	/// <param name="newPassword"></param>
-	public bool changePassword(string oldPassword, string newPassword){
+    /// <summary>Ends only this account's authenticated session.</summary>
+    public void logout()
+    {
+        passwordHash = null;
+        if (IsCurrentUser) SCAIS.AuthenticatedUserContext.End();
+    }
 
-		return false;
-	}
-
-	/// 
-	/// <param name="email"></param>
-	/// <param name="password"></param>
-	public bool login(string email, string password){
-
-		return false;
-	}
-
-	public void logout(){
-
-	}
-
-	/// 
-	/// <param name="fullName"></param>
-	/// <param name="email"></param>
-	public void updateProfile(string fullName, string email){
-
-	}
-
-}//end User
+    /// <summary>Updates the signed-in user's profile after the database accepts the change.</summary>
+    public void updateProfile(string fullName, string email)
+    {
+        if (!IsCurrentUser) throw new UnauthorizedAccessException();
+        fullName = (fullName ?? "").Trim();
+        email = (email ?? "").Trim();
+        if (fullName.Length == 0 || fullName.Length > 160 || email.Length > 254 ||
+            new System.Net.Mail.MailAddress(email).Address != email)
+            throw new ArgumentException("Enter a valid name and email address.");
+        new UserRepository().UpdateProfile(UserId, fullName, email);
+        FullName = fullName;
+        Email = email;
+    }
+}

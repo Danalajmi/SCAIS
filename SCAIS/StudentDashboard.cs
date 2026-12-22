@@ -23,10 +23,10 @@ namespace SCAIS
         private static readonly Color Green = Color.FromArgb(7, 103, 94);
 
         private readonly int studentId;
+        private readonly StudentDashboard dashboard;
         private readonly StudentDashboardService dashboardService =
             new StudentDashboardService();
-        private readonly AcademicRecordService recordService =
-            new AcademicRecordService();
+
         public StudentNavigationTarget NavigationTarget { get; private set; }
 
         private Label lblCard1Note;
@@ -47,10 +47,13 @@ namespace SCAIS
         }
 
         /// <summary>Initializes the dashboard for the authenticated student.</summary>
-        public StudentDashboardForm(int studentId)
+        public StudentDashboardForm(int studentId) : this(studentId, null) { }
+
+        internal StudentDashboardForm(int studentId, StudentDashboard observer)
         {
             AuthenticatedUserContext.RequireStudent(studentId);
             this.studentId = studentId;
+            dashboard = observer ?? new StudentDashboard { m_Student = new Student { StudentId = studentId } };
             InitializeComponent();
             ReportStyle.Sidebar(pnlSidebar);
             ApplyFigmaLayout();
@@ -162,7 +165,8 @@ namespace SCAIS
             try
             {
                 header = dashboardService.Load(studentId);
-                record = recordService.Load(studentId);
+                dashboard.ViewAcademicRecord();
+                record = dashboard.Record;
             }
             catch (SqlException)
             {
@@ -230,9 +234,8 @@ namespace SCAIS
             }
             pnlPlanRows.Height = shown * 60;
 
-            bool editable = !record.HasPlan
-                || record.PlanStatus == PlanStatus.Draft
-                || record.PlanStatus == PlanStatus.NeedsRevision;
+            PlanStatus? status = record.HasPlan ? (PlanStatus?)dashboard.ViewPlanStatus() : null;
+            bool editable = !status.HasValue || status == PlanStatus.Draft || status == PlanStatus.NeedsRevision;
             btnContinuePlanning.Visible = editable;
             btnContinuePlanning.Text = record.HasPlan
                 ? "Continue planning" : "Start planning";

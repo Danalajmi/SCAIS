@@ -38,8 +38,8 @@ namespace SCAIS
         /// <summary>The observer survives page disposal. The next dashboard reloads the committed data.</summary>
         internal void Run()
         {
-            var observer = new AdviserDashboard { m_CoursePlanService = planner,
-                RefreshDashboardAction = delegate { approvalRecorded = true; } };
+            var observer = new AdviserDashboard { m_Adviser = new Adviser { AdviserId = adviserId }, m_CoursePlanService = planner,
+                RefreshDashboardAction = delegate { approvalRecorded = planner.GetState() == PlanStatus.Approved; } };
             planner.Attach(observer);
             try
             {

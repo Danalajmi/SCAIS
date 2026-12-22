@@ -86,4 +86,34 @@ public class UserRepository
         }
     }
 
-}//end UserRepository
+
+    /// <summary>Compare the original hash so a concurrent reset cannot be overwritten.</summary>
+    internal bool ChangePassword(int id, string original, string replacement)
+    {
+        using (var db = new SqlConnection(SCAIS.Properties.Settings.Default.SCAISConnectionString))
+        using (var cmd = new SqlCommand(@"UPDATE dbo.[User] SET PasswordHash=@new
+            WHERE UserID=@id AND IsActive=1 AND PasswordHash=@old", db))
+        {
+            cmd.Parameters.Add("@id", SqlDbType.Int).Value = id;
+            cmd.Parameters.Add("@old", SqlDbType.VarChar, 255).Value = original;
+            cmd.Parameters.Add("@new", SqlDbType.VarChar, 255).Value = replacement;
+            db.Open();
+            return cmd.ExecuteNonQuery() == 1;
+        }
+    }
+
+    /// <summary>Limits self-service changes to the profile fields.</summary>
+    internal void UpdateProfile(int id, string name, string email)
+    {
+        using (var db = new SqlConnection(SCAIS.Properties.Settings.Default.SCAISConnectionString))
+        using (var cmd = new SqlCommand(@"UPDATE dbo.[User] SET FullName=@name, Email=@email
+            WHERE UserID=@id AND IsActive=1", db))
+        {
+            cmd.Parameters.Add("@id", SqlDbType.Int).Value = id;
+            cmd.Parameters.Add("@name", SqlDbType.VarChar, 160).Value = name;
+            cmd.Parameters.Add("@email", SqlDbType.VarChar, 254).Value = email;
+            db.Open();
+            if (cmd.ExecuteNonQuery() != 1) throw new DBConcurrencyException("Account unavailable.");
+        }
+    }
+}

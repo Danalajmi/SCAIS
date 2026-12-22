@@ -9,10 +9,12 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using SCAIS;
+using SCAIS.SCAISDataSetTableAdapters;
 
 /// <summary>
 /// Coordinates administrator operations and validates business rules before persistence.
-/// Account management is owned by the existing user-management module.
+/// Managed accounts are restricted to student and adviser identities.
 /// </summary>
 public class AdminstrationService
 {
@@ -154,13 +156,14 @@ public class AdminstrationService
     public bool CreateCourse(Course course)
     {
         if (course == null || course.CourseId > 0) throw new ArgumentException("Provide a new course.");
-        return SaveCourse(course, new int[0], new int[0], new int[0]) > 0;
+        return SaveCourse(course, course.PrerequisiteIds ?? new int[0], course.CorequisiteIds ?? new int[0],
+            course.SpecializationIds ?? new int[0]) > 0;
     }
 
     public bool UpdateCourse(Course course)
     {
         if (course == null || course.CourseId <= 0) throw new ArgumentException("Select an existing course.");
-        return SaveCourse(course, null, null, null) > 0;
+        return SaveCourse(course, course.PrerequisiteIds, course.CorequisiteIds, course.SpecializationIds) > 0;
     }
 
     public bool DeleteCourse(int courseId)
@@ -328,7 +331,11 @@ public class AdminstrationService
     public bool CreateOffering(Course course, Semester semester)
     {
         if (course==null || semester==null) throw new ArgumentException("Select a course and semester.");
-        return SaveOffering(new CourseOffering { CourseId=course.CourseId,SemesterId=semester.SemesterId,IsAvailable=false })>0;
+        var offering = course.m_CourseOffering ?? new CourseOffering();
+        if (offering.OfferingId > 0) throw new ArgumentException("Provide a new offering.");
+        offering.CourseId = course.CourseId;
+        offering.SemesterId = semester.SemesterId;
+        return SaveOffering(offering) > 0;
     }
 
     public bool UpdateOffering(CourseOffering offering)
@@ -511,12 +518,269 @@ public class AdminstrationService
         });
     }
 
-    // These existing domain signatures remain untouched because user management is a separate assignment.
-    public bool AssignAdvisee(int adviserId,int studentId) { return false; }
-    public bool CreateUser(User user) { return false; }
-    public bool DeleteUser(int userId) { return false; }
-    public List<User> GetAllUsers() { return null; }
-    public User GetUser(int userId) { return null; }
-    public bool UnassignAdvisee(int adviserId,int studentId) { return false; }
-    public bool UpdateUser(User user) { return false; }
+    internal sealed class Account
+    {
+        internal int Id;
+        internal string Name, Email;
+        internal bool Active, Student;
+        internal int? Major, Adviser;
+        internal string Role { get { return (Student ? UserRole.Student : UserRole.Adviser).ToString(); } }
+        internal string Display { get { return Name + (Student ? " · BIT-" : " · ") + Id; } }
+        public override string ToString() { return Display; }
+    }
+
+    // Keep the original values for optimistic concurrency checks in the write transaction.
+    private List<Account> originals;
+    internal Dictionary<int, string> Majors { get; private set; }
+
+    internal static User ToUser(Account item)
+    {
+        var credentials = new UserCredentials { UserId = item.Id, FullName = item.Name,
+            Email = item.Email, IsActive = item.Active, Role = item.Student ? UserRole.Student : UserRole.Adviser };
+        var user = AuthenticationService.CreateFactory(credentials).CreateUser();
+        var student = user as Student;
+        if (student != null)
+        {
+            student.SpecializationId = item.Major ?? 0;
+            if (item.Adviser.HasValue) student.m_Adviser = new Adviser { AdviserId = item.Adviser.Value };
+        }
+        return user;
+    }
+
+    internal static Account FromUser(User user)
+    {
+        if (!(user is Student) && !(user is Adviser))
+            throw new ArgumentException("Select a student or adviser.");
+        var student = user as Student;
+        return new Account { Id = user.UserId, Name = user.FullName, Email = user.Email,
+            Active = user.IsActive, Student = student != null, Major = student?.SpecializationId,
+            Adviser = student?.m_Adviser?.AdviserId };
+    }
+
+    /// <summary>Reads an account from the current editing snapshot.</summary>
+    public User GetUser(int userId)
+    {
+        AuthenticatedUserContext.RequireRole(UserRole.Administrator);
+        if (originals == null) GetAllUsers();
+        var account = originals.SingleOrDefault(x => x.Id == userId);
+        return account == null ? null : ToUser(account);
+    }
+
+    private Account Original(int id)
+    {
+        var user = GetUser(id);
+        if (user == null) throw new DBConcurrencyException("Account unavailable. Refresh the list.");
+        return FromUser(user);
+    }
+
+    /// <summary>Saves the role and identity in the same transaction.</summary>
+    public bool CreateUser(User user)
+    {
+        var item = FromUser(user);
+        if (string.IsNullOrEmpty(user.PasswordHash)) throw new ArgumentException("A password is required.");
+        SaveAccount(item, null, user.PasswordHash);
+        user.PasswordHash = null;
+        originals = null;
+        return true;
+    }
+
+    /// <summary>Preserves the existing role, adviser assignment and any unchanged password.</summary>
+    public bool UpdateUser(User user)
+    {
+        var item = FromUser(user);
+        var original = Original(item.Id);
+        if (original.Student != item.Student) throw new ArgumentException("Account roles cannot be changed.");
+        SaveAccount(item, original, user.PasswordHash);
+        user.PasswordHash = null;
+        originals = null;
+        return true;
+    }
+
+    /// <summary>Deletes only accounts without dependent records.</summary>
+    public bool DeleteUser(int userId)
+    {
+        DeleteAccount(Original(userId));
+        originals = null;
+        return true;
+    }
+
+    /// <summary>Checks the proposed adviser is still active at save time.</summary>
+    public bool AssignAdvisee(int adviserId, int studentId)
+    {
+        var student = Original(studentId);
+        if (!student.Student) throw new ArgumentException("Select a student.");
+        AssignStudent(student, adviserId);
+        originals = null;
+        return true;
+    }
+
+    /// <summary>Only removes the assignment the administrator actually reviewed.</summary>
+    public bool UnassignAdvisee(int adviserId, int studentId)
+    {
+        var student = Original(studentId);
+        if (!student.Student || student.Adviser != adviserId)
+            throw new DBConcurrencyException("The adviser assignment has changed.");
+        AssignStudent(student, null);
+        originals = null;
+        return true;
+    }
+
+    // Each operation gets a fresh, short-lived DataSet. Changes are discarded on rollback.
+    private void WithAccounts(Action<SCAISDataSet,UserTableAdapter,StudentTableAdapter,AdviserTableAdapter> work,
+                              int? editingId = null)
+    {
+        AuthenticatedUserContext.RequireRole(UserRole.Administrator);
+        using (var scope = new System.Transactions.TransactionScope(
+            System.Transactions.TransactionScopeOption.RequiresNew,
+            new System.Transactions.TransactionOptions {
+                IsolationLevel = System.Transactions.IsolationLevel.Serializable,
+                Timeout = TimeSpan.FromSeconds(45) }))
+        using (var data = new SCAISDataSet())
+        using (var usersTA = new UserTableAdapter())
+        using (var studentsTA = new StudentTableAdapter())
+        using (var advisersTA = new AdviserTableAdapter())
+        using (var specializationsTA = new SpecializationTableAdapter())
+        using (var connection = usersTA.Connection)
+        {
+            if (!new System.Data.SqlClient.SqlConnectionStringBuilder(connection.ConnectionString).Enlist)
+                throw new InvalidOperationException("Enable transaction enlistment on the DataSet connection.");
+            studentsTA.Connection = advisersTA.Connection = specializationsTA.Connection = connection;
+            connection.Open();
+            // Only a subset of the full application DataSet is populated.
+            data.EnforceConstraints = false;
+            usersTA.FillManagedAccounts(data.User,AuthenticatedUserContext.CurrentUserId,editingId);
+            studentsTA.Fill(data.Student);
+            advisersTA.Fill(data.Adviser);
+            specializationsTA.Fill(data.Specialization);
+            work(data,usersTA,studentsTA,advisersTA);
+            scope.Complete();
+        }
+    }
+
+    private static Account MapAccount(DataRow user,DataRow student)
+    {
+        return new Account {
+            Id=(int)user["UserID"], Name=(string)user["FullName"],
+            Email=(string)user["Email"], Active=(bool)user["IsActive"],
+            Student=student!=null,
+            Adviser=student==null ? null : student["AdviserID"] as int?,
+            Major=student==null ? null : student["SpecializationID"] as int?
+        };
+    }
+
+    /// <summary>Loads managed accounts and specialization choices from the same database snapshot.</summary>
+    public List<User> GetAllUsers()
+    {
+        WithAccounts((data,u,s,a)=>{
+            var studentRows=data.Student.Rows.Cast<DataRow>().ToDictionary(r=>(int)r["StudentID"]);
+            originals = data.User.Rows.Cast<DataRow>().Select(r=>{
+                DataRow student;
+                studentRows.TryGetValue((int)r["UserID"],out student);
+                return MapAccount(r,student);
+            }).OrderBy(x=>x.Name).ThenBy(x=>x.Id).ToList();
+            Majors = data.Specialization.Rows.Cast<DataRow>().OrderBy(r=>r["Name"].ToString())
+                .ToDictionary(r=>(int)r["SpecializationID"],r=>r["Name"].ToString());
+        });
+        return originals.Select(ToUser).ToList();
+    }
+
+    private static DataRow Find(DataTable table,string key,int id)
+    {
+        return table.Rows.Cast<DataRow>().SingleOrDefault(r=>(int)r[key]==id);
+    }
+
+    private static DataRow CheckOriginal(SCAISDataSet data,Account original)
+    {
+        DataRow row=Find(data.User,"UserID",original.Id);
+        if(row!=null)
+        {
+            Account current=MapAccount(row,Find(data.Student,"StudentID",original.Id));
+            if(current.Name==original.Name && current.Email==original.Email &&
+               current.Active==original.Active && current.Student==original.Student &&
+               current.Major==original.Major && current.Adviser==original.Adviser) return row;
+        }
+        throw new DBConcurrencyException("Account changed. Refresh the list before trying again.");
+    }
+
+    private static void Persist(int count)
+    {
+        if(count!=1) throw new DBConcurrencyException("The change could not be saved. Refresh and try again.");
+    }
+
+    private void SaveAccount(Account item,Account original,string hash)
+    {
+        WithAccounts((data,u,s,a)=>{
+            u.CheckUniqueAccount(item.Id,item.Email,original==null);
+            DataRow row = original==null ? data.User.NewRow() : CheckOriginal(data,original);
+            if(original==null) row["UserID"]=item.Id;
+            row["FullName"]=item.Name;
+            row["Email"]=item.Email;
+            row["IsActive"]=item.Active;
+            if(hash!=null) row["PasswordHash"]=hash;
+            if(original==null) data.User.Rows.Add(row);
+            if(!item.Student && original!=null && original.Active && !item.Active &&
+                data.Student.Rows.Cast<DataRow>().Any(r=>r["AdviserID"] as int? == item.Id))
+                throw new DBConcurrencyException("Reassign the adviser's students before deactivation.");
+            if(row.RowState!=DataRowState.Unchanged) Persist(u.Update(data.User));
+            if(item.Student)
+            {
+                if(!item.Major.HasValue || Find(data.Specialization,"SpecializationID",item.Major.Value)==null)
+                    throw new DBConcurrencyException("Select an existing specialization.");
+                DataRow student = original==null ? data.Student.NewRow() : Find(data.Student,"StudentID",item.Id);
+                if(original==null)
+                {
+                    student["StudentID"]=item.Id;
+                    student["AdviserID"]=DBNull.Value;
+                }
+                student["SpecializationID"]=item.Major.Value;
+                if(original==null) data.Student.Rows.Add(student);
+                if(student.RowState!=DataRowState.Unchanged) Persist(s.Update(data.Student));
+            }
+            else if(original==null)
+            {
+                DataRow adviser=data.Adviser.NewRow();
+                adviser["AdviserID"]=item.Id;
+                data.Adviser.Rows.Add(adviser);
+                Persist(a.Update(data.Adviser));
+            }
+        },original==null ? (int?)null : original.Id);
+    }
+
+    private void AssignStudent(Account student,int? adviser)
+    {
+        WithAccounts((data,u,s,a)=>{
+            CheckOriginal(data,student);
+            if(adviser.HasValue)
+            {
+                var user=Find(data.User,"UserID",adviser.Value);
+                if(user==null || !(bool)user["IsActive"] || Find(data.Adviser,"AdviserID",adviser.Value)==null)
+                    throw new DBConcurrencyException("Select an active adviser.");
+            }
+            var row=Find(data.Student,"StudentID",student.Id);
+            row["AdviserID"]=(object)adviser??DBNull.Value;
+            Persist(s.Update(data.Student));
+        });
+    }
+
+    private void DeleteAccount(Account item)
+    {
+        WithAccounts((data,u,s,a)=>{
+            DataRow user=CheckOriginal(data,item);
+            u.CheckRemoval(item.Id,item.Student);
+            if(item.Student)
+            {
+                Find(data.Student,"StudentID",item.Id).Delete();
+                Persist(s.Update(data.Student));
+            }
+            else
+            {
+                Find(data.Adviser,"AdviserID",item.Id).Delete();
+                Persist(a.Update(data.Adviser));
+            }
+            user.Delete();
+            Persist(u.Update(data.User));
+        },item.Id);
+    }
+
+
 }
