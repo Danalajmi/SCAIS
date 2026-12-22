@@ -51,6 +51,7 @@
             this.cmbShow = new System.Windows.Forms.ComboBox();
             this.lblCategory = new System.Windows.Forms.Label();
             this.cmbCategory = new System.Windows.Forms.ComboBox();
+            this.pnlCourseDetails = new System.Windows.Forms.Panel();
             this.dgvCourses = new System.Windows.Forms.DataGridView();
             this.colCode = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colCourse = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -70,7 +71,7 @@
             // 
             this.pnlSidebar.BackColor = System.Drawing.Color.FromArgb(16, 36, 57);
             this.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left;
-            this.pnlSidebar.Size = new System.Drawing.Size(230, 703);
+            this.pnlSidebar.Size = new System.Drawing.Size(230, 780);
             this.pnlSidebar.Name = "pnlSidebar";
             this.pnlSidebar.TabIndex = 0;
             // 
@@ -260,7 +261,7 @@
             // 
             this.pnlContent.BackColor = System.Drawing.Color.FromArgb(242, 245, 248);
             this.pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlContent.Size = new System.Drawing.Size(950, 643);
+            this.pnlContent.Size = new System.Drawing.Size(950, 720);
             this.pnlContent.Name = "pnlContent";
             this.pnlContent.TabIndex = 2;
             // 
@@ -369,7 +370,11 @@
             this.dgvCourses.RowHeadersWidth = 51;
             this.dgvCourses.RowTemplate.Height = 26;
             this.dgvCourses.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvCourses.Size = new System.Drawing.Size(886, 396);
+            this.dgvCourses.Size = new System.Drawing.Size(590, 470);
+            this.pnlCourseDetails.Name = "pnlCourseDetails";
+            this.pnlCourseDetails.BackColor = System.Drawing.Color.White;
+            this.pnlCourseDetails.Location = new System.Drawing.Point(642, 154);
+            this.pnlCourseDetails.Size = new System.Drawing.Size(276, 470);
             this.dgvCourses.Name = "dgvCourses";
             this.dgvCourses.TabIndex = 11;
             this.dgvCourses.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
@@ -383,7 +388,7 @@
             // colCode
             // 
             this.colCode.HeaderText = "Code";
-            this.colCode.MinimumWidth = 6;
+            this.colCode.MinimumWidth = 68;
             this.colCode.Name = "colCode";
             this.colCode.DataPropertyName = "CourseCode";
             this.colCode.ReadOnly = true;
@@ -401,7 +406,7 @@
             // colCategory
             // 
             this.colCategory.HeaderText = "Category";
-            this.colCategory.MinimumWidth = 6;
+            this.colCategory.MinimumWidth = 88;
             this.colCategory.Name = "colCategory";
             this.colCategory.DataPropertyName = "Category";
             this.colCategory.ReadOnly = true;
@@ -410,7 +415,7 @@
             // colCredits
             // 
             this.colCredits.HeaderText = "Credits";
-            this.colCredits.MinimumWidth = 6;
+            this.colCredits.MinimumWidth = 60;
             this.colCredits.Name = "colCredits";
             this.colCredits.DataPropertyName = "Credits";
             this.colCredits.ReadOnly = true;
@@ -440,7 +445,7 @@
             this.lblMessage.BackColor = System.Drawing.Color.Transparent;
             this.lblMessage.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblMessage.ForeColor = System.Drawing.Color.FromArgb(80, 99, 121);
-            this.lblMessage.Location = new System.Drawing.Point(32, 566);
+            this.lblMessage.Location = new System.Drawing.Point(32, 640);
             this.lblMessage.Size = new System.Drawing.Size(640, 40);
             this.lblMessage.Text = "";
             this.lblMessage.Name = "lblMessage";
@@ -451,7 +456,7 @@
             this.btnGoSelection.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnGoSelection.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnGoSelection.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnGoSelection.Location = new System.Drawing.Point(718, 566);
+            this.btnGoSelection.Location = new System.Drawing.Point(718, 640);
             this.btnGoSelection.Size = new System.Drawing.Size(200, 42);
             this.btnGoSelection.Text = "Select courses";
             this.btnGoSelection.UseVisualStyleBackColor = false;
@@ -480,16 +485,17 @@
             this.pnlContent.Controls.Add(this.cmbShow);
             this.pnlContent.Controls.Add(this.lblCategory);
             this.pnlContent.Controls.Add(this.cmbCategory);
+            this.pnlContent.Controls.Add(this.pnlCourseDetails);
             this.pnlContent.Controls.Add(this.dgvCourses);
             this.pnlContent.Controls.Add(this.lblMessage);
             this.pnlContent.Controls.Add(this.btnGoSelection);
             // 
             // EligibleCoursesForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.FromArgb(242, 245, 248);
-            this.ClientSize = new System.Drawing.Size(1180, 703);
+            this.ClientSize = new System.Drawing.Size(1180, 780);
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlSidebar);
@@ -534,6 +540,7 @@
         private System.Windows.Forms.ComboBox cmbShow;
         private System.Windows.Forms.Label lblCategory;
         private System.Windows.Forms.ComboBox cmbCategory;
+        private System.Windows.Forms.Panel pnlCourseDetails;
         private System.Windows.Forms.DataGridView dgvCourses;
         private System.Windows.Forms.DataGridViewTextBoxColumn colCode;
         private System.Windows.Forms.DataGridViewTextBoxColumn colCourse;
