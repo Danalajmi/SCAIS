@@ -181,6 +181,7 @@ namespace SCAIS
                 : dgvAdvisees.AlternatingRowsDefaultCellStyle.BackColor;
             using (var fill = new SolidBrush(background))
                 e.Graphics.FillRectangle(fill, e.CellBounds);
+            e.Paint(e.CellBounds, DataGridViewPaintParts.Border);
             var box = new Rectangle(e.CellBounds.Left + 15, e.CellBounds.Top + 5,
                 Math.Min(144, e.CellBounds.Width - 30), e.CellBounds.Height - 11);
             var state = e.Graphics.Save();

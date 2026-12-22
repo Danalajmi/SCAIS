@@ -58,7 +58,10 @@ namespace SCAIS
         internal static void Row(Panel row)
         {
             row.BackColor = Color.White;
-            row.Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Rule });
+            var divider = new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Rule };
+            row.Controls.Add(divider);
+            // Full-height labels overlap the last pixel of the row.
+            divider.BringToFront();
         }
 
         /// <summary>Preserves binding, checkbox behaviour, column widths and custom status renderers.</summary>

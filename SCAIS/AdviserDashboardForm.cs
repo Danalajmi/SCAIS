@@ -556,6 +556,7 @@ namespace SCAIS
                 : (e.RowIndex % 2 == 0 ? Color.White : Color.FromArgb(248, 250, 252));
             using (var fill = new SolidBrush(background))
                 e.Graphics.FillRectangle(fill, e.CellBounds);
+            e.Paint(e.CellBounds, DataGridViewPaintParts.Border);
             string actionText = Convert.ToString(e.FormattedValue);
             if (actionText == "-" || string.IsNullOrWhiteSpace(actionText))
             {
