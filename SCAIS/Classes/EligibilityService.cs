@@ -767,7 +767,7 @@ public class EligibilityService
 		const string queryTemplate = @"
             WITH PlanContext AS
             (
-                SELECT cp.CoursePlanID, cp.StudentID, cp.SemesterID
+                SELECT cp.CoursePlanID, cp.StudentID, cp.SemesterID, assignedStudent.SpecializationID
                 FROM CoursePlan cp
                 INNER JOIN Student assignedStudent
                     ON assignedStudent.StudentID = cp.StudentID
@@ -782,6 +782,13 @@ public class EligibilityService
                     )
                 )
                 AND (@SemesterID IS NULL OR cp.SemesterID = @SemesterID)
+            ),
+            CurriculumCourses AS
+            (
+                SELECT DISTINCT cc.CourseID
+                FROM PlanContext contextPlan
+                INNER JOIN Curriculum cur ON cur.SpecializationID = contextPlan.SpecializationID
+                INNER JOIN CurriculumCourse cc ON cc.CurriculumID = cur.CurriculumID
             ),
             RequestedOfferings AS
             (
@@ -854,6 +861,8 @@ public class EligibilityService
                 CONCAT(course.CourseCode, ' - ', ISNULL(course.Title, '')) AS CourseName,
                 course.CreditHours AS Credits,
                 CASE
+                    WHEN curriculumCourse.CourseID IS NULL
+                        THEN 'Outside the student''s curriculum'
                     WHEN ISNULL(offering.IsAvailable, 0) = 0
                         OR offering.SemesterID <> offering.PlanSemesterID
                         THEN 'Offering unavailable'
@@ -875,6 +884,8 @@ public class EligibilityService
                     ELSE 'Passed'
                 END AS Validation
             FROM OfferingsToValidate offering
+            LEFT JOIN CurriculumCourses curriculumCourse
+                ON curriculumCourse.CourseID = offering.CourseID
             LEFT JOIN Course course
                 ON course.CourseID = offering.CourseID
             OUTER APPLY
@@ -954,6 +965,8 @@ public class EligibilityService
                 )
                 ORDER BY requiredCourse.CourseCode
             ) missingCorequisite
+            -- Hide unrelated recommendations, but keep invalid plan rows visible for removal.
+            WHERE @IncludeCandidates = 0 OR curriculumCourse.CourseID IS NOT NULL
             ORDER BY course.CourseCode";
 
 		string query = string.Format(
