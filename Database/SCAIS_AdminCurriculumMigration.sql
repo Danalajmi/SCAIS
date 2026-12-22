@@ -1,3 +1,7 @@
+-- Retired: use Migrate_Curriculum_Placements.sql for the team's current database.
+-- This guard prevents the older sequential RecommendedTerm schema from being applied.
+THROW 50001, 'This curriculum migration is retired. Use Migrate_Curriculum_Placements.sql instead.', 1;
+
 /*
   Add the optional scheduling attributes used by the administrator curriculum editor.
   Run on the intended SCAIS database; safe to run again. No data is deleted,

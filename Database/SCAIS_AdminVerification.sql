@@ -19,7 +19,33 @@ FROM dbo.CourseOffering GROUP BY CourseID,SemesterID HAVING COUNT(*)>1;
 SELECT CourseID,RelatedCourseID,RequirementType
 FROM dbo.CourseRequirement WHERE CourseID=RelatedCourseID;
 
--- These fields are NULL for old unplanned curriculum rows by design.
-SELECT COL_LENGTH('dbo.CurriculumCourse','RecommendedTerm') AS RecommendedTermBytes,
-       COL_LENGTH('dbo.CurriculumCourse','PrecedingCourseID') AS PrecedingCourseBytes,
-       COL_LENGTH('dbo.CurriculumCourse','RequirementCategory') AS RequirementCategoryBytes;
+-- All three placement columns must be present and non-nullable.
+SELECT OBJECT_NAME(object_id) AS TableName, name AS ColumnName, is_nullable
+FROM sys.columns
+WHERE (object_id=OBJECT_ID('dbo.Curriculum') AND name='DurationYears')
+   OR (object_id=OBJECT_ID('dbo.CurriculumCourse') AND name IN ('RecommendedYear','RecommendedTerm'));
+
+IF COL_LENGTH('dbo.Curriculum','DurationYears') IS NOT NULL
+ AND COL_LENGTH('dbo.CurriculumCourse','RecommendedYear') IS NOT NULL
+ AND COL_LENGTH('dbo.CurriculumCourse','RecommendedTerm') IS NOT NULL
+BEGIN
+    EXEC sys.sp_executesql N'
+        SELECT cu.SpecializationID,cu.DurationYears,cc.CourseID,c.CourseCode,
+               cc.RecommendedYear,cc.RecommendedTerm,c.CreditHours
+        FROM dbo.Curriculum cu LEFT JOIN dbo.CurriculumCourse cc ON cc.CurriculumID=cu.CurriculumID
+        LEFT JOIN dbo.Course c ON c.CourseID=cc.CourseID
+        ORDER BY cu.SpecializationID,cc.RecommendedYear,cc.RecommendedTerm,c.CourseCode;
+
+        -- Invalid placements should be empty; prerequisite conflicts are reported for review.
+        SELECT cu.SpecializationID,cc.CourseID,cc.RecommendedYear,cc.RecommendedTerm
+        FROM dbo.CurriculumCourse cc JOIN dbo.Curriculum cu ON cu.CurriculumID=cc.CurriculumID
+        WHERE cc.RecommendedYear NOT BETWEEN 1 AND cu.DurationYears OR cc.RecommendedTerm NOT IN (1,2);
+
+        SELECT cu.SpecializationID, dependent.CourseID, prior.CourseID AS PrerequisiteCourseID
+        FROM dbo.CurriculumCourse dependent
+        JOIN dbo.Curriculum cu ON cu.CurriculumID=dependent.CurriculumID
+        JOIN dbo.CourseRequirement r ON r.CourseID=dependent.CourseID AND r.RequirementType=''Prerequisite''
+        JOIN dbo.CurriculumCourse prior ON prior.CurriculumID=dependent.CurriculumID AND prior.CourseID=r.RelatedCourseID
+        WHERE prior.RecommendedYear>dependent.RecommendedYear OR
+              (prior.RecommendedYear=dependent.RecommendedYear AND prior.RecommendedTerm>=dependent.RecommendedTerm);';
+END

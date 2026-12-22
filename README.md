@@ -6,6 +6,28 @@ The curriculum year and term are planning guidance, not eligibility rules.
 The seed's two-year durations and placements are approved development examples,
 not the official BIT curriculum.
 
+### Administrator setup
+
+After building SCAIS, stop the program and run the following from the repository
+root in Windows PowerShell:
+
+```powershell
+.\Database\ConfigureCurriculumPlacements.ps1
+```
+
+The helper reads the built executable's actual connection string, identifies the
+attached file, asks for confirmation, verifies a SQL Server backup in Documents,
+then runs the team's existing migration. It stops if the schema is already
+installed, partial or from the retired migration. It never reseeds the database.
+If extra test curriculum records require a mapping, review them before adding
+explicit placements; the team migration rolls back rather than guessing.
+
+Do not execute `SCAIS_AdminCurriculumMigration.sql` (the retired sequential-term
+migration). A source MDF can overwrite a runtime MDF after a Clean/Rebuild; keep
+the verified backup and check the connection before rerunning the helper.
+
+### Manual migration
+
 On Windows, back up the existing database first. In SQL Server Management
 Studio, connect to `(localdb)\MSSQLLocalDB` and select the database used by
 the application. Open `Database/Migrate_Curriculum_Placements.sql`, verify the
@@ -47,3 +69,15 @@ and TableAdapters in the Visual Studio designer before using those write paths;
 do not treat the old adapters as supporting the new fields. Existing progress,
 dashboard and eligibility queries continue to use their existing columns and
 do not apply the placement guidance as an eligibility requirement.
+
+
+### Administrator curriculum flow
+
+Catalog specialization links determine eligible choices, while curriculum
+membership determines recommended placements. Adding a link does not
+automatically schedule a course. Removing a placement does not delete the course
+or its track link. Course category and credits are read from the catalog. Changes
+to a semester are staged until Save curriculum. Add year persists its empty
+semesters immediately; cancel discards only the current semester's unsaved edits.
+Published offerings are a calendar-year filter and do not change eligibility
+or recommended study placements.

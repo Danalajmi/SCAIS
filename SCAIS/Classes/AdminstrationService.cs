@@ -115,36 +115,36 @@ public class AdminstrationService
                 throw new InvalidOperationException("Another course already uses this course code.");
 
             int savedId = course.CourseId;
+            Course originalCourse = savedId > 0 ? db.GetCourse(savedId) : null;
             if (savedId <= 0) savedId = db.InsertCourse(course);
             else db.UpdateCourse(course);
 
             if (pre != null || co != null)
                 ReplaceRules(db, savedId, pre, co);
 
-            // Track-specific selections describe explicit memberships. Shared,
-            // unlinked core/elective entries are not removed by catalog editing.
+            // Catalog track eligibility and study placements are separate concerns.
             if (tracks != null)
             {
                 if (course.Category == CourseCategory.Core && tracks.Count > 0)
-                    throw new ArgumentException("Core courses are shared. Add them through each track's curriculum instead of a track-specific link.");
+                    throw new ArgumentException("Core courses are shared. Add them through the curriculum.");
                 foreach (int track in tracks)
                     if (!db.SpecializationExists(track)) throw new ArgumentException("A selected specialization no longer exists.");
 
                 List<int> previous = db.TrackIds(savedId);
+                List<int> scheduled = db.CurriculumTracks(savedId);
+                bool eligibilityChanged=originalCourse==null || originalCourse.Category!=course.Category ||
+                    !new HashSet<int>(previous).SetEquals(tracks);
+                foreach (int track in scheduled)
+                {
+                    bool relevant = course.Category == CourseCategory.Core || tracks.Contains(track) ||
+                        (course.Category == CourseCategory.Elective && tracks.Count == 0);
+                    if (eligibilityChanged && !relevant)
+                        throw new InvalidOperationException("This course belongs to a curriculum that would no longer be eligible. Remove its placement first.");
+                }
                 foreach (int removed in previous.Except(tracks))
-                {
-                    if (db.CurriculumEntries(removed).Any(e => e.PrecedingCourseId == savedId))
-                        throw new InvalidOperationException("This course precedes another curriculum entry. Update that sequence before removing its track assignment.");
-                    db.RemoveCurriculumEntry(removed, savedId);
-                }
+                    db.RemoveTrackLink(removed, savedId);
                 foreach (int added in tracks.Except(previous))
-                {
-                    AdminCurriculumEntry membership = db.CurriculumEntries(added).FirstOrDefault(e => e.CourseId == savedId)
-                        ?? new AdminCurriculumEntry { SpecializationId = added, CourseId = savedId };
-                    membership.Category = course.Category;
-                    db.SaveCurriculumEntry(membership);
                     db.AddTrackLink(added, savedId);
-                }
             }
             return savedId;
         });
@@ -205,6 +205,22 @@ public class AdminstrationService
             proposed.Add(Rule(id, courseId, RequirementType.Corequisite));
         }
         ValidateRequirements(proposed);
+        // A newly introduced prerequisite must not contradict existing study placements.
+        if (db.HasCurriculumFields())
+        {
+            List<int> addedPrerequisites=pre.Except(original.Where(r=>r.CourseId==courseId &&
+                r.Type==RequirementType.Prerequisite).Select(r=>r.RelatedCourseId)).ToList();
+            if (addedPrerequisites.Count>0)
+                foreach (int track in db.CurriculumTracks(courseId))
+                {
+                    List<AdminCurriculumEntry> entries=db.CurriculumEntries(track);
+                    AdminCurriculumEntry dependent=entries.First(e=>e.CourseId==courseId);
+                    if (entries.Any(e=>addedPrerequisites.Contains(e.CourseId) &&
+                        e.StudyOrder.Value>=dependent.StudyOrder.Value))
+                        throw new ArgumentException("A new prerequisite conflicts with an existing curriculum sequence. Move the prerequisite earlier before saving the rule.");
+                }
+        }
+
 
         foreach (CourseRequirement old in original)
             if (!proposed.Any(n => SameRule(n, old))) db.DeleteRequirement(old.RequirementId);
@@ -365,7 +381,12 @@ public class AdminstrationService
         {
             if (db.SpecializationNameExists(specialization.Name,specialization.SpecializationId))
                 throw new ArgumentException("A specialization with this name already exists.");
-            if (specialization.SpecializationId<=0) return db.InsertSpecialization(specialization);
+            if (specialization.SpecializationId<=0)
+            {
+                int newId=db.InsertSpecialization(specialization);
+                if (db.HasCurriculumFields()) db.EnsureCurriculum(newId);
+                return newId;
+            }
             db.UpdateSpecialization(specialization);
             return specialization.SpecializationId;
         });
@@ -395,87 +416,155 @@ public class AdminstrationService
         return repository.Read(db=>db.CurriculumEntries(specializationId));
     }
 
-    public void SaveCurriculumEntry(AdminCurriculumEntry entry)
+    public AdminCurriculumPlan GetCurriculumPlan(int specializationId)
     {
-        if (entry==null || entry.SpecializationId<=0 || entry.CourseId<=0)
-            throw new ArgumentException("Select a specialization and course.");
-        if (!Enum.IsDefined(typeof(CourseCategory),entry.Category))
-            throw new ArgumentException("Select a requirement category.");
-        if (entry.RecommendedTerm.HasValue && (entry.RecommendedTerm.Value<1 || entry.RecommendedTerm.Value>8))
-            throw new ArgumentException("Recommended term must be between 1 and 8.");
-        if (entry.PrecedingCourseId==entry.CourseId)
-            throw new ArgumentException("A course cannot precede itself.");
-
-        repository.Write(db=>
+        return repository.Read(db =>
         {
-            Course course=db.GetCourse(entry.CourseId);
-            if (course==null || !db.SpecializationExists(entry.SpecializationId))
-                throw new ArgumentException("The selected course or specialization no longer exists.");
-            if (!db.HasCurriculumFields() &&
-                (entry.Category!=course.Category || entry.RecommendedTerm.HasValue || entry.PrecedingCourseId.HasValue))
-                throw new InvalidOperationException("Apply SCAIS_AdminCurriculumMigration.sql to store per-track category, term and preceding course.");
+            Specialization track=db.GetSpecialization(specializationId);
+            if (track==null) throw new InvalidOperationException("The specialization no longer exists.");
+            return new AdminCurriculumPlan
+            {
+                SpecializationId=specializationId, SpecializationName=track.Name,
+                Entries=db.CurriculumEntries(specializationId),
+                Catalog=db.CurriculumCatalog(specializationId),
+                AcademicYears=db.AcademicYears().Rows.Cast<DataRow>()
+                    .Select(row=>Convert.ToString(row["AcademicYear"])).ToList(),
+                Offerings=db.CurriculumOfferings(),
+                DurationYears=db.CurriculumDuration(specializationId),
+                SchedulingSupported=db.HasCurriculumFields()
+            };
+        });
+    }
 
-            List<AdminCurriculumEntry> entries=db.CurriculumEntries(entry.SpecializationId).Where(e=>e.CourseId!=entry.CourseId).ToList();
-            entry.PrerequisiteIds.Clear();
-            entry.PrerequisiteIds.AddRange(db.Requirements().Where(r=>r.CourseId==entry.CourseId && r.Type==RequirementType.Prerequisite)
-                .Select(r=>r.RelatedCourseId));
-            entries.Add(entry);
-            ValidateCurriculum(entries);
-            db.SaveCurriculumEntry(entry);
+    private static void RequirePlacementSchema(AdminManagementRepository.Session db)
+    {
+        if (!db.HasCurriculumFields())
+            throw new InvalidOperationException("Apply the team's Migrate_Curriculum_Placements.sql before editing curriculum placements.");
+    }
+
+    public void AddCurriculumYear(int specializationId)
+    {
+        repository.Write(db =>
+        {
+            RequirePlacementSchema(db);
+            if (!db.SpecializationExists(specializationId))
+                throw new ArgumentException("Select a valid specialization.");
+            int years=db.CurriculumDuration(specializationId);
+            if (years>=AdminCurriculumPlan.MaxYears)
+                throw new InvalidOperationException("The curriculum duration cannot be increased further.");
+            db.SetCurriculumDuration(specializationId,years+1);
             return true;
         });
     }
 
-    private static void ValidateCurriculum(List<AdminCurriculumEntry> entries)
+    private static bool SameCurriculumValues(AdminCurriculumEntry first,AdminCurriculumEntry second)
     {
-        Dictionary<int,AdminCurriculumEntry> byId=entries.ToDictionary(e=>e.CourseId);
-        Dictionary<int,List<int>> edges=new Dictionary<int,List<int>>();
-        foreach (AdminCurriculumEntry entry in entries)
-        {
-            List<int> dependencies=entry.PrerequisiteIds.Where(byId.ContainsKey).ToList();
-            if (entry.PrecedingCourseId.HasValue)
-            {
-                int preceding=entry.PrecedingCourseId.Value;
-                if (!byId.ContainsKey(preceding) || preceding==entry.CourseId)
-                    throw new ArgumentException("The preceding course must be a different course in the same curriculum.");
-                if (!dependencies.Contains(preceding)) dependencies.Add(preceding);
-            }
-            foreach (int id in dependencies)
-            {
-                int? prior=byId[id].RecommendedTerm;
-                if (entry.RecommendedTerm.HasValue && prior.HasValue && prior.Value>=entry.RecommendedTerm.Value)
-                    throw new ArgumentException("A prerequisite or preceding course must be planned before its dependent course.");
-            }
-            edges.Add(entry.CourseId,dependencies);
-        }
-        EnsureAcyclic(edges,"The curriculum would contain a circular sequence.");
+        return first.Category==second.Category && first.RecommendedYear==second.RecommendedYear &&
+            first.RecommendedTerm==second.RecommendedTerm;
     }
 
-    public bool RemoveCurriculumEntry(int specializationId, int courseId)
+    // Validate the final curriculum and write only changed placements in a single transaction.
+    private static void SavePlan(AdminManagementRepository.Session db,int specializationId,
+        List<AdminCurriculumEntry> current,List<AdminCurriculumEntry> proposed)
     {
-        return repository.Write(db=>
+        RequirePlacementSchema(db);
+        if (!db.SpecializationExists(specializationId))
+            throw new ArgumentException("The specialization no longer exists.");
+        if (proposed.Any(e=>e==null || e.SpecializationId!=specializationId))
+            throw new ArgumentException("Invalid curriculum plan.");
+        CheckIds(proposed.Select(e=>e.CourseId),"Curriculum courses");
+        Dictionary<int,AdminCurriculumEntry> before=current.ToDictionary(e=>e.CourseId);
+        Dictionary<int,AdminCurriculumEntry> after=proposed.ToDictionary(e=>e.CourseId);
+        Dictionary<int,AdminCurriculumCourseOption> catalog=db.CurriculumCatalog(specializationId).ToDictionary(c=>c.CourseId);
+        Curriculum curriculum=new Curriculum(db.CurriculumDuration(specializationId)) { SpecializationId=specializationId };
+        foreach (AdminCurriculumEntry entry in proposed)
         {
-            if (db.CurriculumEntries(specializationId).Any(e=>e.PrecedingCourseId==courseId))
-                throw new InvalidOperationException("This entry is a preceding course for another curriculum entry. Update that sequence first.");
+            AdminCurriculumCourseOption option;
+            if (!catalog.TryGetValue(entry.CourseId,out option) || (!before.ContainsKey(entry.CourseId) && !option.RelevantToTrack))
+                throw new ArgumentException("Select a catalog course eligible for this specialization.");
+            if (entry.Category!=option.Category)
+                throw new InvalidOperationException("The catalog category changed. Reopen the curriculum before saving.");
+            if (!entry.RecommendedYear.HasValue || !entry.RecommendedTerm.HasValue ||
+                entry.RecommendedYear.Value<1 || entry.RecommendedYear.Value>curriculum.DurationYears ||
+                (entry.RecommendedTerm.Value!=1 && entry.RecommendedTerm.Value!=2))
+                throw new ArgumentException("Choose an existing study year and Semester 1 or Semester 2.");
+            // Reuse the domain object's placement rules, not a separate database model.
+            curriculum.AddCourse(new Course { CourseId=entry.CourseId, Category=option.Category,
+                CreditHours=option.CreditHours },entry.RecommendedYear.Value,entry.RecommendedTerm.Value);
+        }
+        // A prerequisite in the same curriculum must be placed before its dependent course.
+        // Existing seed inconsistencies may be repaired incrementally, but a save must not introduce a new one.
+        foreach (CourseRequirement rule in db.Requirements().Where(r=>r.Type==RequirementType.Prerequisite))
+        {
+            AdminCurriculumEntry dependent,prior;
+            if (!after.TryGetValue(rule.CourseId,out dependent) || !after.TryGetValue(rule.RelatedCourseId,out prior)) continue;
+            if (prior.StudyOrder.Value < dependent.StudyOrder.Value) continue;
+            AdminCurriculumEntry oldDependent,oldPrior;
+            bool unchanged=before.TryGetValue(rule.CourseId,out oldDependent) &&
+                before.TryGetValue(rule.RelatedCourseId,out oldPrior) &&
+                oldDependent.StudyOrder==dependent.StudyOrder && oldPrior.StudyOrder==prior.StudyOrder;
+            if (!unchanged)
+                throw new ArgumentException(prior.CourseDisplay+" must be scheduled before "+dependent.CourseDisplay+".");
+        }
+        foreach (AdminCurriculumEntry entry in current.Where(e=>!after.ContainsKey(e.CourseId)))
+            db.RemoveCurriculumEntry(specializationId,entry.CourseId);
+        foreach (AdminCurriculumEntry entry in proposed.Where(e=>!before.ContainsKey(e.CourseId) ||
+            !SameCurriculumValues(before[e.CourseId],e)))
+            db.SaveCurriculumEntry(entry);
+    }
+
+    public void SaveCurriculumPlan(int specializationId,List<AdminCurriculumEntry> original,List<AdminCurriculumEntry> proposed)
+    {
+        if (original==null || proposed==null) throw new ArgumentException("Invalid curriculum plan.");
+        repository.Write(db =>
+        {
+            RequirePlacementSchema(db);
+            List<AdminCurriculumEntry> current=db.CurriculumEntries(specializationId);
+            Dictionary<int,AdminCurriculumEntry> before=current.ToDictionary(e=>e.CourseId);
+            if (current.Count!=original.Count || original.Any(e=>e==null || !before.ContainsKey(e.CourseId) ||
+                !SameCurriculumValues(before[e.CourseId],e)))
+                throw new InvalidOperationException("The curriculum changed since it was opened. Cancel and reopen it before saving.");
+            SavePlan(db,specializationId,current,proposed);
+            return true;
+        });
+    }
+
+    public void SaveCurriculumEntry(AdminCurriculumEntry entry)
+    {
+        if (entry==null || entry.SpecializationId<=0 || entry.CourseId<=0)
+            throw new ArgumentException("Select a specialization and course.");
+        repository.Write(db =>
+        {
+            RequirePlacementSchema(db);
+            List<AdminCurriculumEntry> current=db.CurriculumEntries(entry.SpecializationId);
+            List<AdminCurriculumEntry> proposed=current.Where(e=>e.CourseId!=entry.CourseId).ToList();
+            proposed.Add(entry);
+            SavePlan(db,entry.SpecializationId,current,proposed);
+            return true;
+        });
+    }
+
+    public bool RemoveCurriculumEntry(int specializationId,int courseId)
+    {
+        return repository.Write(db =>
+        {
+            RequirePlacementSchema(db);
             return db.RemoveCurriculumEntry(specializationId,courseId);
         });
     }
 
+    // The original membership-only API cannot infer a study placement. Use SaveCurriculumPlan
+    // for new memberships so the administrator supplies both year and semester.
     public bool CreateCurriculum(int specializationId,List<Course> courses)
     {
         if (courses==null) throw new ArgumentNullException("courses");
-        List<int> ids=CheckIds(courses.Select(c=>c.CourseId),"Curriculum courses");
-        return repository.Write(db=>
+        if (courses.Count!=0) throw new ArgumentException("Use the curriculum editor to select a study year and semester for each course.");
+        return repository.Write(db =>
         {
+            RequirePlacementSchema(db);
             if (!db.SpecializationExists(specializationId)) throw new ArgumentException("Select a valid specialization.");
             if (db.HasCurriculum(specializationId)) return false;
             db.EnsureCurriculum(specializationId);
-            foreach (int id in ids)
-            {
-                Course course=db.GetCourse(id);
-                if (course==null) throw new ArgumentException("A selected course no longer exists.");
-                db.SaveCurriculumEntry(new AdminCurriculumEntry { SpecializationId=specializationId,CourseId=id,Category=course.Category });
-            }
             return true;
         });
     }
@@ -484,34 +573,22 @@ public class AdminstrationService
     {
         if (courses==null) throw new ArgumentNullException("courses");
         List<int> ids=CheckIds(courses.Select(c=>c.CourseId),"Curriculum courses");
-        return repository.Write(db=>
+        return repository.Write(db =>
         {
-            if (!db.SpecializationExists(specializationId)) throw new ArgumentException("Select a valid specialization.");
-            List<AdminCurriculumEntry> old=db.CurriculumEntries(specializationId);
-            if (old.Where(e=>ids.Contains(e.CourseId)).Any(e=>e.PrecedingCourseId.HasValue && !ids.Contains(e.PrecedingCourseId.Value)))
-                throw new InvalidOperationException("A retained entry still references a course being removed.");
-            List<AdminCurriculumEntry> pending=old.Where(e=>!ids.Contains(e.CourseId)).ToList();
-            while (pending.Count>0)
-            {
-                AdminCurriculumEntry leaf=pending.FirstOrDefault(e=>!pending.Any(p=>p.PrecedingCourseId==e.CourseId));
-                if (leaf==null) throw new InvalidOperationException("Resolve the curriculum sequence before removing courses.");
-                db.RemoveCurriculumEntry(specializationId,leaf.CourseId);
-                pending.Remove(leaf);
-            }
-            foreach (int id in ids.Except(old.Select(e=>e.CourseId)))
-            {
-                Course course=db.GetCourse(id);
-                if (course==null) throw new ArgumentException("A selected course no longer exists.");
-                db.SaveCurriculumEntry(new AdminCurriculumEntry { SpecializationId=specializationId,CourseId=id,Category=course.Category });
-            }
+            RequirePlacementSchema(db);
+            List<AdminCurriculumEntry> current=db.CurriculumEntries(specializationId);
+            if (ids.Except(current.Select(e=>e.CourseId)).Any())
+                throw new ArgumentException("Use the curriculum editor to select a study year and semester for new courses.");
+            SavePlan(db,specializationId,current,current.Where(e=>ids.Contains(e.CourseId)).ToList());
             return true;
         });
     }
 
     public bool DeleteCurriculum(int specializationId)
     {
-        return repository.Write(db=>
+        return repository.Write(db =>
         {
+            RequirePlacementSchema(db);
             if (db.CurriculumEntries(specializationId).Count>0)
                 throw new InvalidOperationException("Remove the curriculum entries explicitly before deleting the curriculum.");
             return db.DeleteCurriculum(specializationId);

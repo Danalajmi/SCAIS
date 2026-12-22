@@ -90,6 +90,8 @@ namespace SCAIS
         private void NavigateToSection(string section)
         {
             if (administratorId <= 0) return;
+            if (section != "Specializations" && specializationsForm != null && !specializationsForm.DiscardDraft())
+                return;
 
             pnlContent.SuspendLayout();
             try
@@ -189,6 +191,16 @@ namespace SCAIS
         {
             openUsers = true;
             Close();
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (specializationsForm != null && !specializationsForm.DiscardDraft())
+            {
+                e.Cancel = true;
+                openUsers = false;
+            }
+            base.OnFormClosing(e);
         }
 
         /// <summary>Returns to the selected administrative section with fresh data.</summary>
