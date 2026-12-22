@@ -37,6 +37,16 @@ namespace SCAIS
             }
             InitializeComponent();
             ReportStyle.Sidebar(pnlSidebar);
+            ReportStyle.Card(pnlDetail);
+            ReportStyle.Card(pnlRemarks);
+            AdminManagementUi.RoundButton(btnEditPlan, false);
+            AdminManagementUi.RoundButton(btnDeletePlan, true);
+            AdminManagementUi.RoundButton(btnSignOut, true);
+            CourseDetailsCard.Bind(pnlCourseDetails, dgvPlanCourses, ReportStyle.Blue);
+            colCourse.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            dgvPlanCourses.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
+            lblStatusBadge.SizeChanged += delegate { RoundStatusBadge(); };
+            RoundStatusBadge();
             Shown += delegate { ReportStyle.Table(dgvPlans); ReportStyle.Table(dgvPlanCourses); };
             this.session = session;
             dgvPlans.AutoGenerateColumns = false;
@@ -217,25 +227,26 @@ namespace SCAIS
             }
         }
 
+        /// <summary>Clips the status label to a pill at the current display scale.</summary>
+        private void RoundStatusBadge()
+        {
+            int height = lblStatusBadge.Height;
+            if (height < 2) return;
+            using (var path = AdminManagementUi.RoundedPath(0, 0, lblStatusBadge.Width, height, height / 2))
+                lblStatusBadge.Region = new Region(path);
+        }
+
         /// <summary>Shows the courses, dates and remarks of the selected plan.</summary>
         private void ShowSelectedPlan()
         {
             DataRow plan = GetSelectedRow();
             btnDeletePlan.Enabled = plan != null;
-            bool hasCurrentPlan = false;
-            foreach (DataRow row in plans.Rows)
-            {
-                if (Convert.ToInt32(row["SemesterID"]) == session.SemesterId)
-                {
-                    hasCurrentPlan = true;
-                }
-            }
-
             if (plan == null)
             {
                 lblPlanTitle.Text = "Plan details";
                 lblStatusBadge.Text = "No plan";
                 lblStatusBadge.ForeColor = StudentUi.StatusColor("Draft");
+                lblStatusBadge.BackColor = Color.FromArgb(234, 241, 246);
                 lblAdviser.Text = "Adviser: " + AdviserText();
                 lblDates.Text = string.Empty;
                 dgvPlanCourses.DataSource = null;
@@ -257,6 +268,11 @@ namespace SCAIS
                 Convert.ToString(plan["SemesterName"]);
             lblStatusBadge.Text = StudentUi.StatusText(status);
             lblStatusBadge.ForeColor = StudentUi.StatusColor(status);
+            lblStatusBadge.BackColor = status == "Approved" ? Color.FromArgb(220, 242, 236)
+                : status == "NeedsRevision" ? Color.FromArgb(255, 242, 214)
+                : status == "Rejected" ? Color.FromArgb(253, 231, 228)
+                : status == "Submitted" ? Color.FromArgb(225, 237, 251)
+                : Color.FromArgb(234, 241, 246);
             lblAdviser.Text = "Adviser: " + (plan["AdviserName"] == DBNull.Value
                 ? AdviserText()
                 : Convert.ToString(plan["AdviserName"]));
@@ -265,7 +281,7 @@ namespace SCAIS
 
             DataTable courses = session.Planner.GetStudentPlanCourses(
                 planId,
-                session.StudentId);
+                session.StudentId, includeDetails: true);
             dgvPlanCourses.DataSource = courses;
             int credits = 0;
             foreach (DataRow row in courses.Rows)

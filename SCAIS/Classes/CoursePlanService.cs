@@ -1531,22 +1531,22 @@ public class CoursePlanService : CoursePlanSubject
 	/// CourseCode, CourseTitle, Credits and Category. The StudentID check
 	/// stops a student reading another student's plan.
 	/// </summary>
-	public DataTable GetStudentPlanCourses(int planId, int studentId)
+	public DataTable GetStudentPlanCourses(int planId, int studentId, bool includeDetails = false)
 	{
-		const string query = @"
-            SELECT co.CourseOfferingID, c.CourseCode,
-                   ISNULL(c.Title, '') AS CourseTitle,
-                   ISNULL(c.CreditHours, 0) AS Credits,
-                   ISNULL(c.CourseCategory, '') AS Category
+		string query = @"
+            SELECT co.CourseOfferingID, " + (includeDetails ? EligibilityService.DetailColumns : string.Empty) + @" course.CourseCode,
+                   ISNULL(course.Title, '') AS CourseTitle,
+                   ISNULL(course.CreditHours, 0) AS Credits,
+                   ISNULL(course.CourseCategory, '') AS Category
             FROM CoursePlan cp
             INNER JOIN CoursePlanCourseOffering pco
                 ON pco.CoursePlanID = cp.CoursePlanID
             INNER JOIN CourseOffering co
                 ON co.CourseOfferingID = pco.CourseOfferingID
-            INNER JOIN Course c ON c.CourseID = co.CourseID
+            INNER JOIN Course course ON course.CourseID = co.CourseID
             WHERE cp.CoursePlanID = @CoursePlanID
             AND cp.StudentID = @StudentID
-            ORDER BY c.CourseCode";
+            ORDER BY course.CourseCode";
 
 		DataTable courses = new DataTable();
 		using (SqlConnection connection = new SqlConnection(

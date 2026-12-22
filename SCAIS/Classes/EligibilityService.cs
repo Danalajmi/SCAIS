@@ -16,6 +16,24 @@ using System.Linq;
 /// <summary>Evaluates enrollment and requirement rules for planning and adviser review.</summary>
 public class EligibilityService
 {
+    // Both grids use the course alias. Aggregate each relationship separately to keep
+    // one row per offering and avoid database calls when the highlighted row changes.
+    internal const string DetailColumns = @"
+        course.Description AS CourseDescription,
+        STUFF((SELECT CHAR(10) + related.CourseCode + ' · ' + ISNULL(related.Title, '')
+               FROM CourseRequirement req
+               JOIN Course related ON related.CourseID = req.RelatedCourseID
+               WHERE req.CourseID = course.CourseID AND req.RequirementType = 'Prerequisite'
+               ORDER BY related.CourseCode
+               FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)'), 1, 1, '') AS Prerequisites,
+        STUFF((SELECT CHAR(10) + related.CourseCode + ' · ' + ISNULL(related.Title, '')
+               FROM CourseRequirement req
+               JOIN Course related ON related.CourseID = req.RelatedCourseID
+               WHERE req.CourseID = course.CourseID AND req.RequirementType = 'Corequisite'
+               ORDER BY related.CourseCode
+               FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)'), 1, 1, '') AS Corequisites,
+    ";
+
     private readonly SqlConnection connection;
     private readonly SqlTransaction transaction;
     internal List<string> Issues { get; private set; }
@@ -64,7 +82,7 @@ public class EligibilityService
     {
         if (student == null) throw new ArgumentNullException("student");
         if (semester == null) throw new ArgumentNullException("semester");
-        Options = GetStudentCourseOptions(student.StudentId, semester.SemesterId, null);
+        Options = GetStudentCourseOptions(student.StudentId, semester.SemesterId, null, includeDetails: true);
         var offerings = Options.Rows.Cast<DataRow>()
             .Select(r => new CourseOffering { OfferingId = (int)r["CourseOfferingID"],
                 CourseId = (int)r["CourseID"], SemesterId = semester.SemesterId, IsAvailable = true })
@@ -1220,7 +1238,7 @@ public class EligibilityService
 	public DataTable GetStudentCourseOptions(
 		int studentId,
 		int semesterId,
-		IList<int> selectedOfferingIds)
+		IList<int> selectedOfferingIds, bool includeDetails = false)
 	{
 		using (SqlConnection connection = new SqlConnection(
 			SCAIS.Properties.Settings.Default.SCAISConnectionString))
@@ -1231,12 +1249,12 @@ public class EligibilityService
 				semesterId,
 				selectedOfferingIds,
 				connection,
-				null);
+				null, includeDetails);
 		}
 	}
 
 	/// <summary>
-	/// Same as <see cref="GetStudentCourseOptions(int,int,IList{int})"/> but
+	/// Same as <see cref="GetStudentCourseOptions(int,int,IList{int},bool)"/> but
 	/// runs on an existing connection and transaction so that a plan can be
 	/// validated atomically at the moment it is submitted.
 	/// </summary>
@@ -1245,7 +1263,7 @@ public class EligibilityService
 		int semesterId,
 		IList<int> selectedOfferingIds,
 		SqlConnection connection,
-		SqlTransaction transaction)
+		SqlTransaction transaction, bool includeDetails = false)
 	{
 		if (studentId <= 0)
 		{
@@ -1313,7 +1331,7 @@ public class EligibilityService
             SELECT
                 candidate.CourseOfferingID,
                 candidate.CourseID,
-                course.CourseCode,
+                {1} course.CourseCode,
                 ISNULL(course.Title, '') AS CourseTitle,
                 CONCAT(course.CourseCode, ' - ', ISNULL(course.Title, ''))
                     AS CourseName,
@@ -1430,7 +1448,7 @@ public class EligibilityService
 
 		DataTable results = new DataTable();
 		using (SqlCommand command = new SqlCommand(
-			string.Format(queryTemplate, selected.ToString()),
+			string.Format(queryTemplate, selected.ToString(), includeDetails ? DetailColumns : string.Empty),
 			connection,
 			transaction))
 		using (SqlDataAdapter adapter = new SqlDataAdapter(command))
@@ -1498,7 +1516,7 @@ public class EligibilityService
 
 	/// <summary>
 	/// Checks a chosen set of offerings against the options returned by
-	/// <see cref="GetStudentCourseOptions(int,int,IList{int},SqlConnection,SqlTransaction)"/>
+	/// <see cref="GetStudentCourseOptions(int,int,IList{int},SqlConnection,SqlTransaction,bool)"/>
 	/// and returns one readable message per problem. An empty list means the
 	/// selection can be submitted. Failed prerequisites and corequisites
 	/// block submission; they are never only a warning.

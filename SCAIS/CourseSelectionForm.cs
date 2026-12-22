@@ -52,6 +52,7 @@ namespace SCAIS
             Shown += delegate { ReportStyle.Table(dgvCourses); };
             this.session = session;
             dgvCourses.AutoGenerateColumns = false;
+            CourseDetailsCard.Bind(pnlSelection, dgvCourses, ReportStyle.Blue);
 
             FormClosing += delegate
             {
@@ -220,7 +221,7 @@ namespace SCAIS
             options = eligibilityService.GetStudentCourseOptions(
                 session.StudentId,
                 session.SemesterId,
-                selectedIds);
+                selectedIds, includeDetails: true);
 
             HashSet<int> known = new HashSet<int>();
             foreach (DataRow row in options.Rows)
@@ -340,10 +341,9 @@ namespace SCAIS
             UpdateSummary();
         }
 
-        /// <summary>Updates the selection panel, the message area and the buttons.</summary>
+        /// <summary>Updates plan totals, validation feedback and available actions.</summary>
         private void UpdateSummary()
         {
-            lstSelection.Items.Clear();
             int credits = 0;
             foreach (int id in selectedIds)
             {
@@ -351,10 +351,6 @@ namespace SCAIS
                 {
                     if (Convert.ToInt32(row["CourseOfferingID"]) == id)
                     {
-                        lstSelection.Items.Add(
-                            Convert.ToString(row["CourseCode"]) + " - " +
-                            Convert.ToString(row["CourseTitle"]) + " (" +
-                            Convert.ToString(row["Credits"]) + " cr)");
                         credits += Convert.ToInt32(row["Credits"]);
                         break;
                     }
@@ -364,6 +360,7 @@ namespace SCAIS
             lblTotal.Text = selectedIds.Count + " course(s) \u00b7 " +
                 credits + " credit hours";
 
+            pnlValidation.AutoScrollPosition = Point.Empty;
             if (submitIssues.Length > 0)
             {
                 lblValidation.ForeColor = Color.FromArgb(154, 52, 18);

@@ -29,7 +29,7 @@ namespace SCAIS
             btnModifyPlan.Enabled = false;
             btnRecommendCourses.Enabled = false;
             StyleCourses();
-            Shown += delegate { dgvSubmittedCourses.ClearSelection(); };
+            CourseDetailsCard.Bind(pnlCourseDetails, dgvSubmittedCourses, Color.FromArgb(23, 124, 98));
             StyleNavigation(btnNavDashboard, false);
             StyleNavigation(btnAdviseeReview, true);
             btnNavDashboard.BackColor = pnlSidebar.BackColor;
@@ -218,8 +218,10 @@ namespace SCAIS
                     SELECT
                         co.CourseOfferingID,
                         co.CourseID,
-                        c.CourseCode + ' - ' + c.Title AS CourseName,
-                        c.CreditHours AS Credits,
+                        " + EligibilityService.DetailColumns + @"
+                        course.CourseCode, course.Title AS CourseTitle,
+                        course.CourseCode + ' - ' + course.Title AS CourseName,
+                        course.CreditHours AS Credits,
                         CAST('Not checked' AS varchar(50)) AS Validation,
                         CAST('Pending' AS varchar(50)) AS Decision
 
@@ -235,8 +237,8 @@ namespace SCAIS
                     INNER JOIN CourseOffering co
                         ON pc.CourseOfferingID = co.CourseOfferingID
 
-                    INNER JOIN Course c
-                        ON co.CourseID = c.CourseID
+                    INNER JOIN Course course
+                        ON co.CourseID = course.CourseID
 
                     WHERE cp.CoursePlanID = @CoursePlanID
                     AND cp.AdviserID = @AdviserID
@@ -615,7 +617,9 @@ namespace SCAIS
             colValidation.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             colCourse.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             colDecision.FillWeight = 25;
-            colDecision.MinimumWidth = 180;
+            colCredits.MinimumWidth = 65;
+            colDecision.MinimumWidth = 145;
+            colDecision.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
             grid.RowTemplate.MinimumHeight = 52;
             colDecision.DefaultCellStyle.Padding = new Padding(8, 5, 8, 5);

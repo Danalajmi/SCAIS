@@ -55,9 +55,8 @@
             this.colEligibility = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colOfferingID = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.pnlSelection = new System.Windows.Forms.Panel();
-            this.lblSelectionTitle = new System.Windows.Forms.Label();
-            this.lstSelection = new System.Windows.Forms.ListBox();
             this.lblTotal = new System.Windows.Forms.Label();
+            this.pnlValidation = new System.Windows.Forms.Panel();
             this.lblValidation = new System.Windows.Forms.Label();
             this.lblPlanStatus = new System.Windows.Forms.Label();
             this.lblMessage = new System.Windows.Forms.Label();
@@ -74,7 +73,7 @@
             // 
             this.pnlSidebar.BackColor = System.Drawing.Color.FromArgb(16, 36, 57);
             this.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left;
-            this.pnlSidebar.Size = new System.Drawing.Size(230, 703);
+            this.pnlSidebar.Size = new System.Drawing.Size(230, 780);
             this.pnlSidebar.Name = "pnlSidebar";
             this.pnlSidebar.TabIndex = 0;
             // 
@@ -264,7 +263,7 @@
             // 
             this.pnlContent.BackColor = System.Drawing.Color.FromArgb(242, 245, 248);
             this.pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlContent.Size = new System.Drawing.Size(950, 643);
+            this.pnlContent.Size = new System.Drawing.Size(950, 720);
             this.pnlContent.Name = "pnlContent";
             this.pnlContent.TabIndex = 2;
             // 
@@ -317,7 +316,7 @@
             this.dgvCourses.RowHeadersWidth = 51;
             this.dgvCourses.RowTemplate.Height = 26;
             this.dgvCourses.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvCourses.Size = new System.Drawing.Size(590, 360);
+            this.dgvCourses.Size = new System.Drawing.Size(590, 425);
             this.dgvCourses.Name = "dgvCourses";
             this.dgvCourses.TabIndex = 3;
             this.dgvCourses.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
@@ -396,33 +395,9 @@
             // 
             this.pnlSelection.BackColor = System.Drawing.Color.FromArgb(255, 255, 255);
             this.pnlSelection.Location = new System.Drawing.Point(642, 96);
-            this.pnlSelection.Size = new System.Drawing.Size(276, 388);
-            this.pnlSelection.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlSelection.Size = new System.Drawing.Size(276, 453);
             this.pnlSelection.Name = "pnlSelection";
             this.pnlSelection.TabIndex = 4;
-            // 
-            // lblSelectionTitle
-            // 
-            this.lblSelectionTitle.AutoSize = true;
-            this.lblSelectionTitle.BackColor = System.Drawing.Color.Transparent;
-            this.lblSelectionTitle.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblSelectionTitle.ForeColor = System.Drawing.Color.FromArgb(22, 39, 61);
-            this.lblSelectionTitle.Location = new System.Drawing.Point(14, 12);
-            this.lblSelectionTitle.Text = "My selection";
-            this.lblSelectionTitle.Name = "lblSelectionTitle";
-            this.lblSelectionTitle.TabIndex = 0;
-            // 
-            // lstSelection
-            // 
-            this.lstSelection.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.lstSelection.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lstSelection.FormattingEnabled = true;
-            this.lstSelection.ItemHeight = 17;
-            this.lstSelection.Location = new System.Drawing.Point(14, 42);
-            this.lstSelection.SelectionMode = System.Windows.Forms.SelectionMode.None;
-            this.lstSelection.Size = new System.Drawing.Size(246, 150);
-            this.lstSelection.Name = "lstSelection";
-            this.lstSelection.TabIndex = 1;
             // 
             // lblTotal
             // 
@@ -430,7 +405,7 @@
             this.lblTotal.BackColor = System.Drawing.Color.Transparent;
             this.lblTotal.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTotal.ForeColor = System.Drawing.Color.FromArgb(7, 103, 94);
-            this.lblTotal.Location = new System.Drawing.Point(14, 200);
+            this.lblTotal.Location = new System.Drawing.Point(628, 618);
             this.lblTotal.Text = "0 courses \u00b7 0 credit hours";
             this.lblTotal.Name = "lblTotal";
             this.lblTotal.TabIndex = 2;
@@ -440,8 +415,13 @@
             this.lblValidation.BackColor = System.Drawing.Color.Transparent;
             this.lblValidation.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblValidation.ForeColor = System.Drawing.Color.FromArgb(80, 99, 121);
-            this.lblValidation.Location = new System.Drawing.Point(14, 230);
-            this.lblValidation.Size = new System.Drawing.Size(246, 148);
+            this.pnlValidation.Location = new System.Drawing.Point(32, 621);
+            this.pnlValidation.Name = "pnlValidation";
+            this.pnlValidation.Size = new System.Drawing.Size(578, 74);
+            this.pnlValidation.AutoScroll = true;
+            this.lblValidation.AutoSize = true;
+            this.lblValidation.MaximumSize = new System.Drawing.Size(552, 0);
+            this.lblValidation.Location = new System.Drawing.Point(0, 0);
             this.lblValidation.Text = "Tick the courses you want to take.";
             this.lblValidation.Name = "lblValidation";
             this.lblValidation.TabIndex = 3;
@@ -451,7 +431,7 @@
             this.lblPlanStatus.BackColor = System.Drawing.Color.Transparent;
             this.lblPlanStatus.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPlanStatus.ForeColor = System.Drawing.Color.FromArgb(80, 99, 121);
-            this.lblPlanStatus.Location = new System.Drawing.Point(32, 502);
+            this.lblPlanStatus.Location = new System.Drawing.Point(32, 557);
             this.lblPlanStatus.Size = new System.Drawing.Size(886, 20);
             this.lblPlanStatus.Text = "Plan status: not started";
             this.lblPlanStatus.Name = "lblPlanStatus";
@@ -462,7 +442,7 @@
             this.lblMessage.BackColor = System.Drawing.Color.Transparent;
             this.lblMessage.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblMessage.ForeColor = System.Drawing.Color.FromArgb(80, 99, 121);
-            this.lblMessage.Location = new System.Drawing.Point(32, 528);
+            this.lblMessage.Location = new System.Drawing.Point(32, 579);
             this.lblMessage.Size = new System.Drawing.Size(886, 40);
             this.lblMessage.Text = "";
             this.lblMessage.Name = "lblMessage";
@@ -473,7 +453,7 @@
             this.btnSaveDraft.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnSaveDraft.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSaveDraft.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSaveDraft.Location = new System.Drawing.Point(628, 584);
+            this.btnSaveDraft.Location = new System.Drawing.Point(628, 649);
             this.btnSaveDraft.Size = new System.Drawing.Size(140, 42);
             this.btnSaveDraft.Text = "Save draft";
             this.btnSaveDraft.UseVisualStyleBackColor = false;
@@ -488,7 +468,7 @@
             this.btnSubmit.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnSubmit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSubmit.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSubmit.Location = new System.Drawing.Point(778, 584);
+            this.btnSubmit.Location = new System.Drawing.Point(778, 649);
             this.btnSubmit.Size = new System.Drawing.Size(140, 42);
             this.btnSubmit.Text = "Submit plan";
             this.btnSubmit.UseVisualStyleBackColor = false;
@@ -514,10 +494,9 @@
             this.pnlContent.Controls.Add(this.lblAvailableTitle);
             this.pnlContent.Controls.Add(this.dgvCourses);
             this.pnlContent.Controls.Add(this.pnlSelection);
-            this.pnlSelection.Controls.Add(this.lblSelectionTitle);
-            this.pnlSelection.Controls.Add(this.lstSelection);
-            this.pnlSelection.Controls.Add(this.lblTotal);
-            this.pnlSelection.Controls.Add(this.lblValidation);
+            this.pnlContent.Controls.Add(this.lblTotal);
+            this.pnlContent.Controls.Add(this.pnlValidation);
+            this.pnlValidation.Controls.Add(this.lblValidation);
             this.pnlContent.Controls.Add(this.lblPlanStatus);
             this.pnlContent.Controls.Add(this.lblMessage);
             this.pnlContent.Controls.Add(this.btnSaveDraft);
@@ -525,10 +504,10 @@
             // 
             // CourseSelectionForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.FromArgb(242, 245, 248);
-            this.ClientSize = new System.Drawing.Size(1180, 703);
+            this.ClientSize = new System.Drawing.Size(1180, 780);
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlTopBar);
             this.Controls.Add(this.pnlSidebar);
@@ -579,9 +558,8 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn colEligibility;
         private System.Windows.Forms.DataGridViewTextBoxColumn colOfferingID;
         private System.Windows.Forms.Panel pnlSelection;
-        private System.Windows.Forms.Label lblSelectionTitle;
-        private System.Windows.Forms.ListBox lstSelection;
         private System.Windows.Forms.Label lblTotal;
+        private System.Windows.Forms.Panel pnlValidation;
         private System.Windows.Forms.Label lblValidation;
         private System.Windows.Forms.Label lblPlanStatus;
         private System.Windows.Forms.Label lblMessage;
