@@ -8,6 +8,7 @@ namespace SCAIS
     internal interface IReportBuilder
     {
         void BuildStudentInfo(int studentId);
+        void BuildAcademicHistory(int studentId);
         void BuildContent(int studentId);
         void BuildSummary(int studentId);
         Report GetResult();

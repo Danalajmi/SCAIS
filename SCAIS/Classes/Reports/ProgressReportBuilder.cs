@@ -14,6 +14,7 @@ namespace SCAIS
 
         private readonly DataTable curriculum;
         private readonly string studentName;
+        private DataTable academicHistory;
 
         public ProgressReportBuilder(int? adviserId = null, DataTable curriculum = null, string studentName = null)
         {
@@ -35,47 +36,78 @@ namespace SCAIS
 
         public Report GetResult()
         {
-            if (stage != 3) throw new InvalidOperationException("Report is incomplete.");
+            if (stage != 4) throw new InvalidOperationException("Report is incomplete.");
             return report;
         }
 
         public void BuildStudentInfo(int studentId)
         {
+            ClearAcademicHistory();
+            stage = 0;
             report = new ProgressReport(studentId);
             report.Snapshot.Set("Subtitle", studentName == null ? "Student " + studentId : studentName + " · BIT-" + studentId);
             report.Snapshot.Adviser = adviserId;
             stage = 1;
         }
 
-        public void BuildContent(int studentId)
+        public void BuildAcademicHistory(int studentId)
         {
             Require(studentId, 1);
             stage = 0;
             // The profile already read the assigned student's rows in its transaction.
-            if (curriculum == null) BuildAcademicHistory(studentId);
-            else AddCourses(curriculum);
+            if (curriculum == null)
+            {
+                academicHistory = new DataTable();
+                bool loaded = false;
+                try
+                {
+                    using (var connection = new System.Data.SqlClient.SqlConnection(Properties.Settings.Default.SCAISConnectionString))
+                    using (var command = connection.CreateCommand())
+                    using (var adapter = new System.Data.SqlClient.SqlDataAdapter(command))
+                    {
+                        command.CommandText = @"IF @adviser IS NOT NULL AND NOT EXISTS
+                      (SELECT 1 FROM dbo.Student WHERE StudentID=@student AND AdviserID=@adviser)
+                        THROW 50001, 'Student is not assigned to this adviser.', 1;
+                      SELECT CourseID, CourseCode, Title, Term, Status, Credits, FinalMark
+                      FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student
+                      ORDER BY CASE WHEN SemesterStartDate IS NULL THEN 1 ELSE 0 END, SemesterStartDate, CourseCode";
+                        command.Parameters.Add("@student",SqlDbType.Int).Value = studentId;
+                        command.Parameters.Add("@adviser",SqlDbType.Int).Value =
+                            (object)adviserId ?? DBNull.Value;
+                        adapter.Fill(academicHistory);
+                    }
+                    loaded = true;
+                }
+                finally
+                {
+                    if (!loaded) ClearAcademicHistory();
+                }
+            }
+            else
+                academicHistory = curriculum;
             stage = 2;
         }
 
-        private void BuildAcademicHistory(int studentId)
+        public void BuildContent(int studentId)
         {
-            using (var connection = new System.Data.SqlClient.SqlConnection(Properties.Settings.Default.SCAISConnectionString))
-            using (var command = connection.CreateCommand())
-            using (var adapter = new System.Data.SqlClient.SqlDataAdapter(command))
-            using (var courses = new DataTable())
+            Require(studentId, 2);
+            stage = 0;
+            try
             {
-                command.CommandText = @"IF @adviser IS NOT NULL AND NOT EXISTS
-                  (SELECT 1 FROM dbo.Student WHERE StudentID=@student AND AdviserID=@adviser)
-                    THROW 50001, 'Student is not assigned to this adviser.', 1;
-                  SELECT CourseID, CourseCode, Title, Term, Status, Credits, FinalMark
-                  FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student
-                  ORDER BY CASE WHEN SemesterStartDate IS NULL THEN 1 ELSE 0 END, SemesterStartDate, CourseCode";
-                command.Parameters.Add("@student",SqlDbType.Int).Value = studentId;
-                command.Parameters.Add("@adviser",SqlDbType.Int).Value =
-                    (object)adviserId ?? DBNull.Value;
-                adapter.Fill(courses);
-                AddCourses(courses);
+                AddCourses(academicHistory);
             }
+            finally
+            {
+                ClearAcademicHistory();
+            }
+            stage = 3;
+        }
+
+        private void ClearAcademicHistory()
+        {
+            if (curriculum == null && academicHistory != null)
+                academicHistory.Dispose();
+            academicHistory = null;
         }
 
         private void AddCourses(DataTable courses)
@@ -108,9 +140,9 @@ namespace SCAIS
 
         public void BuildSummary(int studentId)
         {
-            Require(studentId, 2);
+            Require(studentId, 3);
             report.Snapshot.Percent = CalculateProgress();
-            stage = 3;
+            stage = 4;
         }
     }
 }
