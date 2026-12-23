@@ -35,6 +35,9 @@ public sealed class AdminCurriculumEntry
     public CourseCategory Category { get; set; }
     public int? RecommendedTerm { get; set; }
     public int? RecommendedYear { get; set; }
+    // The selected calendar year is only a validation context for a pending placement.
+    // It is not a curriculum column and does not change the recommended study year.
+    public string OfferingAcademicYear { get; set; }
     // The ordinal is a presentation-only convenience, never stored in SQL.
     public int? StudyOrder
     {
@@ -73,7 +76,7 @@ public sealed class AdminCurriculumOffering
     public int CourseId { get; set; }
     public string AcademicYear { get; set; }
     public string SemesterName { get; set; }
-    public bool Published { get; set; }
+    public bool IsAvailable { get; set; }
 }
 
 /// <summary>A curriculum snapshot, including explicitly saved study years.</summary>
@@ -98,5 +101,30 @@ public sealed class AdminCurriculumPlan
         int year = (term.Value - 1) / SemestersPerYear + 1;
         int semester = (term.Value - 1) % SemestersPerYear + 1;
         return "Year " + year + " · Semester " + semester;
+    }
+}
+
+/// <summary>Preview of administrator-owned cleanup and academic records that prevent deletion.</summary>
+public sealed class AdminDeletionImpact
+{
+    internal AdminDeletionImpact(int id, string title)
+    {
+        RecordId = id;
+        Title = title;
+        Cleanup = new List<string>();
+        Blockers = new List<string>();
+        Notes = new List<string>();
+    }
+
+    public int RecordId { get; private set; }
+    public string Title { get; private set; }
+    public List<string> Cleanup { get; private set; }
+    public List<string> Blockers { get; private set; }
+    public List<string> Notes { get; private set; }
+    public bool CanDelete { get { return Blockers.Count == 0; } }
+
+    internal void AddCount(List<string> target, string label, int count)
+    {
+        if (count > 0) target.Add(label + ": " + count);
     }
 }

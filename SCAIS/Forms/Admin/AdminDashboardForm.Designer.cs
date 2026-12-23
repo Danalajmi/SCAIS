@@ -35,14 +35,14 @@ namespace SCAIS
             this.lblTitle = new System.Windows.Forms.Label();
             this.lblSubtitle = new System.Windows.Forms.Label();
             this.tlpStatistics = new System.Windows.Forms.TableLayoutPanel();
-            this.pnlPublishedCard = new System.Windows.Forms.Panel();
-            this.lblPublishedTitle = new System.Windows.Forms.Label();
-            this.lblPublishedCount = new System.Windows.Forms.Label();
-            this.lblPublishedHint = new System.Windows.Forms.Label();
-            this.pnlDraftCard = new System.Windows.Forms.Panel();
-            this.lblDraftTitle = new System.Windows.Forms.Label();
-            this.lblDraftCount = new System.Windows.Forms.Label();
-            this.lblDraftHint = new System.Windows.Forms.Label();
+            this.pnlOfferedCoursesCard = new System.Windows.Forms.Panel();
+            this.lblOfferedCoursesTitle = new System.Windows.Forms.Label();
+            this.lblOfferedCoursesCount = new System.Windows.Forms.Label();
+            this.lblOfferedCoursesHint = new System.Windows.Forms.Label();
+            this.pnlCatalogCoursesCard = new System.Windows.Forms.Panel();
+            this.lblCatalogCoursesTitle = new System.Windows.Forms.Label();
+            this.lblCatalogCoursesCount = new System.Windows.Forms.Label();
+            this.lblCatalogCoursesHint = new System.Windows.Forms.Label();
             this.pnlSpecializationCard = new System.Windows.Forms.Panel();
             this.lblSpecializationTitle = new System.Windows.Forms.Label();
             this.lblSpecializationCount = new System.Windows.Forms.Label();
@@ -52,10 +52,9 @@ namespace SCAIS
             this.lblSemesterSetupTitle = new System.Windows.Forms.Label();
             this.lblSemesterSetupDescription = new System.Windows.Forms.Label();
             this.pnlSetupDivider = new System.Windows.Forms.Panel();
-            this.lblDraftCourse = new System.Windows.Forms.Label();
-            this.lblDraftCourseDetails = new System.Windows.Forms.Label();
-            this.lblDraftStatus = new System.Windows.Forms.Label();
-            this.btnReviewDraft = new System.Windows.Forms.Button();
+            this.lblPlanningSemester = new System.Windows.Forms.Label();
+            this.lblPlanningSemesterDetails = new System.Windows.Forms.Label();
+            this.btnSetOffering = new System.Windows.Forms.Button();
             this.btnViewOfferings = new System.Windows.Forms.Button();
             this.pnlSetupDivider2 = new System.Windows.Forms.Panel();
             this.btnCourseCatalog = new System.Windows.Forms.Button();
@@ -79,8 +78,8 @@ namespace SCAIS
             this.tlpDashboard.SuspendLayout();
             this.pnlHeading.SuspendLayout();
             this.tlpStatistics.SuspendLayout();
-            this.pnlPublishedCard.SuspendLayout();
-            this.pnlDraftCard.SuspendLayout();
+            this.pnlOfferedCoursesCard.SuspendLayout();
+            this.pnlCatalogCoursesCard.SuspendLayout();
             this.pnlSpecializationCard.SuspendLayout();
             this.tlpSections.SuspendLayout();
             this.pnlSemesterSetup.SuspendLayout();
@@ -337,8 +336,8 @@ namespace SCAIS
             this.tlpStatistics.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.333F));
             this.tlpStatistics.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.334F));
             this.tlpStatistics.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.333F));
-            this.tlpStatistics.Controls.Add(this.pnlPublishedCard, 0, 0);
-            this.tlpStatistics.Controls.Add(this.pnlDraftCard, 1, 0);
+            this.tlpStatistics.Controls.Add(this.pnlOfferedCoursesCard, 0, 0);
+            this.tlpStatistics.Controls.Add(this.pnlCatalogCoursesCard, 1, 0);
             this.tlpStatistics.Controls.Add(this.pnlSpecializationCard, 2, 0);
             this.tlpStatistics.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpStatistics.Location = new System.Drawing.Point(0, 119);
@@ -349,115 +348,115 @@ namespace SCAIS
             this.tlpStatistics.Size = new System.Drawing.Size(1075, 158);
             this.tlpStatistics.TabIndex = 1;
             // 
-            // pnlPublishedCard
+            // pnlOfferedCoursesCard
             // 
-            this.pnlPublishedCard.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.pnlPublishedCard.Controls.Add(this.lblPublishedTitle);
-            this.pnlPublishedCard.Controls.Add(this.lblPublishedCount);
-            this.pnlPublishedCard.Controls.Add(this.lblPublishedHint);
-            this.pnlPublishedCard.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlPublishedCard.Location = new System.Drawing.Point(0, 0);
-            this.pnlPublishedCard.Margin = new System.Windows.Forms.Padding(0, 0, 9, 22);
-            this.pnlPublishedCard.Name = "pnlPublishedCard";
-            this.pnlPublishedCard.Size = new System.Drawing.Size(349, 136);
-            this.pnlPublishedCard.TabIndex = 0;
+            this.pnlOfferedCoursesCard.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.pnlOfferedCoursesCard.Controls.Add(this.lblOfferedCoursesTitle);
+            this.pnlOfferedCoursesCard.Controls.Add(this.lblOfferedCoursesCount);
+            this.pnlOfferedCoursesCard.Controls.Add(this.lblOfferedCoursesHint);
+            this.pnlOfferedCoursesCard.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlOfferedCoursesCard.Location = new System.Drawing.Point(0, 0);
+            this.pnlOfferedCoursesCard.Margin = new System.Windows.Forms.Padding(0, 0, 9, 22);
+            this.pnlOfferedCoursesCard.Name = "pnlOfferedCoursesCard";
+            this.pnlOfferedCoursesCard.Size = new System.Drawing.Size(349, 136);
+            this.pnlOfferedCoursesCard.TabIndex = 0;
             // 
-            // lblPublishedTitle
+            // lblOfferedCoursesTitle
             // 
-            this.lblPublishedTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            this.lblOfferedCoursesTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblPublishedTitle.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblPublishedTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(88)))), ((int)(((byte)(103)))), ((int)(((byte)(122)))));
-            this.lblPublishedTitle.Location = new System.Drawing.Point(20, 18);
-            this.lblPublishedTitle.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblPublishedTitle.Name = "lblPublishedTitle";
-            this.lblPublishedTitle.Size = new System.Drawing.Size(309, 22);
-            this.lblPublishedTitle.TabIndex = 0;
-            this.lblPublishedTitle.Text = "Published offerings";
-            this.lblPublishedTitle.UseMnemonic = false;
-            // 
-            // lblPublishedCount
-            // 
-            this.lblPublishedCount.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            this.lblOfferedCoursesTitle.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.lblOfferedCoursesTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(88)))), ((int)(((byte)(103)))), ((int)(((byte)(122)))));
+            this.lblOfferedCoursesTitle.Location = new System.Drawing.Point(20, 18);
+            this.lblOfferedCoursesTitle.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblOfferedCoursesTitle.Name = "lblOfferedCoursesTitle";
+            this.lblOfferedCoursesTitle.Size = new System.Drawing.Size(309, 22);
+            this.lblOfferedCoursesTitle.TabIndex = 0;
+            this.lblOfferedCoursesTitle.Text = "Semester offerings";
+            this.lblOfferedCoursesTitle.UseMnemonic = false;
+            //
+            // lblOfferedCoursesCount
+            //
+            this.lblOfferedCoursesCount.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblPublishedCount.Font = new System.Drawing.Font("Segoe UI", 28F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblPublishedCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(9)))), ((int)(((byte)(102)))), ((int)(((byte)(94)))));
-            this.lblPublishedCount.Location = new System.Drawing.Point(20, 40);
-            this.lblPublishedCount.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblPublishedCount.Name = "lblPublishedCount";
-            this.lblPublishedCount.Size = new System.Drawing.Size(309, 44);
-            this.lblPublishedCount.TabIndex = 1;
-            this.lblPublishedCount.Text = "—";
-            this.lblPublishedCount.UseMnemonic = false;
-            // 
-            // lblPublishedHint
-            // 
-            this.lblPublishedHint.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            this.lblOfferedCoursesCount.Font = new System.Drawing.Font("Segoe UI", 28F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.lblOfferedCoursesCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(9)))), ((int)(((byte)(102)))), ((int)(((byte)(94)))));
+            this.lblOfferedCoursesCount.Location = new System.Drawing.Point(20, 40);
+            this.lblOfferedCoursesCount.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblOfferedCoursesCount.Name = "lblOfferedCoursesCount";
+            this.lblOfferedCoursesCount.Size = new System.Drawing.Size(309, 44);
+            this.lblOfferedCoursesCount.TabIndex = 1;
+            this.lblOfferedCoursesCount.Text = "—";
+            this.lblOfferedCoursesCount.UseMnemonic = false;
+            //
+            // lblOfferedCoursesHint
+            //
+            this.lblOfferedCoursesHint.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblPublishedHint.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblPublishedHint.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(88)))), ((int)(((byte)(103)))), ((int)(((byte)(122)))));
-            this.lblPublishedHint.Location = new System.Drawing.Point(20, 90);
-            this.lblPublishedHint.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblPublishedHint.Name = "lblPublishedHint";
-            this.lblPublishedHint.Size = new System.Drawing.Size(309, 28);
-            this.lblPublishedHint.TabIndex = 2;
-            this.lblPublishedHint.Text = "Semester offerings";
-            this.lblPublishedHint.UseMnemonic = false;
-            // 
-            // pnlDraftCard
-            // 
-            this.pnlDraftCard.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.pnlDraftCard.Controls.Add(this.lblDraftTitle);
-            this.pnlDraftCard.Controls.Add(this.lblDraftCount);
-            this.pnlDraftCard.Controls.Add(this.lblDraftHint);
-            this.pnlDraftCard.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlDraftCard.Location = new System.Drawing.Point(367, 0);
-            this.pnlDraftCard.Margin = new System.Windows.Forms.Padding(9, 0, 9, 22);
-            this.pnlDraftCard.Name = "pnlDraftCard";
-            this.pnlDraftCard.Size = new System.Drawing.Size(340, 136);
-            this.pnlDraftCard.TabIndex = 1;
-            // 
-            // lblDraftTitle
-            // 
-            this.lblDraftTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            this.lblOfferedCoursesHint.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.lblOfferedCoursesHint.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(88)))), ((int)(((byte)(103)))), ((int)(((byte)(122)))));
+            this.lblOfferedCoursesHint.Location = new System.Drawing.Point(20, 90);
+            this.lblOfferedCoursesHint.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblOfferedCoursesHint.Name = "lblOfferedCoursesHint";
+            this.lblOfferedCoursesHint.Size = new System.Drawing.Size(309, 28);
+            this.lblOfferedCoursesHint.TabIndex = 2;
+            this.lblOfferedCoursesHint.Text = "In the planning semester";
+            this.lblOfferedCoursesHint.UseMnemonic = false;
+            //
+            // pnlCatalogCoursesCard
+            //
+            this.pnlCatalogCoursesCard.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.pnlCatalogCoursesCard.Controls.Add(this.lblCatalogCoursesTitle);
+            this.pnlCatalogCoursesCard.Controls.Add(this.lblCatalogCoursesCount);
+            this.pnlCatalogCoursesCard.Controls.Add(this.lblCatalogCoursesHint);
+            this.pnlCatalogCoursesCard.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlCatalogCoursesCard.Location = new System.Drawing.Point(367, 0);
+            this.pnlCatalogCoursesCard.Margin = new System.Windows.Forms.Padding(9, 0, 9, 22);
+            this.pnlCatalogCoursesCard.Name = "pnlCatalogCoursesCard";
+            this.pnlCatalogCoursesCard.Size = new System.Drawing.Size(340, 136);
+            this.pnlCatalogCoursesCard.TabIndex = 1;
+            //
+            // lblCatalogCoursesTitle
+            //
+            this.lblCatalogCoursesTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblDraftTitle.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblDraftTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(88)))), ((int)(((byte)(103)))), ((int)(((byte)(122)))));
-            this.lblDraftTitle.Location = new System.Drawing.Point(20, 18);
-            this.lblDraftTitle.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblDraftTitle.Name = "lblDraftTitle";
-            this.lblDraftTitle.Size = new System.Drawing.Size(300, 22);
-            this.lblDraftTitle.TabIndex = 0;
-            this.lblDraftTitle.Text = "Draft offerings";
-            this.lblDraftTitle.UseMnemonic = false;
-            // 
-            // lblDraftCount
-            // 
-            this.lblDraftCount.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            this.lblCatalogCoursesTitle.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.lblCatalogCoursesTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(88)))), ((int)(((byte)(103)))), ((int)(((byte)(122)))));
+            this.lblCatalogCoursesTitle.Location = new System.Drawing.Point(20, 18);
+            this.lblCatalogCoursesTitle.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblCatalogCoursesTitle.Name = "lblCatalogCoursesTitle";
+            this.lblCatalogCoursesTitle.Size = new System.Drawing.Size(300, 22);
+            this.lblCatalogCoursesTitle.TabIndex = 0;
+            this.lblCatalogCoursesTitle.Text = "Catalog courses";
+            this.lblCatalogCoursesTitle.UseMnemonic = false;
+            //
+            // lblCatalogCoursesCount
+            //
+            this.lblCatalogCoursesCount.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblDraftCount.Font = new System.Drawing.Font("Segoe UI", 28F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblDraftCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(9)))), ((int)(((byte)(102)))), ((int)(((byte)(94)))));
-            this.lblDraftCount.Location = new System.Drawing.Point(20, 40);
-            this.lblDraftCount.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblDraftCount.Name = "lblDraftCount";
-            this.lblDraftCount.Size = new System.Drawing.Size(300, 44);
-            this.lblDraftCount.TabIndex = 1;
-            this.lblDraftCount.Text = "—";
-            this.lblDraftCount.UseMnemonic = false;
-            // 
-            // lblDraftHint
-            // 
-            this.lblDraftHint.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            this.lblCatalogCoursesCount.Font = new System.Drawing.Font("Segoe UI", 28F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.lblCatalogCoursesCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(9)))), ((int)(((byte)(102)))), ((int)(((byte)(94)))));
+            this.lblCatalogCoursesCount.Location = new System.Drawing.Point(20, 40);
+            this.lblCatalogCoursesCount.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblCatalogCoursesCount.Name = "lblCatalogCoursesCount";
+            this.lblCatalogCoursesCount.Size = new System.Drawing.Size(300, 44);
+            this.lblCatalogCoursesCount.TabIndex = 1;
+            this.lblCatalogCoursesCount.Text = "—";
+            this.lblCatalogCoursesCount.UseMnemonic = false;
+            //
+            // lblCatalogCoursesHint
+            //
+            this.lblCatalogCoursesHint.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblDraftHint.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblDraftHint.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(88)))), ((int)(((byte)(103)))), ((int)(((byte)(122)))));
-            this.lblDraftHint.Location = new System.Drawing.Point(20, 90);
-            this.lblDraftHint.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblDraftHint.Name = "lblDraftHint";
-            this.lblDraftHint.Size = new System.Drawing.Size(300, 28);
-            this.lblDraftHint.TabIndex = 2;
-            this.lblDraftHint.Text = "Ready for review";
-            this.lblDraftHint.UseMnemonic = false;
+            this.lblCatalogCoursesHint.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.lblCatalogCoursesHint.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(88)))), ((int)(((byte)(103)))), ((int)(((byte)(122)))));
+            this.lblCatalogCoursesHint.Location = new System.Drawing.Point(20, 90);
+            this.lblCatalogCoursesHint.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblCatalogCoursesHint.Name = "lblCatalogCoursesHint";
+            this.lblCatalogCoursesHint.Size = new System.Drawing.Size(300, 28);
+            this.lblCatalogCoursesHint.TabIndex = 2;
+            this.lblCatalogCoursesHint.Text = "All courses in the catalog";
+            this.lblCatalogCoursesHint.UseMnemonic = false;
             // 
             // pnlSpecializationCard
             // 
@@ -536,10 +535,9 @@ namespace SCAIS
             this.pnlSemesterSetup.Controls.Add(this.lblSemesterSetupTitle);
             this.pnlSemesterSetup.Controls.Add(this.lblSemesterSetupDescription);
             this.pnlSemesterSetup.Controls.Add(this.pnlSetupDivider);
-            this.pnlSemesterSetup.Controls.Add(this.lblDraftCourse);
-            this.pnlSemesterSetup.Controls.Add(this.lblDraftCourseDetails);
-            this.pnlSemesterSetup.Controls.Add(this.lblDraftStatus);
-            this.pnlSemesterSetup.Controls.Add(this.btnReviewDraft);
+            this.pnlSemesterSetup.Controls.Add(this.lblPlanningSemester);
+            this.pnlSemesterSetup.Controls.Add(this.lblPlanningSemesterDetails);
+            this.pnlSemesterSetup.Controls.Add(this.btnSetOffering);
             this.pnlSemesterSetup.Controls.Add(this.btnViewOfferings);
             this.pnlSemesterSetup.Controls.Add(this.pnlSetupDivider2);
             this.pnlSemesterSetup.Controls.Add(this.btnCourseCatalog);
@@ -576,7 +574,7 @@ namespace SCAIS
             this.lblSemesterSetupDescription.Name = "lblSemesterSetupDescription";
             this.lblSemesterSetupDescription.Size = new System.Drawing.Size(605, 42);
             this.lblSemesterSetupDescription.TabIndex = 1;
-            this.lblSemesterSetupDescription.Text = "Review the draft offering before making it available in the student planner.";
+            this.lblSemesterSetupDescription.Text = "Set up and manage courses for the planning semester.";
             this.lblSemesterSetupDescription.UseMnemonic = false;
             // 
             // pnlSetupDivider
@@ -590,66 +588,55 @@ namespace SCAIS
             this.pnlSetupDivider.Size = new System.Drawing.Size(605, 1);
             this.pnlSetupDivider.TabIndex = 2;
             // 
-            // lblDraftCourse
+            // lblPlanningSemester
             // 
-            this.lblDraftCourse.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            this.lblPlanningSemester.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblDraftCourse.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblDraftCourse.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(37)))), ((int)(((byte)(54)))));
-            this.lblDraftCourse.Location = new System.Drawing.Point(22, 125);
-            this.lblDraftCourse.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblDraftCourse.Name = "lblDraftCourse";
-            this.lblDraftCourse.Size = new System.Drawing.Size(450, 26);
-            this.lblDraftCourse.TabIndex = 3;
-            this.lblDraftCourse.Text = "Draft offering not loaded";
-            this.lblDraftCourse.UseMnemonic = false;
-            // 
-            // lblDraftCourseDetails
-            // 
-            this.lblDraftCourseDetails.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            this.lblPlanningSemester.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.lblPlanningSemester.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(37)))), ((int)(((byte)(54)))));
+            this.lblPlanningSemester.Location = new System.Drawing.Point(22, 125);
+            this.lblPlanningSemester.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblPlanningSemester.Name = "lblPlanningSemester";
+            this.lblPlanningSemester.Size = new System.Drawing.Size(450, 26);
+            this.lblPlanningSemester.TabIndex = 3;
+            this.lblPlanningSemester.Text = "Planning semester";
+            this.lblPlanningSemester.UseMnemonic = false;
+            //
+            // lblPlanningSemesterDetails
+            //
+            this.lblPlanningSemesterDetails.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblDraftCourseDetails.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.lblDraftCourseDetails.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(88)))), ((int)(((byte)(103)))), ((int)(((byte)(122)))));
-            this.lblDraftCourseDetails.Location = new System.Drawing.Point(22, 151);
-            this.lblDraftCourseDetails.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblDraftCourseDetails.Name = "lblDraftCourseDetails";
-            this.lblDraftCourseDetails.Size = new System.Drawing.Size(450, 28);
-            this.lblDraftCourseDetails.TabIndex = 4;
-            this.lblDraftCourseDetails.Text = "Course details will appear here.";
-            this.lblDraftCourseDetails.UseMnemonic = false;
-            // 
-            // lblDraftStatus
-            // 
-            this.lblDraftStatus.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblDraftStatus.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(241)))), ((int)(((byte)(206)))));
-            this.lblDraftStatus.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.lblDraftStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(91)))), ((int)(((byte)(21)))));
-            this.lblDraftStatus.Location = new System.Drawing.Point(530, 135);
-            this.lblDraftStatus.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.lblDraftStatus.Name = "lblDraftStatus";
-            this.lblDraftStatus.Size = new System.Drawing.Size(98, 32);
-            this.lblDraftStatus.TabIndex = 5;
-            this.lblDraftStatus.Text = "—";
-            this.lblDraftStatus.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.lblDraftStatus.UseMnemonic = false;
-            // 
-            // btnReviewDraft
-            // 
-            this.btnReviewDraft.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(9)))), ((int)(((byte)(102)))), ((int)(((byte)(94)))));
-            this.btnReviewDraft.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnReviewDraft.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(9)))), ((int)(((byte)(102)))), ((int)(((byte)(94)))));
-            this.btnReviewDraft.FlatAppearance.BorderSize = 0;
-            this.btnReviewDraft.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnReviewDraft.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
-            this.btnReviewDraft.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnReviewDraft.Location = new System.Drawing.Point(22, 198);
-            this.btnReviewDraft.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
-            this.btnReviewDraft.Name = "btnReviewDraft";
-            this.btnReviewDraft.Size = new System.Drawing.Size(174, 50);
-            this.btnReviewDraft.TabIndex = 0;
-            this.btnReviewDraft.Text = "Review draft";
-            this.btnReviewDraft.UseMnemonic = false;
-            this.btnReviewDraft.UseVisualStyleBackColor = false;
+            this.lblPlanningSemesterDetails.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.lblPlanningSemesterDetails.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(88)))), ((int)(((byte)(103)))), ((int)(((byte)(122)))));
+            this.lblPlanningSemesterDetails.Location = new System.Drawing.Point(22, 151);
+            this.lblPlanningSemesterDetails.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblPlanningSemesterDetails.Name = "lblPlanningSemesterDetails";
+            this.lblPlanningSemesterDetails.Size = new System.Drawing.Size(450, 28);
+            this.lblPlanningSemesterDetails.TabIndex = 4;
+            this.lblPlanningSemesterDetails.Text = "Semester details will appear here.";
+            this.lblPlanningSemesterDetails.UseMnemonic = false;
+            //
+            //
+            // btnSetOffering
+            //
+            this.btnSetOffering.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(9)))), ((int)(((byte)(102)))), ((int)(((byte)(94)))));
+            this.btnSetOffering.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSetOffering.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(9)))), ((int)(((byte)(102)))), ((int)(((byte)(94)))));
+            this.btnSetOffering.FlatAppearance.BorderSize = 0;
+            this.btnSetOffering.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSetOffering.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
+            this.btnSetOffering.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.btnSetOffering.Location = new System.Drawing.Point(22, 198);
+            this.btnSetOffering.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnSetOffering.Name = "btnSetOffering";
+            this.btnSetOffering.Size = new System.Drawing.Size(174, 50);
+            this.btnSetOffering.TabIndex = 0;
+            this.btnSetOffering.Text = "Set semester offering";
+            this.btnSetOffering.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.btnSetOffering.Padding = new System.Windows.Forms.Padding(0);
+            this.btnSetOffering.AutoSize = false;
+            this.btnSetOffering.UseMnemonic = false;
+            this.btnSetOffering.UseVisualStyleBackColor = false;
             // 
             // btnViewOfferings
             // 
@@ -925,8 +912,8 @@ namespace SCAIS
             this.tlpDashboard.ResumeLayout(false);
             this.pnlHeading.ResumeLayout(false);
             this.tlpStatistics.ResumeLayout(false);
-            this.pnlPublishedCard.ResumeLayout(false);
-            this.pnlDraftCard.ResumeLayout(false);
+            this.pnlOfferedCoursesCard.ResumeLayout(false);
+            this.pnlCatalogCoursesCard.ResumeLayout(false);
             this.pnlSpecializationCard.ResumeLayout(false);
             this.tlpSections.ResumeLayout(false);
             this.pnlSemesterSetup.ResumeLayout(false);
@@ -958,14 +945,14 @@ namespace SCAIS
         private Label lblTitle;
         private Label lblSubtitle;
         private TableLayoutPanel tlpStatistics;
-        private Panel pnlPublishedCard;
-        private Label lblPublishedTitle;
-        private Label lblPublishedCount;
-        private Label lblPublishedHint;
-        private Panel pnlDraftCard;
-        private Label lblDraftTitle;
-        private Label lblDraftCount;
-        private Label lblDraftHint;
+        private Panel pnlOfferedCoursesCard;
+        private Label lblOfferedCoursesTitle;
+        private Label lblOfferedCoursesCount;
+        private Label lblOfferedCoursesHint;
+        private Panel pnlCatalogCoursesCard;
+        private Label lblCatalogCoursesTitle;
+        private Label lblCatalogCoursesCount;
+        private Label lblCatalogCoursesHint;
         private Panel pnlSpecializationCard;
         private Label lblSpecializationTitle;
         private Label lblSpecializationCount;
@@ -975,10 +962,9 @@ namespace SCAIS
         private Label lblSemesterSetupTitle;
         private Label lblSemesterSetupDescription;
         private Panel pnlSetupDivider;
-        private Label lblDraftCourse;
-        private Label lblDraftCourseDetails;
-        private Label lblDraftStatus;
-        private Button btnReviewDraft;
+        private Label lblPlanningSemester;
+        private Label lblPlanningSemesterDetails;
+        private Button btnSetOffering;
         private Button btnViewOfferings;
         private Panel pnlSetupDivider2;
         private Button btnCourseCatalog;
