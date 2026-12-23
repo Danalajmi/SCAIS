@@ -181,6 +181,114 @@ namespace SCAIS
         }
 
         /// <summary>
+        /// Makes a planning screen usable on small or high-DPI displays. The
+        /// window that hosts the page is shrunk to the screen's working area
+        /// when it is taller or wider than the screen, and the content panel
+        /// gets scroll bars so that everything below or beside the visible
+        /// part can be reached. The scroll range is recalculated whenever the
+        /// page is shown or resized, so the bars appear without having to
+        /// minimise and restore the window.
+        /// </summary>
+        /// <param name="form">The planning screen.</param>
+        /// <param name="content">The panel that holds the page's controls.</param>
+        public static void EnableScrolling(Form form, Panel content)
+        {
+            content.AutoScroll = true;
+
+            // Scroll only as far as the lowest and right-most control.
+            Action updateRange = delegate
+            {
+                int right = 0;
+                int bottom = 0;
+                foreach (Control c in content.Controls)
+                {
+                    if (!c.Visible) continue;
+                    right = Math.Max(right, c.Right);
+                    bottom = Math.Max(bottom, c.Bottom);
+                }
+                Size range = new Size(right + 30, bottom + 20);
+                if (content.AutoScrollMinSize != range)
+                    content.AutoScrollMinSize = range;
+            };
+
+            form.Load += delegate
+            {
+                // The page is hosted inside the application window, so it is
+                // the host window that has to fit on the screen.
+                Form host = form.TopLevelControl as Form ?? form;
+                if (host.WindowState == FormWindowState.Normal)
+                {
+                    Rectangle area = Screen.FromControl(host).WorkingArea;
+                    int width = Math.Min(host.Width, area.Width);
+                    int height = Math.Min(host.Height, area.Height);
+                    if (width != host.Width || height != host.Height)
+                    {
+                        host.Size = new Size(width, height);
+                        host.Location = new Point(
+                            area.Left + (area.Width - width) / 2,
+                            area.Top + (area.Height - height) / 2);
+                    }
+                }
+                updateRange();
+            };
+            form.Shown += delegate { updateRange(); };
+            content.SizeChanged += delegate { updateRange(); };
+            content.Layout += delegate { updateRange(); };
+
+            // The arrow, Page Up/Down, Home and End keys scroll the page.
+            ScrollKeyFilter filter = new ScrollKeyFilter(form, content);
+            form.Load += delegate { Application.AddMessageFilter(filter); };
+            form.FormClosed += delegate { Application.RemoveMessageFilter(filter); };
+        }
+
+        /// <summary>
+        /// Scrolls a page with the keyboard while its window is active. The
+        /// keys are left alone when a table, text box or drop-down has the
+        /// focus, because those need the arrow keys for themselves.
+        /// </summary>
+        private sealed class ScrollKeyFilter : IMessageFilter
+        {
+            private const int WM_KEYDOWN = 0x0100;
+            private readonly Form form;
+            private readonly Panel content;
+
+            public ScrollKeyFilter(Form form, Panel content)
+            {
+                this.form = form;
+                this.content = content;
+            }
+
+            public bool PreFilterMessage(ref Message m)
+            {
+                if (m.Msg != WM_KEYDOWN || Form.ActiveForm != form)
+                    return false;
+
+                Control focused = form.ActiveControl;
+                if (focused is DataGridView || focused is TextBoxBase ||
+                    focused is ComboBox || focused is ListControl)
+                    return false;
+
+                int step;
+                switch ((Keys)(int)m.WParam)
+                {
+                    case Keys.Down: step = 40; break;
+                    case Keys.Up: step = -40; break;
+                    case Keys.PageDown: step = content.ClientSize.Height - 40; break;
+                    case Keys.PageUp: step = -(content.ClientSize.Height - 40); break;
+                    case Keys.End: step = int.MaxValue / 2; break;
+                    case Keys.Home: step = int.MinValue / 2; break;
+                    default: return false;
+                }
+
+                int current = -content.AutoScrollPosition.Y;
+                content.AutoScrollPosition = new Point(
+                    -content.AutoScrollPosition.X,
+                    Math.Max(0, current + step));
+                return true;
+            }
+        }
+
+        /// <summary>
         /// Logs the technical error to a file and returns a message that is safe to show the user.
         /// </summary>
         public static string ReportError(Exception ex, string whatFailed)

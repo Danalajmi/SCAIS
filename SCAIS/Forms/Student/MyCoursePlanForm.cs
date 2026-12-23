@@ -37,6 +37,7 @@ namespace SCAIS
             }
             InitializeComponent();
             ReportStyle.Sidebar(pnlSidebar);
+            StudentUi.EnableScrolling(this, pnlContent);
             ReportStyle.Card(pnlDetail);
             ReportStyle.Card(pnlRemarks);
             pnlRemarks.Parent = pnlDetail;
