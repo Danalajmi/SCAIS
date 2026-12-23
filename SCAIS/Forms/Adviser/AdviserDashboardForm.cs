@@ -157,9 +157,9 @@ namespace SCAIS
             AuthenticatedUserContext.RequireAdviser(adviserId);
             InitializeComponent();
             Shown += delegate { ReportStyle.Table(dgvPendingPlans); };
-            ReportStyle.Metric(lblAssignedTitle, lblAssignedAdviseesCount);
-            ReportStyle.Metric(lblApprovedTitle, lblApprovedPlansCount);
-            ReportStyle.Metric(lblNotSubmittedTitle, lblNotSubmittedCount);
+            ReportStyle.DashboardMetric(pnlAssignedAdvisees, lblAssignedTitle, lblAssignedAdviseesCount);
+            ReportStyle.DashboardMetric(pnlApprovedPlans, lblApprovedTitle, lblApprovedPlansCount);
+            ReportStyle.DashboardMetric(pnlNotSubmitted, lblNotSubmittedTitle, lblNotSubmittedCount);
             AdviserFormStyling.Apply(this);
             StylePendingPlans();
             StyleNavigation(btnNavDashboard, true);
@@ -167,7 +167,7 @@ namespace SCAIS
             this.adviserId = adviserId;
             this.semesterId = semesterId;
             foreach (Control card in new Control[] { pnlRecentActivity, pnlPanelsToReview,
-                pnlAssignedAdvisees, pnlApprovedPlans, pnlNotSubmitted, btnViewAdvisees })
+                btnViewAdvisees })
                 RoundCard(card);
             ReportStyle.SignOut(btnSignOut);
             lblSubtitle.Text = string.IsNullOrWhiteSpace(adviserFullName)
@@ -502,11 +502,6 @@ namespace SCAIS
             foreach (DataGridViewColumn column in grid.Columns)
                 column.SortMode = DataGridViewColumnSortMode.NotSortable;
             grid.CellPainting += PaintPlanCell;
-            grid.CellFormatting += delegate(object sender, DataGridViewCellFormattingEventArgs e)
-            {
-                if (e.RowIndex >= 0 && e.ColumnIndex == colStatus.Index)
-                    StylePlanStatus(e);
-            };
             grid.SizeChanged += delegate { RoundPlanGrid(); };
             pnlPanelsToReview.Paint += delegate(object sender, PaintEventArgs e) {
                 var bounds = grid.Bounds;
@@ -521,19 +516,35 @@ namespace SCAIS
             RoundPlanGrid();
         }
 
-        internal static void StylePlanStatus(DataGridViewCellFormattingEventArgs e)
+        // Paint only the status content so selected rows and separators retain their grid styling.
+        internal static void PaintPlanStatus(DataGridViewCellPaintingEventArgs e)
         {
-            Color color;
-            switch (Convert.ToString(e.Value))
+            Color color, background;
+            string text = Convert.ToString(e.FormattedValue);
+            switch (text)
             {
-                case "Approved": color = Color.FromArgb(7, 103, 94); break;
-                case "Awaiting review": color = Color.FromArgb(36, 77, 129); break;
-                case "Needs revision": color = Color.FromArgb(154, 90, 0); break;
-                case "Rejected": color = Color.FromArgb(172, 53, 45); break;
-                default: color = Color.FromArgb(80, 99, 121); break;
+                case "Approved": color = Color.FromArgb(7, 103, 94); background = Color.FromArgb(217, 243, 235); break;
+                case "Awaiting review": color = Color.FromArgb(36, 77, 129); background = Color.FromArgb(221, 235, 255); break;
+                case "Needs revision": color = Color.FromArgb(154, 90, 0); background = Color.FromArgb(255, 238, 205); break;
+                case "Rejected": color = Color.FromArgb(172, 53, 45); background = Color.FromArgb(255, 226, 222); break;
+                default: color = Color.FromArgb(80, 99, 121); background = Color.FromArgb(233, 239, 245); break;
             }
-            e.CellStyle.ForeColor = color;
-            e.CellStyle.SelectionForeColor = color;
+            e.Paint(e.CellBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground);
+            e.Handled = true;
+            var flags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
+            var size = TextRenderer.MeasureText(e.Graphics, text, e.CellStyle.Font, Size.Empty, flags);
+            int width = Math.Min(size.Width + 20, e.CellBounds.Width - 8);
+            int height = Math.Min(size.Height + 9, e.CellBounds.Height - 6);
+            if (width < 2 || height < 2 || text.Length == 0) return;
+            var pill = new Rectangle(e.CellBounds.Left + 4, e.CellBounds.Top + (e.CellBounds.Height - height) / 2, width, height);
+            var state = e.Graphics.Save();
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using (var path = TableOutline(pill, Math.Min(width, height) / 2))
+            using (var fill = new SolidBrush(background))
+                e.Graphics.FillPath(fill, path);
+            e.Graphics.Restore(state);
+            TextRenderer.DrawText(e.Graphics, text, e.CellStyle.Font, pill, color,
+                flags | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         }
 
         private static System.Drawing.Drawing2D.GraphicsPath TableOutline(Rectangle r, int radius)
@@ -558,7 +569,13 @@ namespace SCAIS
 
         private void PaintPlanCell(object sender, DataGridViewCellPaintingEventArgs e)
         {
-            if (e.RowIndex < 0 || e.ColumnIndex != colAction.Index) return;
+            if (e.RowIndex < 0) return;
+            if (e.ColumnIndex == colStatus.Index)
+            {
+                AdviserDashboardForm.PaintPlanStatus(e);
+                return;
+            }
+            if (e.ColumnIndex != colAction.Index) return;
             Color background = (e.State & DataGridViewElementStates.Selected) != 0
                 ? e.CellStyle.SelectionBackColor : e.CellStyle.BackColor;
             using (var fill = new SolidBrush(background))
@@ -726,6 +743,7 @@ namespace SCAIS
             using (var pen = new Pen(Color.FromArgb(0,101,99), 1.6f))
             {
                 int x = button.Width - 22, y = half + half / 2 - 3;
+                e.Graphics.DrawLine(pen, x - 9, y, x + 4, y);
                 e.Graphics.DrawLines(pen, new[] { new Point(x,y-4), new Point(x+4,y), new Point(x,y+4) });
             }
         }

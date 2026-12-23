@@ -41,6 +41,50 @@ namespace SCAIS
         }
 
         /// <summary>Matches the caption and value on the Reports overview card.</summary>
+        // Draw panel outlines inside the region so the border is not clipped.
+        internal static void DashboardCard(Panel panel)
+        {
+            EventHandler apply = delegate
+            {
+                if (panel.Width <= 16 || panel.Height <= 16) return;
+                using (GraphicsPath outline = AdminManagementUi.RoundedPath(0, 0, panel.Width, panel.Height, 8))
+                    panel.Region = new Region(outline);
+            };
+            panel.SizeChanged += apply;
+            apply(panel, EventArgs.Empty);
+
+            panel.Paint += delegate(object sender, PaintEventArgs e)
+            {
+                if (panel.Width <= 16 || panel.Height <= 16) return;
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (GraphicsPath outline = AdminManagementUi.RoundedPath(1, 1, panel.Width - 3, panel.Height - 3, 7))
+                using (Pen border = new Pen(AdminManagementUi.Border))
+                    e.Graphics.DrawPath(border, outline);
+            };
+        }
+
+        private static readonly Font DashboardTitle = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font DashboardValue = new Font("Segoe UI", 28F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font DashboardHint = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
+
+        // Two-line cards use the same typography and border as the taller cards with hints.
+        internal static void DashboardMetric(Panel card, Label title, Label value, Label hint = null)
+        {
+            card.BackColor = Color.White;
+            card.BorderStyle = BorderStyle.None;
+            DashboardCard(card);
+            title.Font = DashboardTitle;
+            title.ForeColor = Color.FromArgb(88, 103, 122);
+            title.Location = new Point(16, hint == null ? 9 : 14);
+            value.Font = DashboardValue;
+            value.ForeColor = Color.FromArgb(9, 102, 94);
+            value.Location = new Point(16, title.Bottom + 2);
+            if (hint == null) return;
+            hint.Font = DashboardHint;
+            hint.ForeColor = title.ForeColor;
+            hint.Location = new Point(16, 76);
+        }
+
         internal static void Metric(Label caption, Label value)
         {
             caption.Font = Caption;

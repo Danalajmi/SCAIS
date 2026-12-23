@@ -121,11 +121,6 @@ namespace SCAIS
             foreach (DataGridViewColumn column in grid.Columns)
                 column.SortMode = DataGridViewColumnSortMode.NotSortable;
             grid.CellPainting += PaintProfileButton;
-            grid.CellFormatting += delegate(object sender, DataGridViewCellFormattingEventArgs e)
-            {
-                if (e.RowIndex >= 0 && e.ColumnIndex == colStatus.Index)
-                    AdviserDashboardForm.StylePlanStatus(e);
-            };
             grid.DataBindingComplete += delegate { FitAdvisees(); };
             pnlContent.Resize += delegate { FitAdvisees(); };
             pnlContent.Paint += delegate(object sender, PaintEventArgs e) {
@@ -168,7 +163,13 @@ namespace SCAIS
 
         private void PaintProfileButton(object sender, DataGridViewCellPaintingEventArgs e)
         {
-            if (e.RowIndex < 0 || e.ColumnIndex != colAction.Index) return;
+            if (e.RowIndex < 0) return;
+            if (e.ColumnIndex == colStatus.Index)
+            {
+                AdviserDashboardForm.PaintPlanStatus(e);
+                return;
+            }
+            if (e.ColumnIndex != colAction.Index) return;
             Color background = (e.State & DataGridViewElementStates.Selected) != 0
                 ? e.CellStyle.SelectionBackColor : e.CellStyle.BackColor;
             using (var fill = new SolidBrush(background))

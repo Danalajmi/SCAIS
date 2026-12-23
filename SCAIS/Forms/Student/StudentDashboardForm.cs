@@ -95,12 +95,7 @@ namespace SCAIS
                 cards[i].Size = new Size(278, 108);
 
                 titles[i].Text = titleTexts[i];
-                ReportStyle.Card(cards[i]);
-                ReportStyle.Metric(titles[i], values[i]);
-                titles[i].Location = new Point(14, 13);
-
-                values[i].Location = new Point(12, 32);
-
+                ReportStyle.DashboardMetric(cards[i], titles[i], values[i], notes[i]);
                 cards[i].Controls.Add(notes[i]);
             }
 
@@ -338,6 +333,7 @@ namespace SCAIS
             };
             var link = new LinkLabel {
                 AutoSize = true, Location = new Point(20, 8),
+                LinkBehavior = LinkBehavior.NeverUnderline,
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 LinkColor = Ink, ActiveLinkColor = ReportStyle.Blue,
                 Text = "Plan #" + row["PlanNumber"] + " · " + title,
@@ -345,6 +341,7 @@ namespace SCAIS
             };
             link.LinkClicked += delegate { openPlan(link, EventArgs.Empty); };
             item.Controls.Add(link);
+            item.Controls.Add(NewLabel(12F, FontStyle.Bold, Green, item.Width - 24, 5, "→"));
             string date = row.IsNull("OccurredAt") ? "Date unavailable"
                 : Convert.ToDateTime(row["OccurredAt"]).ToString("dd MMM yyyy  ·  HH:mm");
             var detail = NewLabel(9F, FontStyle.Regular, Muted, 20, 30);

@@ -219,6 +219,7 @@ namespace SCAIS
                         co.CourseOfferingID,
                         co.CourseID,
                         " + EligibilityService.DetailColumns + @"
+                        ISNULL(course.CourseCategory, '') AS Category,
                         course.CourseCode, course.Title AS CourseTitle,
                         course.CourseCode + ' - ' + course.Title AS CourseName,
                         course.CreditHours AS Credits,

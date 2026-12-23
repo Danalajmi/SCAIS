@@ -1,6 +1,5 @@
 using System;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -45,7 +44,7 @@ namespace SCAIS
             {
                 pnlOfferedCoursesCard, pnlCatalogCoursesCard, pnlSpecializationCard, pnlSemesterSetup, pnlAccounts
             })
-                RoundCard(panel);
+                ReportStyle.DashboardCard(panel);
 
             btnDashboard.Click += delegate { NavigateToSection("Dashboard"); };
             btnCatalog.Click += delegate { NavigateToSection("Catalog"); };
@@ -220,28 +219,6 @@ namespace SCAIS
                     section = users.Destination ?? "Dashboard";
                 }
             }
-        }
-
-        // Draw panel outlines inside the region so the border is not clipped.
-        private static void RoundCard(Panel panel)
-        {
-            EventHandler apply = delegate
-            {
-                if (panel.Width <= 16 || panel.Height <= 16) return;
-                using (GraphicsPath outline = AdminManagementUi.RoundedPath(0, 0, panel.Width, panel.Height, 8))
-                    panel.Region = new Region(outline);
-            };
-            panel.SizeChanged += apply;
-            apply(panel, EventArgs.Empty);
-
-            panel.Paint += delegate(object sender, PaintEventArgs e)
-            {
-                if (panel.Width <= 16 || panel.Height <= 16) return;
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                using (GraphicsPath outline = AdminManagementUi.RoundedPath(1, 1, panel.Width - 3, panel.Height - 3, 7))
-                using (Pen border = new Pen(AdminManagementUi.Border))
-                    e.Graphics.DrawPath(border, outline);
-            };
         }
 
         private void btnCatalog_Click(object sender, EventArgs e)
