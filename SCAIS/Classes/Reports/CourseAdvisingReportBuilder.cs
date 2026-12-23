@@ -18,7 +18,7 @@ namespace SCAIS
 
         public Report GetResult()
         {
-            if (stage != 3) throw new InvalidOperationException("Report is incomplete.");
+            if (stage != 4) throw new InvalidOperationException("Report is incomplete.");
             return report;
         }
 
@@ -162,22 +162,15 @@ WHERE link.CoursePlanID=@plan ORDER BY c.CourseCode;";
             stage = 1;
         }
 
-        public void BuildContent(int studentId)
+        public void BuildAcademicHistory(int studentId)
         {
             Require(studentId, 1);
             stage = 0;
             pending.Clear();
             gradedCredits = earned = total = 0;
             weightedPoints = 0m;
-            checkCourseEligibility();
-            BuildRecommendation();
-            stage = 2;
-        }
 
-        private void checkCourseEligibility()
-        {
-            var tables = data.Tables.Tables;
-            foreach (DataRow r in tables[1].Rows)
+            foreach (DataRow r in data.Tables.Tables[1].Rows)
             {
                 int credits = r.IsNull("Credits") ? 0 : (int)r["Credits"];
                 total += credits;
@@ -194,7 +187,21 @@ WHERE link.CoursePlanID=@plan ORDER BY c.CourseCode;";
                 else if (status == "pending" || status == "failed" || status == "withdrawn")
                     pending[(int)r["CourseID"]] = r;
             }
-            foreach (DataRow r in tables[2].Rows)
+            stage = 2;
+        }
+
+        public void BuildContent(int studentId)
+        {
+            GetCoursePlan(studentId);
+            BuildRecommendation();
+            stage = 3;
+        }
+
+        private void GetCoursePlan(int studentId)
+        {
+            Require(studentId, 2);
+            stage = 0;
+            foreach (DataRow r in data.Tables.Tables[2].Rows)
             {
                 string check;
                 if (!data.Checks.TryGetValue((int)r["CourseOfferingID"], out check)) check = "Not validated";
@@ -243,14 +250,14 @@ WHERE link.CoursePlanID=@plan ORDER BY c.CourseCode;";
 
         public void BuildSummary(int studentId)
         {
-            Require(studentId, 2);
+            Require(studentId, 3);
             report.RecommendedCreditHours = CalculateCreditHours();
             report.Snapshot.Set("RecommendedCreditHours", report.RecommendedCreditHours.ToString());
             report.Snapshot.Set("Gpa", gradedCredits == 0 ? "—" :
                 Math.Round(weightedPoints / gradedCredits, 2, MidpointRounding.AwayFromZero).ToString("0.00"));
             report.Snapshot.Set("Credits", earned + " / " + total);
             report.Snapshot.Set("Completion", total == 0 ? "—" : Math.Round(100m * earned / total) + "%");
-            stage = 3;
+            stage = 4;
         }
     }
 }

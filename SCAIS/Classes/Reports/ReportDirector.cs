@@ -19,6 +19,7 @@ namespace SCAIS
         {
             if (builder == null) throw new InvalidOperationException("Select a report builder first.");
             builder.BuildStudentInfo(studentId);
+            builder.BuildAcademicHistory(studentId);
             builder.BuildContent(studentId);
             builder.BuildSummary(studentId);
             return builder.GetResult();
