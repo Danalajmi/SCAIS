@@ -97,3 +97,9 @@ and the semester being edited. This calendar filter does not determine the
 recommended study year. Saving an offering makes it available; existing unavailable
 records remain unavailable until an administrator explicitly saves or removes them.
 The existing IsAvailable field remains a student eligibility rule.
+
+The `CreateCurriculum` and `UpdateCurriculum` service methods accept
+`List<CurriculumCourse>` and an `offeringYears` dictionary mapping each new or
+moved course ID to its selected academic year. Creation starts with one study
+year; updating also accepts `durationYears`. Existing unchanged placements do
+not need an entry in the dictionary.
