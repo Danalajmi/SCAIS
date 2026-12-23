@@ -72,7 +72,8 @@ namespace SCAIS
             btnBackToReview.ForeColor = lblTitle.ForeColor;
             btnBackToReview.FlatAppearance.BorderColor = Color.FromArgb(213, 225, 239);
             foreach (Control card in new Control[] { pnlRecommendationInfo, btnBackToReview,
-                btnSignOut, btnReviewRevisedPlan }) RoundCard(card);
+                btnReviewRevisedPlan }) RoundCard(card);
+            ReportStyle.SignOut(btnSignOut);
             lblInfoDescription.SizeChanged += delegate {
                 pnlRecommendationInfo.Height = Math.Max(lblInfoDescription.Bottom + 12, lblInfoTitle.Bottom + 30);
                 FitCourses();
@@ -786,26 +787,12 @@ namespace SCAIS
 
         private void PaintCourseCell(object sender, DataGridViewCellPaintingEventArgs e)
         {
-            if (e.ColumnIndex < 0) return;
-            if (e.RowIndex < 0)
-            {
-                using (var fill = new SolidBrush(Color.FromArgb(233, 240, 245)))
-                    e.Graphics.FillRectangle(fill, e.CellBounds);
-                var label = e.CellBounds;
-                label.X += 8;
-                label.Width -= 10;
-                TextRenderer.DrawText(e.Graphics, dgvRecommendedCourses.Columns[e.ColumnIndex].HeaderText,
-                    dgvRecommendedCourses.ColumnHeadersDefaultCellStyle.Font, label, Color.FromArgb(77, 100, 128),
-                    TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
-                e.Handled = true;
-                return;
-            }
-            if (e.ColumnIndex != colAction.Index) return;
+            if (e.RowIndex < 0 || e.ColumnIndex != colAction.Index) return;
             var row = dgvRecommendedCourses.Rows[e.RowIndex];
             Color background = !row.DefaultCellStyle.BackColor.IsEmpty
                 ? row.DefaultCellStyle.BackColor
                 : row.Selected ? dgvRecommendedCourses.DefaultCellStyle.SelectionBackColor
-                : e.RowIndex % 2 == 0 ? Color.White : Color.FromArgb(248, 250, 252);
+                : e.CellStyle.BackColor;
             using (var fill = new SolidBrush(background))
                 e.Graphics.FillRectangle(fill, e.CellBounds);
             e.Paint(e.CellBounds, DataGridViewPaintParts.Border);

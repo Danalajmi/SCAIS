@@ -68,10 +68,10 @@ public class StudentDashboard : ICoursePlanObserver
     internal AcademicRecordData Record { get; private set; }
 
     /// <summary>Loads both enrollment history and the pending rows used by My Progress.</summary>
-    public List<Enrollment> ViewAcademicRecord()
+    public List<Enrollment> ViewAcademicRecord(bool preferSubmitted = false)
     {
         var advising = new AdvisingService(SemesterId);
-        var history = advising.ViewAcademicHistory(m_Student.StudentId);
+        var history = advising.ViewAcademicHistory(m_Student.StudentId, preferSubmitted);
         Record = advising.Record;
         return history;
     }

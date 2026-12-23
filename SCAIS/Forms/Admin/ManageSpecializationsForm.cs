@@ -574,6 +574,7 @@ namespace SCAIS
                     unassigned[c.CourseId].Category.ToString():c.Category.ToString()).Distinct().OrderBy(n=>n))
                     category.Items.Add(name);
                 category.SelectedIndex=0;
+                ReportStyle.CategorySelector(category);
                 layout.Controls.Add(filters,0,2);
 
                 DataGridView list=new DataGridView {Dock=DockStyle.Fill,Margin=Padding.Empty,AccessibleName="Offered courses"};
@@ -734,6 +735,9 @@ namespace SCAIS
                 Label heading=TextLabel(existing.CourseDisplay,18,true);
                 heading.SetBounds(16,12,506,48);
                 Label details=TextLabel(existing.Category+" · "+existing.CreditHours+" credit hours (from catalog)",13,false);
+                Color categoryColor;
+                if (ReportStyle.TryCategoryColor(existing.Category.ToString(), out categoryColor))
+                    details.ForeColor=categoryColor;
                 details.SetBounds(16,63,506,24);
                 ComboBox year=AddField(dialog,"Offering academic year",98);
                 foreach (string value in plan.AcademicYears) year.Items.Add(value);
@@ -822,6 +826,9 @@ namespace SCAIS
                     arrow.Location=new Point(338,0); arrow.Size=new Size(36,height); arrow.TextAlign=ContentAlignment.MiddleCenter;
                     Label right=TextLabel(entry.CourseDisplay+Environment.NewLine+AdminCurriculumPlan.StudySemesterLabel(entry.StudyOrder)+
                         " · "+entry.Category+Environment.NewLine+entry.DependencyText,13,false);
+                    Color categoryColor;
+                    if (ReportStyle.TryCategoryColor(entry.Category.ToString(), out categoryColor))
+                        right.ForeColor=categoryColor;
                     right.Location=new Point(385,0); right.Size=new Size(435,height); right.BackColor=Color.White;
                     right.Padding=new Padding(10); right.TextAlign=ContentAlignment.MiddleLeft;
                     row.Controls.Add(left); row.Controls.Add(arrow); row.Controls.Add(right); flow.Controls.Add(row);

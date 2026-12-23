@@ -28,6 +28,7 @@ namespace SCAIS
             new StudentDashboardService();
 
         public StudentNavigationTarget NavigationTarget { get; private set; }
+        internal int RequestedPlanId { get; private set; }
 
         private Label lblCard1Note;
         private Label lblCard2Note;
@@ -56,6 +57,7 @@ namespace SCAIS
             dashboard = observer ?? new StudentDashboard { m_Student = new Student { StudentId = studentId } };
             InitializeComponent();
             ReportStyle.Sidebar(pnlSidebar);
+            ReportStyle.SignOut(btnSignOut);
             ApplyFigmaLayout();
             Load += StudentDashboard_Load;
 
@@ -329,8 +331,20 @@ namespace SCAIS
             }
             var item = new Panel { Width = 268, Height = 62, Margin = Padding.Empty };
             item.Controls.Add(NewLabel(11F, FontStyle.Regular, colour, 0, 7, "●"));
-            item.Controls.Add(NewLabel(10F, FontStyle.Bold, Ink, 20, 8,
-                "Plan #" + row["PlanNumber"] + " · " + title));
+            int planId = Convert.ToInt32(row["CoursePlanID"]);
+            EventHandler openPlan = delegate {
+                RequestedPlanId = planId;
+                Navigate(StudentNavigationTarget.MyCoursePlan);
+            };
+            var link = new LinkLabel {
+                AutoSize = true, Location = new Point(20, 8),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                LinkColor = Ink, ActiveLinkColor = ReportStyle.Blue,
+                Text = "Plan #" + row["PlanNumber"] + " · " + title,
+                AccessibleDescription = "Open this course plan"
+            };
+            link.LinkClicked += delegate { openPlan(link, EventArgs.Empty); };
+            item.Controls.Add(link);
             string date = row.IsNull("OccurredAt") ? "Date unavailable"
                 : Convert.ToDateTime(row["OccurredAt"]).ToString("dd MMM yyyy  ·  HH:mm");
             var detail = NewLabel(9F, FontStyle.Regular, Muted, 20, 30);
@@ -341,6 +355,13 @@ namespace SCAIS
             item.Controls.Add(detail);
             item.Height = Math.Max(62, detail.Top + detail.GetPreferredSize(new Size(244, 0)).Height + 12);
             item.Controls.Add(NewDivider(0, item.Height - 1, item.Width));
+            item.Cursor = Cursors.Hand;
+            item.Click += openPlan;
+            foreach (Control child in item.Controls)
+            {
+                child.Cursor = Cursors.Hand;
+                if (child != link) child.Click += openPlan;
+            }
             activityRows.Controls.Add(item);
         }
 

@@ -49,6 +49,7 @@ namespace SCAIS
             }
             InitializeComponent();
             ReportStyle.Sidebar(pnlSidebar);
+            ReportStyle.SignOut(btnSignOut);
             Shown += delegate { ReportStyle.Table(dgvCourses); };
             this.session = session;
             dgvCourses.AutoGenerateColumns = false;

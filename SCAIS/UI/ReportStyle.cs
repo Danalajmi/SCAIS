@@ -9,11 +9,26 @@ namespace SCAIS
     internal static class ReportStyle
     {
         internal static readonly Font Body = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
+        private static readonly Font SignOutFont = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         private static readonly Font Caption = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
         private static readonly Font Value = new Font("Segoe UI", 18F, FontStyle.Bold, GraphicsUnit.Pixel);
         private static readonly Color Rule = Color.FromArgb(218, 229, 243);
         internal static readonly Color Ink = Color.FromArgb(22, 39, 62);
         internal static readonly Color Blue = Color.FromArgb(37, 102, 202);
+
+        internal static void SignOut(Button button)
+        {
+            button.FlatStyle = FlatStyle.Flat;
+            button.UseVisualStyleBackColor = false;
+            button.BackColor = Color.White;
+            button.ForeColor = Color.FromArgb(22, 39, 61);
+            button.Font = SignOutFont;
+            button.FlatAppearance.BorderColor = Color.FromArgb(217, 226, 235);
+            button.FlatAppearance.BorderSize = 1;
+            button.TextAlign = ContentAlignment.MiddleCenter;
+            button.Cursor = Cursors.Hand;
+            button.SetBounds(button.Right - 95, button.Top, 95, 42);
+        }
 
         /// <summary>Rounds every main and secondary button, including after a DPI resize.</summary>
         internal static void Sidebar(Panel sidebar)
@@ -64,6 +79,66 @@ namespace SCAIS
             divider.BringToFront();
         }
 
+        internal static void TableHeader(Panel header)
+        {
+            header.BackColor = Color.FromArgb(234, 241, 246);
+            foreach (Control control in header.Controls)
+            {
+                var label = control as Label;
+                if (label == null) continue;
+                label.Font = Body;
+                label.ForeColor = Color.FromArgb(80, 99, 121);
+            }
+        }
+
+        internal static bool TryCategoryColor(string category, out Color color)
+        {
+            switch ((category ?? string.Empty).Trim().ToLowerInvariant())
+            {
+                case "core": color = Color.FromArgb(36, 77, 129); return true;
+                case "specialized":
+                case "specialised": color = Color.FromArgb(110, 63, 151); return true;
+                case "elective": color = Color.FromArgb(154, 90, 0); return true;
+                default: color = Ink; return false;
+            }
+        }
+
+        internal static void CategorySelector(ComboBox box)
+        {
+            box.DrawMode = DrawMode.OwnerDrawFixed;
+            box.DrawItem += delegate(object sender, DrawItemEventArgs e)
+            {
+                e.DrawBackground();
+                if (e.Index < 0 || e.Index >= box.Items.Count) return;
+                string text = Convert.ToString(box.Items[e.Index]);
+                Color color;
+                bool selected = (e.State & DrawItemState.Selected) != 0;
+                if (!box.Enabled)
+                    color = SystemColors.GrayText;
+                else if (selected)
+                    color = SystemColors.HighlightText;
+                else if (!TryCategoryColor(text, out color))
+                    color = box.ForeColor;
+                TextRenderer.DrawText(e.Graphics, text, e.Font ?? box.Font, e.Bounds, color,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter |
+                    TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                e.DrawFocusRectangle();
+            };
+        }
+
+        private static void FormatCategory(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            var column = ((DataGridView)sender).Columns[e.ColumnIndex];
+            if (!string.Equals(column.DataPropertyName, "Category", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(column.DataPropertyName, "CourseCategory", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(column.HeaderText, "Category", StringComparison.OrdinalIgnoreCase))
+                return;
+            Color color;
+            if (TryCategoryColor(Convert.ToString(e.Value), out color))
+                e.CellStyle.ForeColor = e.CellStyle.SelectionForeColor = color;
+        }
+
         /// <summary>Preserves binding, checkbox behaviour, column widths and custom status renderers.</summary>
         internal static void Table(DataGridView grid)
         {
@@ -79,15 +154,23 @@ namespace SCAIS
             header.ForeColor = header.SelectionForeColor = Color.FromArgb(80, 99, 121);
             header.Font = Body;
             grid.ColumnHeadersHeight = Math.Max(36, grid.ColumnHeadersHeight);
-            grid.RowTemplate.Height = Math.Max(44, grid.RowTemplate.Height);
+            grid.RowTemplate.Height = Math.Max(55, grid.RowTemplate.Height);
+            grid.RowTemplate.MinimumHeight = Math.Max(55, grid.RowTemplate.MinimumHeight);
+            grid.CellFormatting -= FormatCategory;
+            grid.CellFormatting += FormatCategory;
             var style = grid.DefaultCellStyle;
             style.Font = Body;
             style.BackColor = grid.RowsDefaultCellStyle.BackColor = grid.AlternatingRowsDefaultCellStyle.BackColor = Color.White;
             style.ForeColor = Ink;
             style.SelectionBackColor = Color.FromArgb(225, 237, 251);
             style.SelectionForeColor = Ink;
+            grid.RowsDefaultCellStyle.SelectionBackColor = style.SelectionBackColor;
+            grid.AlternatingRowsDefaultCellStyle.SelectionBackColor = style.SelectionBackColor;
+            grid.RowsDefaultCellStyle.SelectionForeColor = Ink;
+            grid.AlternatingRowsDefaultCellStyle.SelectionForeColor = Ink;
             foreach (DataGridViewColumn column in grid.Columns)
             {
+                column.HeaderText = column.HeaderText.ToUpperInvariant();
                 var cell = column.DefaultCellStyle;
                 cell.Font = Body;
                 cell.SelectionBackColor = style.SelectionBackColor;
@@ -95,10 +178,8 @@ namespace SCAIS
                 if (column.HeaderText.IndexOf("Code", StringComparison.OrdinalIgnoreCase) >= 0 ||
                     column.Name == "colCode") cell.ForeColor = Blue;
             }
-            // Auto-sized rows already account for multiline content and cannot be resized manually.
-            if (grid.AutoSizeRowsMode == DataGridViewAutoSizeRowsMode.None)
-                foreach (DataGridViewRow row in grid.Rows)
-                    if (row.Height < 44) row.Height = 44;
+            foreach (DataGridViewRow row in grid.Rows)
+                if (row.MinimumHeight < 55) row.MinimumHeight = 55;
         }
     }
 }

@@ -22,7 +22,8 @@ namespace SCAIS
             Round(btnOfferings, 6);
             Round(btnSpecializations, 6);
             Round(btnUsers, 6);
-            Round(btnSignOut, 7);
+            ReportStyle.SignOut(btnSignOut);
+            ReportStyle.TableHeader(pnlHeader);
             Round(pnlSearch, 7);
             Round(pnlTable, 9);
             Round(btnAdd, 7);
@@ -151,7 +152,7 @@ namespace SCAIS
             try
             {
                 while(pnlRows.Controls.Count>0) pnlRows.Controls[0].Dispose();
-                int h=btnAdd.Height+lblHeadName.Height/4;
+                int h=(int)Math.Round(pnlHeader.Height * 55.0 / 40);
                 pnlRows.Height=Math.Max(1,rows.Count)*h-1;
                 pnlTable.Height=pnlRows.Bottom+1;
                 foreach(var b in new Control[]{btnAdd,btnAssign,btnNext,btnPrevious,lblPage})

@@ -50,8 +50,9 @@ namespace SCAIS
             txtAdviserRemarks.BackColor = Color.FromArgb(245, 249, 252);
             txtAdviserRemarks.ForeColor = lblTitle.ForeColor;
             txtAdviserRemarks.ScrollBars = ScrollBars.Vertical;
-            foreach (Control card in new Control[] { pnlAdviserFeedback, btnSignOut,
+            foreach (Control card in new Control[] { pnlAdviserFeedback,
                 btnApproveRevisedPlan, btnCancel }) RoundCard(card);
+            ReportStyle.SignOut(btnSignOut);
             FormClosing += ModifySubmittedPlanForm_FormClosing;
             dgvModifiedCourses.CurrentCellDirtyStateChanged +=
                 dgvModifiedCourses_CurrentCellDirtyStateChanged;
@@ -607,7 +608,6 @@ namespace SCAIS
             colDecision.DefaultCellStyle.Padding = new Padding(8, 5, 8, 5);
             foreach (DataGridViewColumn column in grid.Columns)
                 column.SortMode = DataGridViewColumnSortMode.NotSortable;
-            grid.CellPainting += PaintCourseCell;
             grid.SizeChanged += delegate { RoundCourseGrid(); };
             pnlContent.Paint += delegate(object sender, PaintEventArgs e) {
                 var bounds = grid.Bounds;
@@ -640,24 +640,6 @@ namespace SCAIS
             using (var path = TableOutline(grid.ClientRectangle, 7))
                 grid.Region = new Region(path);
             pnlContent.Invalidate();
-        }
-
-        private void PaintCourseCell(object sender, DataGridViewCellPaintingEventArgs e)
-        {
-            if (e.ColumnIndex < 0) return;
-            if (e.RowIndex < 0)
-            {
-                using (var fill = new SolidBrush(Color.FromArgb(233, 240, 245)))
-                    e.Graphics.FillRectangle(fill, e.CellBounds);
-                var label = e.CellBounds;
-                label.X += 8;
-                label.Width -= 10;
-                TextRenderer.DrawText(e.Graphics, dgvModifiedCourses.Columns[e.ColumnIndex].HeaderText,
-                    dgvModifiedCourses.ColumnHeadersDefaultCellStyle.Font, label, Color.FromArgb(77, 100, 128),
-                    TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
-                e.Handled = true;
-                return;
-            }
         }
 
         private static void RoundCard(Control card)

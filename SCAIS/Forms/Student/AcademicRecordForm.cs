@@ -20,7 +20,7 @@ namespace SCAIS
 
         private Panel pnlPlanBanner;
         private Label lblBannerTitle;
-        private Label lblBannerText;
+        private TextBox lblBannerText;
 
         /// <summary>Provides the design-time entry point without creating a student session.</summary>
         public AcademicRecordForm() : this((StudentSession)null)
@@ -41,6 +41,7 @@ namespace SCAIS
             studentId = session == null ? 0 : session.StudentId;
             InitializeComponent();
             ReportStyle.Sidebar(pnlSidebar);
+            ReportStyle.SignOut(btnSignOut);
             Shown += delegate { ReportStyle.Table(dgvCourses); };
 
             ApplyFigmaLayout();
@@ -82,7 +83,7 @@ namespace SCAIS
             pnlPlanBanner = new Panel();
             pnlPlanBanner.BackColor = Color.FromArgb(225, 237, 251);
             pnlPlanBanner.Location = new Point(32, 120);
-            pnlPlanBanner.Size = new Size(858, 81);
+            pnlPlanBanner.Size = new Size(858, 140);
             pnlPlanBanner.Visible = false;
 
             lblBannerTitle = new Label();
@@ -91,12 +92,16 @@ namespace SCAIS
             lblBannerTitle.ForeColor = Color.FromArgb(7, 103, 94);
             lblBannerTitle.Location = new Point(14, 12);
 
-            lblBannerText = new Label();
-            lblBannerText.AutoSize = false;
+            lblBannerText = new TextBox();
+            lblBannerText.Multiline = true;
+            lblBannerText.ReadOnly = true;
+            lblBannerText.BorderStyle = BorderStyle.None;
+            lblBannerText.ScrollBars = ScrollBars.Vertical;
+            lblBannerText.BackColor = pnlPlanBanner.BackColor;
             lblBannerText.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
             lblBannerText.ForeColor = Color.FromArgb(22, 39, 61);
             lblBannerText.Location = new Point(14, 36);
-            lblBannerText.Size = new Size(830, 38);
+            lblBannerText.Size = new Size(830, 90);
 
             pnlPlanBanner.Controls.Add(lblBannerTitle);
             pnlPlanBanner.Controls.Add(lblBannerText);
@@ -139,7 +144,7 @@ namespace SCAIS
             try
             {
                 header = dashboardService.Load(studentId);
-                session.Observer.ViewAcademicRecord();
+                session.Observer.ViewAcademicRecord(true);
                 record = session.Observer.Record;
             }
             catch (SqlException)
@@ -185,7 +190,7 @@ namespace SCAIS
         private void ShowPlanBanner(AcademicRecordData record)
         {
             pnlPlanBanner.Visible = record.HasPlan;
-            dgvCourses.Top = record.HasPlan ? 214 : 120;
+            dgvCourses.Top = record.HasPlan ? pnlPlanBanner.Bottom + 13 : 120;
             dgvCourses.Height = pnlContent.Height - dgvCourses.Top - 24;
             if (!record.HasPlan)
             {

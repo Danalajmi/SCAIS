@@ -39,9 +39,14 @@ namespace SCAIS
             ReportStyle.Sidebar(pnlSidebar);
             ReportStyle.Card(pnlDetail);
             ReportStyle.Card(pnlRemarks);
+            pnlRemarks.Parent = pnlDetail;
+            pnlRemarks.SetBounds(16, 94, 558, 82);
+            lblRemarksTitle.Location = new Point(2, 2);
+            txtRemarks.SetBounds(3, 26, 550, 50);
+            dgvPlanCourses.SetBounds(16, 184, 558, 118);
             AdminManagementUi.RoundButton(btnEditPlan, false);
             AdminManagementUi.RoundButton(btnDeletePlan, true);
-            AdminManagementUi.RoundButton(btnSignOut, true);
+            ReportStyle.SignOut(btnSignOut);
             CourseDetailsCard.Bind(pnlCourseDetails, dgvPlanCourses, ReportStyle.Blue);
             colCourse.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             dgvPlanCourses.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
@@ -92,7 +97,9 @@ namespace SCAIS
             {
                 LoadPlans(status == PlanStatus.Deleted ? 0 : changedPlanId);
             };
-            LoadPlans(0);
+            int selectedPlanId = session.SelectedPlanId;
+            session.SelectedPlanId = 0;
+            LoadPlans(selectedPlanId);
         }
 
         /// <summary>

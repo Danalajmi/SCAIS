@@ -47,7 +47,7 @@ public class StudentDashboardService
                       AND NOT EXISTS (SELECT 1 FROM History h WHERE h.CoursePlanID = p.CoursePlanID
                           AND h.EventKind = e.Kind AND (e.EventTime IS NULL OR h.OccurredAt = e.EventTime))
                 )
-                SELECT TOP (20) p.PlanNumber, e.EventKind, e.OccurredAt, e.Remarks, e.ActivityID
+                SELECT TOP (20) p.CoursePlanID, p.PlanNumber, e.EventKind, e.OccurredAt, e.Remarks, e.ActivityID
                 FROM Events e JOIN Plans p ON e.CoursePlanID = p.CoursePlanID
                 ORDER BY e.OccurredAt DESC, e.ActivityID DESC, p.PlanNumber DESC";
             command.Parameters.Add("@student", SqlDbType.Int).Value = studentId;
