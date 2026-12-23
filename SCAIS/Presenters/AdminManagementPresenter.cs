@@ -254,18 +254,15 @@ namespace SCAIS
 
         private void RefreshCatalog(ManageCoursesForm form)
         {
-            form.BindCatalog(ReadCached("catalog",() =>
-            {
-                AdminDashboardData planning=ReadCached("planning-semester",service.GetPlanningSemester);
-                return service.GetCourseCatalog(planning==null?(int?)null:planning.SemesterId);
-            }));
+            // The catalog covers all semesters, including newly published future offerings.
+            form.BindCatalog(ReadCached("catalog",()=>service.GetCourseCatalog(null)));
         }
 
         internal void Connect(ManageSpecializationsForm form)
         {
             form.SpecializationsDisplayed+=delegate { Run(form,()=>form.BindSpecializations(ReadCached("specializations",service.GetSpecializations))); };
             form.AddTrackRequested+=delegate { Run(form,()=>EditTrack(form,null)); };
-            form.EditTrackRequested+=delegate { Run(form,()=>EditTrack(form,RequireId(form.SelectedSpecializationId,"a specialization"))); };
+            form.EditTrackRequested+=delegate { Run(form,()=>EditTrack(form,RequireId(form.ActiveSpecializationId ?? form.SelectedSpecializationId,"a specialization"))); };
             form.RemoveTrackRequested+=delegate
             {
                 Run(form,()=>
@@ -327,7 +324,8 @@ namespace SCAIS
                 service.SaveSpecialization(track);
             }
             Changed();
-            form.ShowSpecializations();
+            if (form.ActiveSpecializationId.HasValue) LoadCurriculum(form);
+            else form.ShowSpecializations();
         }
 
         private void LoadCurriculum(ManageSpecializationsForm form)
