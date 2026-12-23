@@ -649,10 +649,5 @@ internal sealed class AdminManagementRepository
             return Execute(@"DELETE cc FROM dbo.CurriculumCourse cc JOIN dbo.Curriculum cu ON cu.CurriculumID=cc.CurriculumID
                 WHERE cu.SpecializationID=@Spec AND cc.CourseID=@Course",Int("@Spec",specId),Int("@Course",courseId))==1;
         }
-
-        internal bool DeleteCurriculum(int specId)
-        {
-            return Execute("DELETE dbo.Curriculum WHERE SpecializationID=@Spec",Int("@Spec",specId))==1;
-        }
     }
 }

@@ -321,7 +321,8 @@ namespace SCAIS
                 if (track==null) track=new Specialization();
                 track.Name=dialog.TrackName;
                 track.Description=dialog.TrackDescription;
-                service.SaveSpecialization(track);
+                bool saved=id.HasValue ? service.UpdateSpecialization(track) : service.CreateSpecialization(track);
+                if (!saved) throw new InvalidOperationException("The specialization could not be saved.");
             }
             Changed();
             if (form.ActiveSpecializationId.HasValue) LoadCurriculum(form);

@@ -662,45 +662,81 @@ public class AdminstrationService
         });
     }
 
-    // The original membership-only API cannot infer a study placement. Use SaveCurriculumPlan
-    // for new memberships so the administrator supplies both year and semester.
-    public bool CreateCurriculum(int specializationId,List<Course> courses)
+    private static List<AdminCurriculumEntry> CurriculumPlacements(
+        AdminManagementRepository.Session db, int specializationId, List<CurriculumCourse> courses,
+        List<AdminCurriculumEntry> current, Dictionary<int,string> offeringYears)
     {
         if (courses==null) throw new ArgumentNullException("courses");
-        if (courses.Count!=0) throw new ArgumentException("Use the curriculum editor to select a study year and semester for each course.");
+        if (offeringYears==null) throw new ArgumentNullException("offeringYears");
+        if (courses.Any(entry=>entry==null || entry.Course==null))
+            throw new ArgumentException("Each curriculum placement must have a course.");
+        CheckIds(courses.Select(entry=>entry.Course.CourseId),"Curriculum courses");
+
+        var catalog=db.CurriculumCatalog(specializationId).ToDictionary(option=>option.CourseId);
+        var previous=current.ToDictionary(entry=>entry.CourseId);
+        var proposed=new List<AdminCurriculumEntry>();
+        foreach (CurriculumCourse placement in courses)
+        {
+            int courseId=placement.Course.CourseId;
+            AdminCurriculumCourseOption option;
+            if (!catalog.TryGetValue(courseId,out option))
+                throw new ArgumentException("Select a course from the catalog.");
+            AdminCurriculumEntry old;
+            bool changed=!previous.TryGetValue(courseId,out old) ||
+                old.RecommendedYear!=placement.RecommendedYear || old.RecommendedTerm!=placement.RecommendedTerm;
+            string year;
+            offeringYears.TryGetValue(courseId,out year);
+            if (changed && String.IsNullOrWhiteSpace(year))
+                throw new ArgumentException("Select an offering academic year for " + option.Display + ".");
+            proposed.Add(new AdminCurriculumEntry {
+                SpecializationId=specializationId,CourseId=courseId,CourseDisplay=option.Display,
+                Category=option.Category,CreditHours=option.CreditHours,
+                RecommendedYear=placement.RecommendedYear,RecommendedTerm=placement.RecommendedTerm,
+                OfferingAcademicYear=year
+            });
+        }
+        return proposed;
+    }
+
+    /// <summary>Creates a one-year curriculum with explicitly dated offerings for its placements.</summary>
+    public bool CreateCurriculum(int specializationId,List<CurriculumCourse> courses,Dictionary<int,string> offeringYears)
+    {
+        if (courses==null) throw new ArgumentNullException("courses");
+        if (offeringYears==null) throw new ArgumentNullException("offeringYears");
         return repository.Write(db =>
         {
             RequirePlacementSchema(db);
             if (!db.SpecializationExists(specializationId)) throw new ArgumentException("Select a valid specialization.");
             if (db.HasCurriculum(specializationId)) return false;
             db.EnsureCurriculum(specializationId);
+            var current=new List<AdminCurriculumEntry>();
+            SavePlan(db,specializationId,current,CurriculumPlacements(db,specializationId,courses,current,offeringYears));
             return true;
         });
     }
 
-    public bool UpdateCurriculum(int specializationId,List<Course> courses)
+    /// <summary>Updates duration and placements together, validating changed offerings by academic year.</summary>
+    public bool UpdateCurriculum(int specializationId,List<CurriculumCourse> courses,int durationYears,
+        Dictionary<int,string> offeringYears)
     {
         if (courses==null) throw new ArgumentNullException("courses");
-        List<int> ids=CheckIds(courses.Select(c=>c.CourseId),"Curriculum courses");
+        if (offeringYears==null) throw new ArgumentNullException("offeringYears");
+        if (durationYears<1 || durationYears>AdminCurriculumPlan.MaxYears)
+            throw new ArgumentOutOfRangeException("durationYears");
         return repository.Write(db =>
         {
             RequirePlacementSchema(db);
+            if (!db.SpecializationExists(specializationId) || !db.HasCurriculum(specializationId))
+                throw new InvalidOperationException("The curriculum no longer exists.");
             List<AdminCurriculumEntry> current=db.CurriculumEntries(specializationId);
-            if (ids.Except(current.Select(e=>e.CourseId)).Any())
-                throw new ArgumentException("Use the curriculum editor to select a study year and semester for new courses.");
-            SavePlan(db,specializationId,current,current.Where(e=>ids.Contains(e.CourseId)).ToList());
+            List<AdminCurriculumEntry> proposed=CurriculumPlacements(db,specializationId,courses,current,offeringYears);
+            if (proposed.Any(entry=>entry.RecommendedYear>durationYears))
+                throw new ArgumentException("A course is scheduled beyond the curriculum duration.");
+            int previousDuration=db.CurriculumDuration(specializationId);
+            if (durationYears>previousDuration) db.SetCurriculumDuration(specializationId,durationYears);
+            SavePlan(db,specializationId,current,proposed);
+            if (durationYears<previousDuration) db.SetCurriculumDuration(specializationId,durationYears);
             return true;
-        });
-    }
-
-    public bool DeleteCurriculum(int specializationId)
-    {
-        return repository.Write(db =>
-        {
-            RequirePlacementSchema(db);
-            if (db.CurriculumEntries(specializationId).Count>0)
-                throw new InvalidOperationException("Remove the curriculum entries explicitly before deleting the curriculum.");
-            return db.DeleteCurriculum(specializationId);
         });
     }
 
