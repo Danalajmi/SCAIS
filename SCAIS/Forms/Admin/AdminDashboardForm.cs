@@ -266,5 +266,10 @@ namespace SCAIS
                     "SCAIS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
+
+        private void btnSetOffering_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

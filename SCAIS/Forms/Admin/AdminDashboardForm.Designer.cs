@@ -605,6 +605,7 @@ namespace SCAIS
             this.btnSetOffering.Text = "Set semester offering";
             this.btnSetOffering.UseMnemonic = false;
             this.btnSetOffering.UseVisualStyleBackColor = false;
+            this.btnSetOffering.Click += new System.EventHandler(this.btnSetOffering_Click);
             // 
             // btnViewOfferings
             // 
