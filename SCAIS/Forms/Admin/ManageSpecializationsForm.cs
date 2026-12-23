@@ -45,7 +45,7 @@ namespace SCAIS
             StyleGrid(gridSemesterCourses);
             gridSpecializations.CellPainting += PaintActionButton;
             gridSemesterCourses.CellPainting += PaintActionButton;
-            foreach (Button button in new[] {btnAddTrack,btnEditTrack,btnRemoveTrack,btnAllSpecializations,btnDependencies,btnCancelCurriculum})
+            foreach (Button button in new[] {btnAddTrack,btnEditTrack,btnRemoveTrack,btnAllSpecializations,btnEditSpecialization,btnDependencies,btnCancelCurriculum})
                 StyleButton(button,false);
             foreach (Button button in new[] {btnAddYear,btnAddCourse,btnSaveCurriculum})
                 StyleButton(button,true);
@@ -74,6 +74,7 @@ namespace SCAIS
             btnEditTrack.Click += delegate { if (RequireSelectedTrack()) Raise(EditTrackRequested); };
             btnRemoveTrack.Click += delegate { if (RequireSelectedTrack()) Raise(RemoveTrackRequested); };
             btnAllSpecializations.Click += delegate { ShowSpecializations(); };
+            btnEditSpecialization.Click += delegate { Raise(EditTrackRequested); };
             btnDependencies.Click += delegate { ViewDependencies(); };
             btnAddYear.Click += delegate
             {

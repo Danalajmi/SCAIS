@@ -49,9 +49,6 @@ namespace SCAIS
         internal static readonly Color Teal = Color.FromArgb(8, 106, 98);
         internal static readonly Color Border = Color.FromArgb(215, 222, 227);
 
-        private static readonly Font TableBody = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
-        private static readonly Font TableLeading = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
-        private static readonly Font TableHeader = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
         internal static readonly Color NotOffered = Color.FromArgb(164, 45, 45);
 
         // Only administrator-owned tables use this style. Keep the native vertical scrollbar.
@@ -70,37 +67,11 @@ namespace SCAIS
             grid.EnableHeadersVisualStyles = false;
             grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             grid.ColumnHeadersHeight = 40;
-            grid.RowTemplate.Height = 52;
-            grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-            grid.GridColor = Border;
-
-            DataGridViewCellStyle header = grid.ColumnHeadersDefaultCellStyle;
-            header.BackColor = header.SelectionBackColor = Color.FromArgb(230, 237, 243);
-            header.ForeColor = header.SelectionForeColor = Muted;
-            header.Font = TableHeader;
-            DataGridViewCellStyle body = grid.DefaultCellStyle;
-            body.BackColor = grid.RowsDefaultCellStyle.BackColor = Color.White;
-            body.ForeColor = body.SelectionForeColor = Ink;
-            body.SelectionBackColor = Color.FromArgb(237, 241, 243);
-            body.Font = TableBody;
-            body.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            body.WrapMode = DataGridViewTriState.True;
-            grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(244, 247, 249);
-
-            // Skip hidden IDs and checkboxes; only the first visible data column is bold.
-            DataGridViewColumn leading = null;
+            grid.RowTemplate.Height = 55;
+            ReportStyle.Table(grid);
+            grid.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             foreach (DataGridViewColumn column in grid.Columns)
-            {
                 column.SortMode = DataGridViewColumnSortMode.NotSortable;
-                DataGridViewCellStyle style = column.DefaultCellStyle;
-                style.Font = TableBody;
-                style.ForeColor = style.SelectionForeColor = Ink;
-                if (column.Visible && column is DataGridViewTextBoxColumn &&
-                    (leading == null || column.DisplayIndex < leading.DisplayIndex))
-                    leading = column;
-            }
-            if (leading != null) leading.DefaultCellStyle.Font = TableLeading;
             if (grid.AutoSizeRowsMode == DataGridViewAutoSizeRowsMode.None)
                 foreach (DataGridViewRow row in grid.Rows)
                     if (row.Height < grid.RowTemplate.Height) row.Height = grid.RowTemplate.Height;
