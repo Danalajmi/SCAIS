@@ -54,9 +54,9 @@ public class AdvisingService {
     }
 
     /// <summary>Returns enrollment attempts separately from planned and future courses.</summary>
-    public List<Enrollment> ViewAcademicHistory(int studentId)
+    public List<Enrollment> ViewAcademicHistory(int studentId, bool preferSubmitted = false)
     {
-        Record = new AcademicRecordService().Load(studentId);
+        Record = new AcademicRecordService().Load(studentId, preferSubmitted);
         return Record.Enrollments;
     }
 

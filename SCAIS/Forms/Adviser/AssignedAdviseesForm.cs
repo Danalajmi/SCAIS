@@ -58,8 +58,9 @@ namespace SCAIS
             AuthenticatedUserContext.RequireRole(UserRole.Adviser);
             InitializeComponent();
             ReportStyle.Sidebar(pnlSidebar);
-            Shown += delegate { ReportStyle.Table(dgvAdvisees); };
+            Shown += delegate { ReportStyle.Table(dgvAdvisees); FitAdvisees(); };
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
+            ReportStyle.SignOut(btnSignOut);
             StyleAdvisees();
             this.adviserFullName = adviserFullName ?? string.Empty;
             if (coursePlanService != null &&
@@ -151,9 +152,10 @@ namespace SCAIS
         {
             var grid = dgvAdvisees;
             int top = lblAdviserDetails.Bottom + 16;
-            int rows = Math.Max(1, (pnlContent.ClientSize.Height - top - 64) / 52);
+            int rowHeight = grid.RowTemplate.Height;
+            int rows = Math.Max(1, (pnlContent.ClientSize.Height - top - 64) / rowHeight);
             grid.SetBounds(lblTitle.Left + 1, top, Math.Max(540, Math.Min(858,
-                pnlContent.ClientSize.Width - 64)), 40 + 52 * Math.Min(rows, Math.Max(1, grid.RowCount)));
+                pnlContent.ClientSize.Width - 64)), grid.ColumnHeadersHeight + rowHeight * Math.Min(rows, Math.Max(1, grid.RowCount)));
             using (var path = TableOutline(grid.ClientRectangle, 7))
                 grid.Region = new Region(path);
             pnlContent.Invalidate();
@@ -161,24 +163,15 @@ namespace SCAIS
 
         private void PaintProfileButton(object sender, DataGridViewCellPaintingEventArgs e)
         {
-            if (e.ColumnIndex < 0) return;
-            if (e.RowIndex < 0)
+            if (e.RowIndex < 0) return;
+            if (e.ColumnIndex == colStatus.Index)
             {
-                using (var fill = new SolidBrush(Color.FromArgb(233, 240, 245)))
-                    e.Graphics.FillRectangle(fill, e.CellBounds);
-                var label = e.CellBounds;
-                label.X += 15;
-                label.Width -= 18;
-                TextRenderer.DrawText(e.Graphics, dgvAdvisees.Columns[e.ColumnIndex].HeaderText,
-                    dgvAdvisees.ColumnHeadersDefaultCellStyle.Font, label, Color.FromArgb(77, 100, 128),
-                    TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
-                e.Handled = true;
+                AdviserDashboardForm.PaintPlanStatus(e);
                 return;
             }
             if (e.ColumnIndex != colAction.Index) return;
-            Color background = e.RowIndex % 2 == 0
-                ? dgvAdvisees.DefaultCellStyle.BackColor
-                : dgvAdvisees.AlternatingRowsDefaultCellStyle.BackColor;
+            Color background = (e.State & DataGridViewElementStates.Selected) != 0
+                ? e.CellStyle.SelectionBackColor : e.CellStyle.BackColor;
             using (var fill = new SolidBrush(background))
                 e.Graphics.FillRectangle(fill, e.CellBounds);
             e.Paint(e.CellBounds, DataGridViewPaintParts.Border);

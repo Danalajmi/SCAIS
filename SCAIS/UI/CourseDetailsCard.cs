@@ -17,9 +17,10 @@ namespace SCAIS
         {
             card.BackColor = Color.White;
             ReportStyle.Card(card);
+            Color stripe = accent;
             card.Paint += delegate(object sender, PaintEventArgs e)
             {
-                using (var brush = new SolidBrush(accent))
+                using (var brush = new SolidBrush(stripe))
                     e.Graphics.FillRectangle(brush, 0, 0, 5, card.Height);
             };
             var body = new FlowLayoutPanel {
@@ -30,6 +31,7 @@ namespace SCAIS
             var code = Line(body, Caption, accent, 0);
             var title = Line(body, Heading, ReportStyle.Ink, 3);
             var credits = Line(body, Caption, Muted, 4);
+            var category = Line(body, Caption, Muted, 4);
             var description = Field(body, "Description");
             var prerequisites = Field(body, "Prerequisites");
             var corequisites = Field(body, "Corequisites");
@@ -50,15 +52,26 @@ namespace SCAIS
                 foreach (Control line in body.Controls) line.Visible = row != null || line == code || line == title;
                 code.Text = row == null ? "Course details" : Convert.ToString(row["CourseCode"]);
                 title.Text = row == null ? "Select a course to view its details." : Convert.ToString(row["CourseTitle"]);
+                stripe = accent;
                 if (row != null)
                 {
                     string hours = Convert.ToString(row["Credits"]);
                     credits.Text = hours + (hours == "1" ? " credit hour" : " credit hours");
+                    if (row.Row.Table.Columns.Contains("Category"))
+                    {
+                        category.Text = Convert.ToString(row["Category"]).Trim();
+                        Color color;
+                        category.ForeColor = ReportStyle.TryCategoryColor(category.Text, out color) ? color : Muted;
+                        category.Visible = category.Text.Length > 0;
+                        if (category.Text.Length > 0) stripe = category.ForeColor;
+                    }
+                    else category.Visible = false;
                     description.Text = Read(row, "CourseDescription", "No description available.");
                     prerequisites.Text = Read(row, "Prerequisites", "None");
                     corequisites.Text = Read(row, "Corequisites", "None");
                 }
                 body.ResumeLayout(true);
+                card.Invalidate(new Rectangle(0, 0, 5, card.Height));
             };
             grid.SelectionChanged += delegate { refresh(); };
             grid.DataBindingComplete += delegate { refresh(); };

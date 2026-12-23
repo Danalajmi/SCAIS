@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace SCAIS
@@ -60,7 +61,7 @@ namespace SCAIS
 
             foreach (Button button in new Button[]
             {
-                btnNewCourse, btnEditCourse, btnDeleteCourse, btnCatalogOfferings, btnSaveCourse, btnCancelCourse,
+                btnNewCourse, btnEditCourse, btnDeleteCourse, btnSaveCourse, btnCancelCourse,
                 btnBackCatalog, btnSavedOfferings, btnNewOffering, btnEditOffering, btnDeleteOffering,
                 btnSaveOffering, btnCancelOffering, btnBackOfferings
             })
@@ -70,6 +71,7 @@ namespace SCAIS
             }
 
             cmbCourseCategory.Items.AddRange(new object[] { "Core", "Specialized", "Elective" });
+            ReportStyle.CategorySelector(cmbCourseCategory);
 
             gridCatalog.SelectionChanged += delegate { RefreshSelectedCourse(); };
             gridCatalog.CellDoubleClick += delegate(object sender, DataGridViewCellEventArgs e)
@@ -84,7 +86,6 @@ namespace SCAIS
             btnNewCourse.Click += delegate { OpenCourseEditor(null); };
             btnDeleteCourse.Click += delegate { AdminManagementUi.RequestSave(this, CourseDeleteRequested, this); };
             btnEditCourse.Click += delegate { OpenSelectedCourse(); };
-            btnCatalogOfferings.Click += delegate { ShowOfferings(); };
             btnCancelCourse.Click += delegate { ShowCatalog(); };
             btnSaveCourse.Click += delegate { AdminManagementUi.RequestSave(this, CourseSaveRequested, this); };
             btnBackCatalog.Click += delegate { ShowCatalog(); };
@@ -227,6 +228,16 @@ namespace SCAIS
             AdminManagementUi.FillLookup(cmbOfferingSemester, semesters);
         }
 
+        // Put existing requirements first while keeping every other course selectable.
+        private static void ShowRequirements(CheckedListBox list, IEnumerable<int> ids)
+        {
+            var selected = new HashSet<int>(ids ?? new int[0]);
+            var items = list.Items.Cast<AdminLookupItem>()
+                .OrderByDescending(item => selected.Contains(item.Id)).ThenBy(item => item.Text).ToList();
+            AdminManagementUi.FillChecklist(list, items);
+            AdminManagementUi.SetCheckedIds(list, selected);
+        }
+
         public void SetCourseEditor(string code, string title, int credits, IEnumerable<int> specializationIds,
             string category, string description, IEnumerable<int> prerequisites, IEnumerable<int> corequisites)
         {
@@ -236,8 +247,8 @@ namespace SCAIS
             AdminManagementUi.SetCheckedIds(listCourseSpecializations, specializationIds);
             cmbCourseCategory.SelectedIndex = cmbCourseCategory.Items.IndexOf(category ?? "");
             txtCourseDescription.Text = description ?? String.Empty;
-            AdminManagementUi.SetCheckedIds(listPrerequisites, prerequisites);
-            AdminManagementUi.SetCheckedIds(listCorequisites, corequisites);
+            ShowRequirements(listPrerequisites, prerequisites);
+            ShowRequirements(listCorequisites, corequisites);
         }
 
         public void SetOfferingEditor(int? courseId, string academicYear, int? semesterId, bool currentlyOffered)

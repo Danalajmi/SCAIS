@@ -1,6 +1,6 @@
 using System;
 using System.Drawing;
-using System.Drawing.Drawing2D;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace SCAIS
@@ -19,6 +19,7 @@ namespace SCAIS
         public AdminDashboardForm()
         {
             InitializeComponent();
+            btnDashboard.Font = btnCatalog.Font;
             // Dashboard metrics use the green value and bold caption defined in the designer.
             // The planning semester is shown as plain text in the dashboard content.
             lblSemester.Visible = false;
@@ -28,13 +29,14 @@ namespace SCAIS
 
             foreach (Button button in new Button[]
             {
-                btnSignOut, btnManageUsers, btnAssignAdviser,
+                btnManageUsers, btnAssignAdviser,
                 btnViewOfferings, btnCourseCatalog, btnManageSpecializations
             })
             {
                 AdminManagementUi.CenterActionButton(button);
                 AdminManagementUi.RoundButton(button, true);
             }
+            ReportStyle.SignOut(btnSignOut);
             AdminManagementUi.CenterActionButton(btnSetOffering);
             AdminManagementUi.RoundButton(btnSetOffering, false);
 
@@ -42,7 +44,7 @@ namespace SCAIS
             {
                 pnlOfferedCoursesCard, pnlCatalogCoursesCard, pnlSpecializationCard, pnlSemesterSetup, pnlAccounts
             })
-                RoundCard(panel);
+                ReportStyle.DashboardCard(panel);
 
             btnDashboard.Click += delegate { NavigateToSection("Dashboard"); };
             btnCatalog.Click += delegate { NavigateToSection("Catalog"); };
@@ -198,7 +200,7 @@ namespace SCAIS
         }
 
         /// <summary>Returns to the selected administrative section with fresh data.</summary>
-        internal static void Run(int administratorId)
+        internal static async Task Run(ApplicationWindow window, int administratorId)
         {
             string section = "Dashboard";
             while (true)
@@ -207,38 +209,16 @@ namespace SCAIS
                 {
                     if (section != "Dashboard")
                         dashboard.Load += delegate { dashboard.NavigateToSection(section); };
-                    dashboard.ShowDialog();
+                    await window.ShowPage(dashboard);
                     if (!dashboard.openUsers) return;
                 }
                 using (var users = new ManageUsersForm(administratorId))
                 {
-                    users.ShowDialog();
+                    await window.ShowPage(users);
                     if (users.Destination == "SignOut") return;
                     section = users.Destination ?? "Dashboard";
                 }
             }
-        }
-
-        // Draw panel outlines inside the region so the border is not clipped.
-        private static void RoundCard(Panel panel)
-        {
-            EventHandler apply = delegate
-            {
-                if (panel.Width <= 16 || panel.Height <= 16) return;
-                using (GraphicsPath outline = AdminManagementUi.RoundedPath(0, 0, panel.Width, panel.Height, 8))
-                    panel.Region = new Region(outline);
-            };
-            panel.SizeChanged += apply;
-            apply(panel, EventArgs.Empty);
-
-            panel.Paint += delegate(object sender, PaintEventArgs e)
-            {
-                if (panel.Width <= 16 || panel.Height <= 16) return;
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                using (GraphicsPath outline = AdminManagementUi.RoundedPath(1, 1, panel.Width - 3, panel.Height - 3, 7))
-                using (Pen border = new Pen(AdminManagementUi.Border))
-                    e.Graphics.DrawPath(border, outline);
-            };
         }
 
         private void btnCatalog_Click(object sender, EventArgs e)
@@ -285,6 +265,11 @@ namespace SCAIS
                 MessageBox.Show(this, "Unable to load dashboard data: " + ex.Message,
                     "SCAIS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
+        }
+
+        private void btnSetOffering_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

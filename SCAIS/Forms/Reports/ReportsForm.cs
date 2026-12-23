@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace SCAIS
@@ -45,7 +46,7 @@ namespace SCAIS
             Round(btnNavProgress, 6);
             Round(btnNavReport, 6);
             Round(lblSemester, 6);
-            Round(btnSignOut, 7);
+            ReportStyle.SignOut(btnSignOut);
             Round(pnlCard1, 10);
             Round(pnlAdvising, 9);
             Round(btnGenerateAdvising, 7);
@@ -297,7 +298,7 @@ namespace SCAIS
         }
 
         /// <summary>Closes history before opening a report. Returning creates a fresh history list.</summary>
-        internal static StudentNavigationTarget Run(StudentSession session)
+        internal static async Task<StudentNavigationTarget> Run(ApplicationWindow window, StudentSession session)
         {
             int studentId = session.StudentId;
             while (true)
@@ -306,7 +307,7 @@ namespace SCAIS
                 ReportSnapshot snapshot;
                 using (var history = new ReportsForm(studentId, false, session))
                 {
-                    history.ShowDialog();
+                    await window.ShowPage(history);
                     destination = history.Destination;
                     kind = history.requestedKind;
                     snapshot = history.requestedSnapshot;
@@ -317,7 +318,7 @@ namespace SCAIS
                     using (var page = snapshot == null ? new AdvisingReportForm(studentId) : new AdvisingReportForm(snapshot))
                     {
                         if (snapshot == null) page.Generated += report => SaveReport(studentId, report);
-                        page.ShowDialog();
+                        await window.ShowPage(page);
                         destination = page.Destination;
                     }
                 }
@@ -326,7 +327,7 @@ namespace SCAIS
                     using (var page = snapshot == null ? new ProgressReportForm(studentId) : new ProgressReportForm(snapshot))
                     {
                         if (snapshot == null) page.Generated += report => SaveReport(studentId, report);
-                        page.ShowDialog();
+                        await window.ShowPage(page);
                         destination = page.Destination;
                     }
                 }

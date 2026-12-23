@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace SCAIS
@@ -48,6 +49,8 @@ namespace SCAIS
         /// plan). My course plan sets it; Course Selection reads it once.
         /// </summary>
         public int EditPlanId { get; set; }
+
+        internal int SelectedPlanId { get; set; }
 
         /// <summary>Unsaved ticks survive page navigation only for this login.</summary>
         internal int[] PendingOfferings { get; set; }
@@ -116,7 +119,7 @@ namespace SCAIS
     public static class StudentNavigator
     {
         /// <summary>Disposes each page before following its requested destination.</summary>
-        internal static void Run(int studentId, string fullName)
+        internal static async Task Run(ApplicationWindow window, int studentId, string fullName)
         {
             using (var session = new StudentSession(studentId, fullName, CoursePlanService.DevelopmentSemesterId))
             {
@@ -125,13 +128,16 @@ namespace SCAIS
                 {
                     if (target == StudentNavigationTarget.Reports)
                     {
-                        target = ReportsForm.Run(session);
+                        target = await ReportsForm.Run(window, session);
                         continue;
                     }
                     using (Form page = CreateForm(target, session))
                     {
-                        page.ShowDialog();
+                        await window.ShowPage(page);
                         target = ((IStudentPage)page).NavigationTarget;
+                        var dashboard = page as StudentDashboardForm;
+                        if (dashboard != null && target == StudentNavigationTarget.MyCoursePlan)
+                            session.SelectedPlanId = dashboard.RequestedPlanId;
                         if (target == StudentNavigationTarget.None)
                             target = page is StudentDashboardForm
                                 ? StudentNavigationTarget.Exit : StudentNavigationTarget.Dashboard;

@@ -13,7 +13,7 @@ public class AcademicRecordService
 {
     private const string FutureTerm = "Future semester";
 
-    public AcademicRecordData Load(int studentId)
+    public AcademicRecordData Load(int studentId, bool preferSubmitted = false)
     {
         AcademicRecordData data = new AcademicRecordData();
 
@@ -29,7 +29,7 @@ public class AcademicRecordService
 
             LoadEnrollments(connection, studentId, data, settled);
 
-            int planId = LoadLatestPlan(connection, studentId, data);
+            int planId = LoadLatestPlan(connection, studentId, data, preferSubmitted);
             if (planId > 0)
             {
                 LoadPlanCourses(connection, planId, data, settled, planned);
@@ -131,7 +131,8 @@ public class AcademicRecordService
     private static int LoadLatestPlan(
         SqlConnection connection,
         int studentId,
-        AcademicRecordData data)
+        AcademicRecordData data,
+        bool preferSubmitted)
     {
         const string query = @"
 			SELECT TOP 1
@@ -141,12 +142,23 @@ public class AcademicRecordService
 				u.FullName AS AdviserName
 			FROM CoursePlan cp
 			LEFT JOIN [User] u ON u.UserID = cp.AdviserID
+			INNER JOIN Semester s ON s.SemesterID = cp.SemesterID
 			WHERE cp.StudentID = @StudentID
-			ORDER BY cp.SemesterID DESC, cp.CoursePlanID DESC";
+			ORDER BY
+                CASE WHEN @PreferSubmitted = 1 AND cp.Status IN
+                    ('Submitted', 'Approved', 'NeedsRevision', 'Rejected') THEN 0
+                     WHEN @PreferSubmitted = 1 THEN 1 ELSE 0 END,
+                CASE WHEN @PreferSubmitted = 1 AND cp.Status IN
+                    ('Submitted', 'Approved', 'NeedsRevision', 'Rejected') THEN
+                    COALESCE(cp.ReviewedDate, cp.SubmittedDate, s.StartDate)
+                    END DESC,
+                CASE WHEN @PreferSubmitted = 0 THEN cp.SemesterID END DESC,
+                cp.CoursePlanID DESC";
 
         using (SqlCommand command = new SqlCommand(query, connection))
         {
             command.Parameters.Add("@StudentID", SqlDbType.Int).Value = studentId;
+            command.Parameters.Add("@PreferSubmitted", SqlDbType.Bit).Value = preferSubmitted;
 
             using (SqlDataReader reader = command.ExecuteReader())
             {

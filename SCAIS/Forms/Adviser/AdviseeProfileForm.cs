@@ -28,7 +28,8 @@ namespace SCAIS
             
             profileTableTop = pnlTable.Top;
             profileRecordTop = lblRecord.Top;
-            Round(btnSignOut, 7);
+            ReportStyle.SignOut(btnSignOut);
+            ReportStyle.TableHeader(pnlHeader);
             Round(btnGenerate, 7);
             Round(btnReview, 7);
 
@@ -41,6 +42,15 @@ namespace SCAIS
             Round(pnlTable, 9);
             StartPosition = FormStartPosition.CenterScreen;
             btnSavePdf.Enabled = btnAdvising.Enabled = btnReview.Enabled = btnGenerate.Enabled = false;
+            btnReview.EnabledChanged += delegate
+            {
+                btnReview.BackColor = btnReview.Enabled ? Color.White : Color.FromArgb(229, 233, 237);
+                btnReview.ForeColor = btnReview.Enabled ? Color.FromArgb(22, 39, 62) : Color.FromArgb(110, 120, 130);
+                btnReview.Cursor = btnReview.Enabled ? Cursors.Hand : Cursors.Default;
+            };
+            btnReview.BackColor = Color.FromArgb(229, 233, 237);
+            btnReview.ForeColor = Color.FromArgb(110, 120, 130);
+            btnReview.Cursor = Cursors.Default;
 
             foreach (var label in new[]{lblTitle,lblSubtitle,lblSummary,lblNotes,lblState})
             {
@@ -55,6 +65,7 @@ namespace SCAIS
         private readonly int student, adviser, semesterId;
         private readonly CoursePlanService coursePlanService;
         private int planId;
+        private bool planViewable;
 
         private bool showingProgress;
         private bool openProgressOnLoad;
@@ -203,7 +214,7 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
                     btnAdvising.Enabled = loaded && !showingProgress;
                     btnSavePdf.Enabled = loaded && showingProgress && currentProgress != null;
                     btnReview.Enabled =
-                        loaded && !showingProgress && planId != 0 &&
+                        loaded && !showingProgress && planViewable &&
                         coursePlanService != null;
                 }
             }
@@ -254,12 +265,13 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
             pnlTable.Height = pnlContent.Height - pnlTable.Top - 1;
             pnlRows.Height = pnlTable.Height - pnlRows.Top - 1;
             string status=info["Status"].ToString().Trim();
+            planViewable = planId != 0 && status != "" && status != "Draft";
             if (status == "NeedsRevision") status = "Needs revision";
             bool pending=new[]{"submitted","pending","pending review","awaiting review"}.Contains(status.ToLowerInvariant());
             lblState.Text=planId==0?"No plan":pending?"Awaiting review":status==""?"Unspecified":status;
             Style(lblState,lblState.Text);
             string submitted=info.IsNull("SubmittedDate")?"Not submitted":"Submitted "+((DateTime)info["SubmittedDate"]).ToString("d MMMM yyyy",System.Globalization.CultureInfo.InvariantCulture);
-            lblSummary.Text = planId == 0 ? "No course plan is available." :
+            lblSummary.Text = planId == 0 || status == "Draft" ? "This student has not submitted a course plan for this semester." :
                 term + " · " + submitted + " · " + plan.Count + (plan.Count == 1 ? " course" : " courses");
             lblNotes.Text=info["AdviserRemarks"].ToString();
             if (planId!=0 && lblNotes.Text.Trim()=="") lblNotes.Text="No adviser remarks yet.";
@@ -312,7 +324,7 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
         private void AddRow(DataRow r,string term,string status)
         {
             int i=pnlRows.Controls.Count;
-            int h = pnlHeader.Height, y = i * h;
+            int h = (int)Math.Round(pnlHeader.Height * 55.0 / 40), y = i * h;
             var row=new Panel { Top=y, Width=pnlRows.Width-SystemInformation.VerticalScrollBarWidth,
                 Height=h, Margin=Padding.Empty,BackColor=Color.White };
             Label[] heads={lblCourse,lblTerm,lblStatus,lblCredits};
@@ -384,7 +396,7 @@ FROM dbo.vw_StudentCurriculumProgress WHERE StudentID=@student ORDER BY Semester
 
         private void btnReview_Click(object sender, EventArgs e)
         {
-            if (planId <= 0 || coursePlanService == null) return;
+            if (!planViewable || coursePlanService == null) return;
             RequestedPlanId = planId;
             Close();
         }

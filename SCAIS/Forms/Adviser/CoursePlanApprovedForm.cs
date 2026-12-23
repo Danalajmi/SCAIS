@@ -18,6 +18,7 @@ namespace SCAIS
             InitializeComponent();
             ReportStyle.Sidebar(pnlSidebar);
             AdviserDashboardForm.AdviserFormStyling.Apply(this);
+            ReportStyle.SignOut(btnSignOut);
             btnOpenAdvisingReport.Click += btnOpenAdvisingReport_Click;
             btnNavDashboard.Click += btnNavDashboard_Click;
             btnAdviseeReview.Click += btnAdviseeReview_Click;

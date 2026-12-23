@@ -37,10 +37,12 @@ namespace SCAIS
             }
             InitializeComponent();
             ReportStyle.Sidebar(pnlSidebar);
+            ReportStyle.SignOut(btnSignOut);
             Shown += delegate { ReportStyle.Table(dgvCourses); };
             this.session = session;
 
             dgvCourses.AutoGenerateColumns = false;
+            ReportStyle.CategorySelector(cmbCategory);
             dgvCourses.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
             colCourse.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             colEligibility.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
@@ -128,7 +130,7 @@ namespace SCAIS
 
             List<string> conditions = new List<string>();
             string show = Convert.ToString(cmbShow.SelectedItem);
-            if (show == "Eligible courses")
+            if (show == "Eligible Courses")
             {
                 conditions.Add("CanSelect = true");
             }

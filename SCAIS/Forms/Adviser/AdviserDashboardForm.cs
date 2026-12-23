@@ -157,9 +157,9 @@ namespace SCAIS
             AuthenticatedUserContext.RequireAdviser(adviserId);
             InitializeComponent();
             Shown += delegate { ReportStyle.Table(dgvPendingPlans); };
-            ReportStyle.Metric(lblAssignedTitle, lblAssignedAdviseesCount);
-            ReportStyle.Metric(lblApprovedTitle, lblApprovedPlansCount);
-            ReportStyle.Metric(lblNotSubmittedTitle, lblNotSubmittedCount);
+            ReportStyle.DashboardMetric(pnlAssignedAdvisees, lblAssignedTitle, lblAssignedAdviseesCount);
+            ReportStyle.DashboardMetric(pnlApprovedPlans, lblApprovedTitle, lblApprovedPlansCount);
+            ReportStyle.DashboardMetric(pnlNotSubmitted, lblNotSubmittedTitle, lblNotSubmittedCount);
             AdviserFormStyling.Apply(this);
             StylePendingPlans();
             StyleNavigation(btnNavDashboard, true);
@@ -167,8 +167,9 @@ namespace SCAIS
             this.adviserId = adviserId;
             this.semesterId = semesterId;
             foreach (Control card in new Control[] { pnlRecentActivity, pnlPanelsToReview,
-                pnlAssignedAdvisees, pnlApprovedPlans, pnlNotSubmitted, btnViewAdvisees, btnSignOut })
+                btnViewAdvisees })
                 RoundCard(card);
+            ReportStyle.SignOut(btnSignOut);
             lblSubtitle.Text = string.IsNullOrWhiteSpace(adviserFullName)
                 ? "Adviser"
                 : adviserFullName;
@@ -515,6 +516,37 @@ namespace SCAIS
             RoundPlanGrid();
         }
 
+        // Paint only the status content so selected rows and separators retain their grid styling.
+        internal static void PaintPlanStatus(DataGridViewCellPaintingEventArgs e)
+        {
+            Color color, background;
+            string text = Convert.ToString(e.FormattedValue);
+            switch (text)
+            {
+                case "Approved": color = Color.FromArgb(7, 103, 94); background = Color.FromArgb(217, 243, 235); break;
+                case "Awaiting review": color = Color.FromArgb(36, 77, 129); background = Color.FromArgb(221, 235, 255); break;
+                case "Needs revision": color = Color.FromArgb(154, 90, 0); background = Color.FromArgb(255, 238, 205); break;
+                case "Rejected": color = Color.FromArgb(172, 53, 45); background = Color.FromArgb(255, 226, 222); break;
+                default: color = Color.FromArgb(80, 99, 121); background = Color.FromArgb(233, 239, 245); break;
+            }
+            e.Paint(e.CellBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground);
+            e.Handled = true;
+            var flags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
+            var size = TextRenderer.MeasureText(e.Graphics, text, e.CellStyle.Font, Size.Empty, flags);
+            int width = Math.Min(size.Width + 20, e.CellBounds.Width - 8);
+            int height = Math.Min(size.Height + 9, e.CellBounds.Height - 6);
+            if (width < 2 || height < 2 || text.Length == 0) return;
+            var pill = new Rectangle(e.CellBounds.Left + 4, e.CellBounds.Top + (e.CellBounds.Height - height) / 2, width, height);
+            var state = e.Graphics.Save();
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using (var path = TableOutline(pill, Math.Min(width, height) / 2))
+            using (var fill = new SolidBrush(background))
+                e.Graphics.FillPath(fill, path);
+            e.Graphics.Restore(state);
+            TextRenderer.DrawText(e.Graphics, text, e.CellStyle.Font, pill, color,
+                flags | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+        }
+
         private static System.Drawing.Drawing2D.GraphicsPath TableOutline(Rectangle r, int radius)
         {
             var path = new System.Drawing.Drawing2D.GraphicsPath();
@@ -537,24 +569,15 @@ namespace SCAIS
 
         private void PaintPlanCell(object sender, DataGridViewCellPaintingEventArgs e)
         {
-            if (e.ColumnIndex < 0) return;
-            if (e.RowIndex < 0)
+            if (e.RowIndex < 0) return;
+            if (e.ColumnIndex == colStatus.Index)
             {
-                using (var fill = new SolidBrush(Color.FromArgb(233, 240, 245)))
-                    e.Graphics.FillRectangle(fill, e.CellBounds);
-                var label = e.CellBounds;
-                label.X += 8;
-                label.Width -= 10;
-                TextRenderer.DrawText(e.Graphics, dgvPendingPlans.Columns[e.ColumnIndex].HeaderText,
-                    dgvPendingPlans.ColumnHeadersDefaultCellStyle.Font, label, Color.FromArgb(77, 100, 128),
-                    TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
-                e.Handled = true;
+                AdviserDashboardForm.PaintPlanStatus(e);
                 return;
             }
             if (e.ColumnIndex != colAction.Index) return;
             Color background = (e.State & DataGridViewElementStates.Selected) != 0
-                ? dgvPendingPlans.DefaultCellStyle.SelectionBackColor
-                : (e.RowIndex % 2 == 0 ? Color.White : Color.FromArgb(248, 250, 252));
+                ? e.CellStyle.SelectionBackColor : e.CellStyle.BackColor;
             using (var fill = new SolidBrush(background))
                 e.Graphics.FillRectangle(fill, e.CellBounds);
             e.Paint(e.CellBounds, DataGridViewPaintParts.Border);
@@ -720,6 +743,7 @@ namespace SCAIS
             using (var pen = new Pen(Color.FromArgb(0,101,99), 1.6f))
             {
                 int x = button.Width - 22, y = half + half / 2 - 3;
+                e.Graphics.DrawLine(pen, x - 9, y, x + 4, y);
                 e.Graphics.DrawLines(pen, new[] { new Point(x,y-4), new Point(x+4,y), new Point(x,y+4) });
             }
         }

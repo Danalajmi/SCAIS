@@ -48,6 +48,12 @@ namespace SCAIS
             this.btnAddYear.Name = "btnAddYear";
             this.btnAllSpecializations = new Button();
             this.btnAllSpecializations.Name = "btnAllSpecializations";
+            this.btnEditSpecialization = new Button();
+            this.btnEditSpecialization.Name = "btnEditSpecialization";
+            this.btnEditSpecialization.Text = "Edit specialization";
+            this.btnEditSpecialization.Location = new Point(670,0);
+            this.btnEditSpecialization.Size = new Size(180,42);
+            this.btnEditSpecialization.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             this.btnDependencies = new Button();
             this.btnDependencies.Name = "btnDependencies";
             this.lblPlanStatus = new Label();
@@ -147,7 +153,9 @@ namespace SCAIS
 
             this.pageCurriculumTitle.Text = "Curriculum";
             this.pageCurriculumTitle.Location = new Point(0,0);
-            this.pageCurriculumTitle.Size = new Size(850,44);
+            this.pageCurriculumTitle.Size = new Size(650,44);
+            this.pageCurriculumTitle.AutoEllipsis = true;
+            this.pageCurriculumTitle.UseMnemonic = false;
             this.pageCurriculumTitle.Font = new Font("Segoe UI",32F,FontStyle.Bold,GraphicsUnit.Pixel);
             this.pageCurriculumTitle.ForeColor = Color.FromArgb(23,37,54);
             this.pageCurriculumTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -234,7 +242,7 @@ namespace SCAIS
             this.pageSpecializations.Controls.AddRange(new Control[] { this.pageSpecializationsTitle,
                 this.pageSpecializationsSubtitle,this.gridSpecializations,this.btnAddTrack,this.btnEditTrack,this.btnRemoveTrack });
             this.pageCurriculum.Controls.AddRange(new Control[] { this.pageCurriculumTitle,this.pageCurriculumSubtitle,
-                this.flowYears,this.btnAddYear,this.btnAllSpecializations,this.btnDependencies,this.lblPlanStatus });
+                this.btnEditSpecialization,this.flowYears,this.btnAddYear,this.btnAllSpecializations,this.btnDependencies,this.lblPlanStatus });
             this.pageSemester.Controls.AddRange(new Control[] { this.pageSemesterTitle,this.pageSemesterSubtitle,
                 this.gridSemesterCourses,this.btnAddCourse,this.btnSaveCurriculum,this.btnCancelCurriculum,this.lblSemesterStatus });
             this.Controls.Add(this.pageSemester);
@@ -254,6 +262,6 @@ namespace SCAIS
         private DataGridViewButtonColumn trackActionColumn, courseActionColumn;
         private FlowLayoutPanel flowYears;
         private Button btnAddTrack, btnEditTrack, btnRemoveTrack, btnAddYear, btnAllSpecializations,
-            btnDependencies, btnAddCourse, btnSaveCurriculum, btnCancelCurriculum;
+            btnEditSpecialization, btnDependencies, btnAddCourse, btnSaveCurriculum, btnCancelCurriculum;
     }
 }
