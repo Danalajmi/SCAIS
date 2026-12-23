@@ -75,15 +75,10 @@
             this.pnlContent.Controls.Add(this.btnApprovePlan);
             this.pnlContent.Controls.Add(this.btnBackToAdvisees);
             this.pnlContent.Controls.Add(this.btnRecommendCourses);
-            this.pnlCourseDetails.Name = "pnlCourseDetails";
-            this.pnlCourseDetails.Location = new System.Drawing.Point(580, 236);
-            this.pnlCourseDetails.Size = new System.Drawing.Size(278, 313);
-            this.pnlCourseDetails.BackColor = System.Drawing.Color.White;
             this.pnlContent.Controls.Add(this.pnlCourseDetails);
             this.pnlContent.Controls.Add(this.pnlAdviserRemarks);
             this.pnlContent.Controls.Add(this.pnlStudentInfo);
             this.pnlContent.Controls.Add(this.dgvSubmittedCourses);
-            this.pnlContent.Controls.Add(this.btnViewAcademicRecord);
             this.pnlContent.Controls.Add(this.panel1);
             this.pnlContent.Controls.Add(this.lblTitle);
             this.pnlContent.Controls.Add(this.lblAdviserDetails);
@@ -97,7 +92,7 @@
             // btnModifyPlan
             // 
             this.btnModifyPlan.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnModifyPlan.Location = new System.Drawing.Point(481, 572);
+            this.btnModifyPlan.Location = new System.Drawing.Point(190, 572);
             this.btnModifyPlan.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnModifyPlan.Name = "btnModifyPlan";
             this.btnModifyPlan.Size = new System.Drawing.Size(103, 45);
@@ -107,15 +102,15 @@
             this.btnModifyPlan.Click += new System.EventHandler(this.btnModifyPlan_Click);
             // 
             // btnReturnForRevision
-            //
+            // 
             this.btnReturnForRevision.Enabled = false;
-            this.btnReturnForRevision.Name = "btnReturnForRevision";
-            this.btnReturnForRevision.Text = "Return for revision";
             this.btnReturnForRevision.Location = new System.Drawing.Point(591, 572);
+            this.btnReturnForRevision.Name = "btnReturnForRevision";
             this.btnReturnForRevision.Size = new System.Drawing.Size(143, 45);
             this.btnReturnForRevision.TabIndex = 18;
+            this.btnReturnForRevision.Text = "Return for revision";
             this.btnReturnForRevision.Click += new System.EventHandler(this.btnReturnForRevision_Click);
-            //
+            // 
             // btnApprovePlan
             // 
             this.btnApprovePlan.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(27)))), ((int)(((byte)(75)))), ((int)(((byte)(61)))));
@@ -126,17 +121,17 @@
             this.btnApprovePlan.Location = new System.Drawing.Point(741, 572);
             this.btnApprovePlan.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnApprovePlan.Name = "btnApprovePlan";
-            this.btnApprovePlan.EnabledChanged += new System.EventHandler(this.btnApprovePlan_EnabledChanged);
-            this.btnApprovePlan.Click += new System.EventHandler(this.btnApprovePlan_Click);
             this.btnApprovePlan.Size = new System.Drawing.Size(117, 45);
             this.btnApprovePlan.TabIndex = 19;
             this.btnApprovePlan.Text = "Approve plan";
             this.btnApprovePlan.UseVisualStyleBackColor = false;
+            this.btnApprovePlan.EnabledChanged += new System.EventHandler(this.btnApprovePlan_EnabledChanged);
+            this.btnApprovePlan.Click += new System.EventHandler(this.btnApprovePlan_Click);
             // 
             // btnBackToAdvisees
             // 
             this.btnBackToAdvisees.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnBackToAdvisees.Location = new System.Drawing.Point(37, 572);
+            this.btnBackToAdvisees.Location = new System.Drawing.Point(741, 42);
             this.btnBackToAdvisees.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnBackToAdvisees.Name = "btnBackToAdvisees";
             this.btnBackToAdvisees.Size = new System.Drawing.Size(123, 45);
@@ -148,7 +143,7 @@
             // btnRecommendCourses
             // 
             this.btnRecommendCourses.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnRecommendCourses.Location = new System.Drawing.Point(327, 572);
+            this.btnRecommendCourses.Location = new System.Drawing.Point(37, 572);
             this.btnRecommendCourses.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnRecommendCourses.Name = "btnRecommendCourses";
             this.btnRecommendCourses.Size = new System.Drawing.Size(147, 45);
@@ -156,6 +151,14 @@
             this.btnRecommendCourses.Text = "Recommend courses";
             this.btnRecommendCourses.UseVisualStyleBackColor = true;
             this.btnRecommendCourses.Click += new System.EventHandler(this.btnRecommendCourses_Click);
+            // 
+            // pnlCourseDetails
+            // 
+            this.pnlCourseDetails.BackColor = System.Drawing.Color.White;
+            this.pnlCourseDetails.Location = new System.Drawing.Point(580, 236);
+            this.pnlCourseDetails.Name = "pnlCourseDetails";
+            this.pnlCourseDetails.Size = new System.Drawing.Size(278, 313);
+            this.pnlCourseDetails.TabIndex = 20;
             // 
             // pnlAdviserRemarks
             // 
@@ -187,7 +190,7 @@
             this.label1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(61)))));
             this.label1.Location = new System.Drawing.Point(7, 11);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(108, 21);
+            this.label1.Size = new System.Drawing.Size(110, 17);
             this.label1.TabIndex = 12;
             this.label1.Text = "Adviser Remarks";
             // 
@@ -196,6 +199,7 @@
             this.pnlStudentInfo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(218)))), ((int)(((byte)(242)))), ((int)(((byte)(235)))));
             this.pnlStudentInfo.Controls.Add(this.lblStudentDetails);
             this.pnlStudentInfo.Controls.Add(this.lblStudentName);
+            this.pnlStudentInfo.Controls.Add(this.btnViewAcademicRecord);
             this.pnlStudentInfo.Location = new System.Drawing.Point(37, 136);
             this.pnlStudentInfo.Margin = new System.Windows.Forms.Padding(4);
             this.pnlStudentInfo.Name = "pnlStudentInfo";
@@ -210,7 +214,7 @@
             this.lblStudentDetails.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
             this.lblStudentDetails.Location = new System.Drawing.Point(10, 34);
             this.lblStudentDetails.Name = "lblStudentDetails";
-            this.lblStudentDetails.Size = new System.Drawing.Size(404, 21);
+            this.lblStudentDetails.Size = new System.Drawing.Size(436, 19);
             this.lblStudentDetails.TabIndex = 11;
             this.lblStudentDetails.Text = "Programming  · 45 credits completed  · Submitted 10 December 2026";
             // 
@@ -222,7 +226,7 @@
             this.lblStudentName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(27)))), ((int)(((byte)(75)))), ((int)(((byte)(61)))));
             this.lblStudentName.Location = new System.Drawing.Point(11, 11);
             this.lblStudentName.Name = "lblStudentName";
-            this.lblStudentName.Size = new System.Drawing.Size(151, 21);
+            this.lblStudentName.Size = new System.Drawing.Size(153, 17);
             this.lblStudentName.TabIndex = 11;
             this.lblStudentName.Text = "Maya Hassan BIT-24017";
             // 
@@ -286,14 +290,14 @@
             // btnViewAcademicRecord
             // 
             this.btnViewAcademicRecord.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnViewAcademicRecord.Location = new System.Drawing.Point(167, 572);
+            this.btnViewAcademicRecord.Location = new System.Drawing.Point(635, 15);
             this.btnViewAcademicRecord.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnViewAcademicRecord.Name = "btnViewAcademicRecord";
-            this.btnViewAcademicRecord.Click += new System.EventHandler(this.btnViewAcademicRecord_Click);
             this.btnViewAcademicRecord.Size = new System.Drawing.Size(153, 45);
             this.btnViewAcademicRecord.TabIndex = 15;
             this.btnViewAcademicRecord.Text = "View academic record";
             this.btnViewAcademicRecord.UseVisualStyleBackColor = true;
+            this.btnViewAcademicRecord.Click += new System.EventHandler(this.btnViewAcademicRecord_Click);
             // 
             // panel1
             // 
@@ -311,7 +315,7 @@
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(39)))), ((int)(((byte)(61)))));
             this.lblTitle.Location = new System.Drawing.Point(30, 35);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(271, 45);
+            this.lblTitle.Size = new System.Drawing.Size(304, 42);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "Review Course Plan";
             // 
@@ -323,7 +327,7 @@
             this.lblAdviserDetails.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
             this.lblAdviserDetails.Location = new System.Drawing.Point(30, 88);
             this.lblAdviserDetails.Name = "lblAdviserDetails";
-            this.lblAdviserDetails.Size = new System.Drawing.Size(349, 21);
+            this.lblAdviserDetails.Size = new System.Drawing.Size(380, 19);
             this.lblAdviserDetails.TabIndex = 1;
             this.lblAdviserDetails.Text = "Dr Samira Ali  · Assigned advisees  · Semester 2  · 2026/2027";
             // 
@@ -339,8 +343,6 @@
             this.pnlTopBar.Size = new System.Drawing.Size(941, 60);
             this.pnlTopBar.TabIndex = 8;
             // 
-            // 
-            // 
             // lblBreadcrumb
             // 
             this.lblBreadcrumb.AutoSize = true;
@@ -349,7 +351,7 @@
             this.lblBreadcrumb.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(99)))), ((int)(((byte)(121)))));
             this.lblBreadcrumb.Location = new System.Drawing.Point(30, 22);
             this.lblBreadcrumb.Name = "lblBreadcrumb";
-            this.lblBreadcrumb.Size = new System.Drawing.Size(203, 19);
+            this.lblBreadcrumb.Size = new System.Drawing.Size(251, 17);
             this.lblBreadcrumb.TabIndex = 0;
             this.lblBreadcrumb.Text = "Academic Advising  /  Review Course Plan";
             // 
@@ -364,11 +366,11 @@
             this.btnSignOut.Location = new System.Drawing.Point(821, 9);
             this.btnSignOut.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnSignOut.Name = "btnSignOut";
-            this.btnSignOut.Click += new System.EventHandler(this.btnSignOut_Click);
             this.btnSignOut.Size = new System.Drawing.Size(88, 42);
             this.btnSignOut.TabIndex = 2;
             this.btnSignOut.Text = "Sign out";
             this.btnSignOut.UseVisualStyleBackColor = false;
+            this.btnSignOut.Click += new System.EventHandler(this.btnSignOut_Click);
             // 
             // pnlSidebar
             // 
@@ -393,7 +395,7 @@
             this.lblBrand.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.lblBrand.Location = new System.Drawing.Point(19, 25);
             this.lblBrand.Name = "lblBrand";
-            this.lblBrand.Size = new System.Drawing.Size(86, 41);
+            this.lblBrand.Size = new System.Drawing.Size(92, 37);
             this.lblBrand.TabIndex = 0;
             this.lblBrand.Text = "SCAIS";
             // 
@@ -405,7 +407,7 @@
             this.lblInstitute.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(217)))), ((int)(((byte)(226)))), ((int)(((byte)(235)))));
             this.lblInstitute.Location = new System.Drawing.Point(19, 70);
             this.lblInstitute.Name = "lblInstitute";
-            this.lblInstitute.Size = new System.Drawing.Size(149, 17);
+            this.lblInstitute.Size = new System.Drawing.Size(168, 13);
             this.lblInstitute.TabIndex = 1;
             this.lblInstitute.Text = "Bahrain Institute of Technology";
             // 
@@ -417,7 +419,7 @@
             this.lblRole.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(217)))), ((int)(((byte)(226)))), ((int)(((byte)(235)))));
             this.lblRole.Location = new System.Drawing.Point(19, 97);
             this.lblRole.Name = "lblRole";
-            this.lblRole.Size = new System.Drawing.Size(50, 17);
+            this.lblRole.Size = new System.Drawing.Size(52, 13);
             this.lblRole.TabIndex = 2;
             this.lblRole.Text = "ADVISER";
             // 
@@ -432,13 +434,13 @@
             this.btnNavDashboard.Location = new System.Drawing.Point(19, 128);
             this.btnNavDashboard.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnNavDashboard.Name = "btnNavDashboard";
-            this.btnNavDashboard.Click += new System.EventHandler(this.btnNavDashboard_Click);
             this.btnNavDashboard.Padding = new System.Windows.Forms.Padding(13, 0, 0, 0);
             this.btnNavDashboard.Size = new System.Drawing.Size(178, 45);
             this.btnNavDashboard.TabIndex = 3;
             this.btnNavDashboard.Text = "Dashboard";
             this.btnNavDashboard.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnNavDashboard.UseVisualStyleBackColor = false;
+            this.btnNavDashboard.Click += new System.EventHandler(this.btnNavDashboard_Click);
             // 
             // btnAdviseeReview
             // 
@@ -451,15 +453,13 @@
             this.btnAdviseeReview.Location = new System.Drawing.Point(19, 189);
             this.btnAdviseeReview.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnAdviseeReview.Name = "btnAdviseeReview";
-            this.btnAdviseeReview.Click += new System.EventHandler(this.btnAdviseeReview_Click);
             this.btnAdviseeReview.Padding = new System.Windows.Forms.Padding(13, 0, 0, 0);
             this.btnAdviseeReview.Size = new System.Drawing.Size(178, 45);
             this.btnAdviseeReview.TabIndex = 4;
             this.btnAdviseeReview.Text = "Advisee Review";
             this.btnAdviseeReview.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnAdviseeReview.UseVisualStyleBackColor = false;
-            // 
-            // 
+            this.btnAdviseeReview.Click += new System.EventHandler(this.btnAdviseeReview_Click);
             // 
             // ReviewCoursePlanForm
             // 
