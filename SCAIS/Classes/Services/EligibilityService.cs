@@ -34,6 +34,32 @@ public class EligibilityService
                FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)'), 1, 1, '') AS Corequisites,
     ";
 
+    private const string EnrollmentValidationCases = @"
+        WHEN EXISTS
+        (
+            SELECT 1
+            FROM Enrollment e
+            INNER JOIN CourseOffering eo
+                ON eo.CourseOfferingID = e.CourseOfferingID
+            WHERE e.StudentID = {0}.StudentID
+            AND eo.CourseID = {0}.CourseID
+            AND e.Status = 'Completed'
+            AND e.FinalMark >= 60
+        )
+            THEN 'Already completed'
+        WHEN EXISTS
+        (
+            SELECT 1
+            FROM Enrollment e
+            INNER JOIN CourseOffering eo
+                ON eo.CourseOfferingID = e.CourseOfferingID
+            WHERE e.StudentID = {0}.StudentID
+            AND eo.CourseID = {0}.CourseID
+            AND e.Status IN ('InProgress', 'In progress', 'Enrolled')
+        )
+            THEN 'Currently enrolled'
+    ";
+
     private readonly SqlConnection connection;
     private readonly SqlTransaction transaction;
     internal List<string> Issues { get; private set; }
@@ -858,6 +884,10 @@ public class EligibilityService
             SELECT
                 offering.CourseOfferingID,
                 offering.CourseID,
+                {1}
+                ISNULL(course.CourseCategory, '') AS Category,
+                course.CourseCode,
+                ISNULL(course.Title, '') AS CourseTitle,
                 CONCAT(course.CourseCode, ' - ', ISNULL(course.Title, '')) AS CourseName,
                 course.CreditHours AS Credits,
                 CASE
@@ -866,6 +896,7 @@ public class EligibilityService
                     WHEN ISNULL(offering.IsAvailable, 0) = 0
                         OR offering.SemesterID <> offering.PlanSemesterID
                         THEN 'Offering unavailable'
+                    {2}
                     WHEN missingPrerequisite.CourseName IS NOT NULL
                         THEN 'Prerequisite not met: ' +
                             missingPrerequisite.CourseName
@@ -971,7 +1002,9 @@ public class EligibilityService
 
 		string query = string.Format(
 			queryTemplate,
-			requestedOfferings.ToString());
+			requestedOfferings.ToString(),
+            includeCandidates ? DetailColumns : string.Empty,
+            string.Format(EnrollmentValidationCases, "offering"));
 		using (SqlCommand command = new SqlCommand(query, connection))
 		using (SqlDataAdapter adapter = new SqlDataAdapter(command))
 		{
@@ -1351,29 +1384,7 @@ public class EligibilityService
                 ISNULL(course.CreditHours, 0) AS Credits,
                 ISNULL(course.CourseCategory, '') AS Category,
                 CASE
-                    WHEN EXISTS
-                    (
-                        SELECT 1
-                        FROM Enrollment e
-                        INNER JOIN CourseOffering eo
-                            ON eo.CourseOfferingID = e.CourseOfferingID
-                        WHERE e.StudentID = candidate.StudentID
-                        AND eo.CourseID = candidate.CourseID
-                        AND e.Status = 'Completed'
-                        AND e.FinalMark >= 60
-                    )
-                        THEN 'Already completed'
-                    WHEN EXISTS
-                    (
-                        SELECT 1
-                        FROM Enrollment e
-                        INNER JOIN CourseOffering eo
-                            ON eo.CourseOfferingID = e.CourseOfferingID
-                        WHERE e.StudentID = candidate.StudentID
-                        AND eo.CourseID = candidate.CourseID
-                        AND e.Status = 'InProgress'
-                    )
-                        THEN 'Currently enrolled'
+                    {2}
                     WHEN missingPrerequisite.CourseName IS NOT NULL
                         THEN 'Prerequisite not met: ' +
                             missingPrerequisite.CourseName
@@ -1461,7 +1472,8 @@ public class EligibilityService
 
 		DataTable results = new DataTable();
 		using (SqlCommand command = new SqlCommand(
-			string.Format(queryTemplate, selected.ToString(), includeDetails ? DetailColumns : string.Empty),
+			string.Format(queryTemplate, selected.ToString(), includeDetails ? DetailColumns : string.Empty,
+                string.Format(EnrollmentValidationCases, "candidate")),
 			connection,
 			transaction))
 		using (SqlDataAdapter adapter = new SqlDataAdapter(command))

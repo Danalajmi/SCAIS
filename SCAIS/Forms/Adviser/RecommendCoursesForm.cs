@@ -520,6 +520,12 @@ namespace SCAIS
                     recommendation["CourseOfferingID"] =
                         candidate["CourseOfferingID"];
                     recommendation["CourseID"] = candidate["CourseID"];
+                    recommendation["CourseDescription"] = candidate["CourseDescription"];
+                    recommendation["Prerequisites"] = candidate["Prerequisites"];
+                    recommendation["Corequisites"] = candidate["Corequisites"];
+                    recommendation["Category"] = candidate["Category"];
+                    recommendation["CourseCode"] = candidate["CourseCode"];
+                    recommendation["CourseTitle"] = candidate["CourseTitle"];
                     recommendation["CourseName"] = candidate["CourseName"];
                     recommendation["Credits"] = candidate["Credits"];
                     recommendation["Validation"] = "Passed";
@@ -588,6 +594,12 @@ namespace SCAIS
             {
                 "CourseOfferingID",
                 "CourseID",
+                "CourseDescription",
+                "Prerequisites",
+                "Corequisites",
+                "Category",
+                "CourseCode",
+                "CourseTitle",
                 "CourseName",
                 "Credits",
                 "Validation",
