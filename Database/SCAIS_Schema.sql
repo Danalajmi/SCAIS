@@ -50,8 +50,7 @@ CREATE TABLE [CourseOffering]
 	[CourseOfferingID] int NOT NULL,
 	[CourseID] int NOT NULL,
 	[SemesterID] int NOT NULL,
-	[IsAvailable] bit NULL,
-	[IsArchived] bit NOT NULL CONSTRAINT [DF_CourseOffering_IsArchived] DEFAULT (0)
+	[IsAvailable] bit NULL
 )
 GO
 
