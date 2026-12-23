@@ -167,7 +167,7 @@ internal sealed class AdminManagementRepository
                         WHERE cr.CourseID=c.CourseID AND cr.RequirementType='Corequisite' ORDER BY rc.CourseCode
                         FOR XML PATH(''),TYPE).value('.','nvarchar(max)'),1,2,''),''),'None') AS Corequisites,
                     CASE WHEN EXISTS (SELECT 1 FROM dbo.CourseOffering co WHERE co.CourseID=c.CourseID
-                                      AND co.SemesterID=@SemesterID AND co.IsAvailable=1) THEN 'Offered'
+                                      AND (@SemesterID IS NULL OR co.SemesterID=@SemesterID) AND co.IsAvailable=1) THEN 'Offered'
                          ELSE 'Not offered' END AS Offering
                 FROM dbo.Course c ORDER BY c.CourseCode";
             return Table(sql, Int("@SemesterID", semesterId));
@@ -275,7 +275,7 @@ internal sealed class AdminManagementRepository
             impact.AddCount(impact.Blockers, "Enrollments and academic history", Number(
                 @"SELECT COUNT(*) FROM dbo.Enrollment e JOIN dbo.CourseOffering o
                   ON o.CourseOfferingID=e.CourseOfferingID WHERE o.CourseID=@ID", Int("@ID",id)));
-            AddPlanBlockers(impact, true, id);
+            AddPlanBlockers(impact, id);
             impact.AddCount(impact.Blockers, "Progress report references", Number(
                 "SELECT COUNT(*) FROM dbo.ProgressReportCourse WHERE CourseID=@ID", Int("@ID",id)));
             impact.AddCount(impact.Blockers, "Advising report references", Number(
@@ -283,13 +283,12 @@ internal sealed class AdminManagementRepository
             return impact;
         }
 
-        private void AddPlanBlockers(AdminDeletionImpact impact, bool byCourse, int id)
+        private void AddPlanBlockers(AdminDeletionImpact impact, int id)
         {
             // Preserve every stored plan, including drafts. No administrator operation rewrites student selections.
             string from = @"SELECT COUNT(DISTINCT p.CoursePlanID)
                 FROM dbo.CoursePlanCourseOffering link JOIN dbo.CoursePlan p ON p.CoursePlanID=link.CoursePlanID
-                JOIN dbo.CourseOffering o ON o.CourseOfferingID=link.CourseOfferingID WHERE "
-                + (byCourse ? "o.CourseID=@ID" : "o.CourseOfferingID=@ID");
+                JOIN dbo.CourseOffering o ON o.CourseOfferingID=link.CourseOfferingID WHERE o.CourseID=@ID";
             impact.AddCount(impact.Blockers, "Draft or revision plans",
                 Number(from + " AND ISNULL(p.Status,'Draft') IN ('Draft','NeedsRevision')", Int("@ID",id)));
             impact.AddCount(impact.Blockers, "Other stored course plans",
@@ -342,6 +341,7 @@ internal sealed class AdminManagementRepository
                        CASE WHEN co.IsAvailable=1 THEN 'Offered' ELSE 'Not offered' END AS Availability
                        FROM dbo.CourseOffering co JOIN dbo.Course c ON c.CourseID=co.CourseID
                        JOIN dbo.Semester s ON s.SemesterID=co.SemesterID
+                       WHERE co.IsArchived=0
                        ORDER BY s.StartDate DESC,c.CourseCode,co.CourseOfferingID");
         }
 
@@ -350,7 +350,7 @@ internal sealed class AdminManagementRepository
             DataTable t = Table(@"SELECT co.CourseOfferingID,co.CourseID,co.SemesterID,co.IsAvailable,
                                   s.AcademicYear,s.Name,c.CourseCode+' - '+ISNULL(c.Title,'') AS Course
                                   FROM dbo.CourseOffering co JOIN dbo.Course c ON c.CourseID=co.CourseID
-                                  JOIN dbo.Semester s ON s.SemesterID=co.SemesterID WHERE co.CourseOfferingID=@ID", Int("@ID", id));
+                                  JOIN dbo.Semester s ON s.SemesterID=co.SemesterID WHERE co.CourseOfferingID=@ID AND co.IsArchived=0", Int("@ID", id));
             if (t.Rows.Count == 0) return null;
             DataRow r = t.Rows[0];
             return new AdminOfferingDetails
@@ -368,7 +368,7 @@ internal sealed class AdminManagementRepository
         internal bool OfferingExists(int courseId, int semesterId, int offeringId)
         {
             return Number(@"SELECT COUNT(*) FROM dbo.CourseOffering
-                            WHERE CourseID=@Course AND SemesterID=@Semester AND CourseOfferingID<>@ID",
+                            WHERE CourseID=@Course AND SemesterID=@Semester AND IsArchived=0 AND CourseOfferingID<>@ID",
                 Int("@Course",courseId), Int("@Semester",semesterId), Int("@ID",offeringId)) > 0;
         }
 
@@ -380,6 +380,16 @@ internal sealed class AdminManagementRepository
 
         internal int InsertOffering(CourseOffering offering)
         {
+            // Reuse the original course/semester key so past results keep their links.
+            int archived = Number(@"SELECT ISNULL(MAX(CourseOfferingID),0) FROM dbo.CourseOffering
+                WHERE CourseID=@Course AND SemesterID=@Semester AND IsArchived=1",
+                Int("@Course",offering.CourseId),Int("@Semester",offering.SemesterId));
+            if (archived > 0)
+            {
+                Execute("UPDATE dbo.CourseOffering SET IsArchived=0, IsAvailable=1 WHERE CourseOfferingID=@ID",
+                    Int("@ID",archived));
+                return archived;
+            }
             int id = Number("SELECT ISNULL(MAX(CourseOfferingID),0)+1 FROM dbo.CourseOffering WITH (UPDLOCK,HOLDLOCK)");
             Execute("INSERT dbo.CourseOffering(CourseOfferingID,CourseID,SemesterID,IsAvailable) VALUES(@ID,@Course,@Semester,@Available)",
                 Int("@ID",id),Int("@Course",offering.CourseId),Int("@Semester",offering.SemesterId),Bit("@Available",offering.IsAvailable));
@@ -401,15 +411,21 @@ internal sealed class AdminManagementRepository
                 details.CourseDisplay + " · " + details.SemesterName + " · " + details.AcademicYear);
             impact.Cleanup.Add("Semester offering: 1");
             impact.Notes.Add("The catalog course, its curriculum placements and other offerings will remain.");
-            impact.AddCount(impact.Blockers, "Enrollments and academic history", Number(
-                "SELECT COUNT(*) FROM dbo.Enrollment WHERE CourseOfferingID=@ID", Int("@ID",id)));
-            AddPlanBlockers(impact, false, id);
+            impact.AddCount(impact.Blockers, "Current enrollments", Number(
+                @"SELECT COUNT(*) FROM dbo.Enrollment WHERE CourseOfferingID=@ID
+                  AND Status IN ('InProgress','In progress','Enrolled')", Int("@ID",id)));
+            if (OfferingReferenced(id))
+                impact.Notes.Add("Existing academic records and plan links will be preserved.");
             return impact;
         }
 
         internal bool DeleteOffering(int id)
         {
-            return Execute("DELETE dbo.CourseOffering WHERE CourseOfferingID=@ID", Int("@ID", id)) == 1;
+            // Enrollment and plan foreign keys must still resolve after removal.
+            string sql = OfferingReferenced(id)
+                ? "UPDATE dbo.CourseOffering SET IsArchived=1, IsAvailable=0 WHERE CourseOfferingID=@ID"
+                : "DELETE dbo.CourseOffering WHERE CourseOfferingID=@ID";
+            return Execute(sql, Int("@ID", id)) == 1;
         }
 
         internal bool HasCurriculumFields()
@@ -599,7 +615,7 @@ internal sealed class AdminManagementRepository
         internal List<AdminCurriculumOffering> CurriculumOfferings()
         {
             DataTable table=Table(@"SELECT co.CourseID, s.AcademicYear, s.Name, co.IsAvailable
-                FROM dbo.CourseOffering co JOIN dbo.Semester s ON s.SemesterID=co.SemesterID");
+                FROM dbo.CourseOffering co JOIN dbo.Semester s ON s.SemesterID=co.SemesterID WHERE co.IsArchived=0");
             return table.Rows.Cast<DataRow>().Select(r=>new AdminCurriculumOffering
             {
                 CourseId=I(r,"CourseID"), AcademicYear=S(r,"AcademicYear"),

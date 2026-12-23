@@ -629,7 +629,7 @@ namespace SCAIS
             this.btnSetOffering.Location = new System.Drawing.Point(22, 198);
             this.btnSetOffering.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.btnSetOffering.Name = "btnSetOffering";
-            this.btnSetOffering.Size = new System.Drawing.Size(174, 50);
+            this.btnSetOffering.Size = new System.Drawing.Size(212, 50);
             this.btnSetOffering.TabIndex = 0;
             this.btnSetOffering.Text = "Set semester offering";
             this.btnSetOffering.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -646,10 +646,10 @@ namespace SCAIS
             this.btnViewOfferings.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnViewOfferings.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Pixel);
             this.btnViewOfferings.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(37)))), ((int)(((byte)(54)))));
-            this.btnViewOfferings.Location = new System.Drawing.Point(209, 198);
+            this.btnViewOfferings.Location = new System.Drawing.Point(245, 198);
             this.btnViewOfferings.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.btnViewOfferings.Name = "btnViewOfferings";
-            this.btnViewOfferings.Size = new System.Drawing.Size(179, 50);
+            this.btnViewOfferings.Size = new System.Drawing.Size(143, 50);
             this.btnViewOfferings.TabIndex = 1;
             this.btnViewOfferings.Text = "View offerings";
             this.btnViewOfferings.UseMnemonic = false;
