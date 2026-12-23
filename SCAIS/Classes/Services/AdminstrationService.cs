@@ -116,31 +116,38 @@ public class AdminstrationService
 
             int savedId = course.CourseId;
             Course originalCourse = savedId > 0 ? db.GetCourse(savedId) : null;
+            List<int> previous = savedId > 0 ? db.TrackIds(savedId) : new List<int>();
+            // A null selection preserves existing links; validate the resulting state either way.
+            List<int> effectiveTracks = tracks ?? previous;
+            if (course.Category == CourseCategory.Specialized && effectiveTracks.Count == 0)
+                throw new ArgumentException("Select at least one specialization before saving a specialized course.");
+            if (course.Category == CourseCategory.Core && effectiveTracks.Count > 0)
+                throw new ArgumentException("Core courses are shared. Add them through the curriculum.");
+            foreach (int track in effectiveTracks)
+                if (!db.SpecializationExists(track)) throw new ArgumentException("A selected specialization no longer exists.");
+
+            // Catalog track eligibility and study placements are separate concerns.
+            bool eligibilityChanged = originalCourse == null || originalCourse.Category != course.Category ||
+                !new HashSet<int>(previous).SetEquals(effectiveTracks);
+            if (savedId > 0 && eligibilityChanged)
+            {
+                foreach (int track in db.CurriculumTracks(savedId))
+                {
+                    bool relevant = course.Category == CourseCategory.Core || effectiveTracks.Contains(track) ||
+                        (course.Category == CourseCategory.Elective && effectiveTracks.Count == 0);
+                    if (!relevant)
+                        throw new InvalidOperationException("This course belongs to a curriculum that would no longer be eligible. Remove its placement first.");
+                }
+            }
+
             if (savedId <= 0) savedId = db.InsertCourse(course);
             else db.UpdateCourse(course);
 
             if (pre != null || co != null)
                 ReplaceRules(db, savedId, pre, co);
 
-            // Catalog track eligibility and study placements are separate concerns.
             if (tracks != null)
             {
-                if (course.Category == CourseCategory.Core && tracks.Count > 0)
-                    throw new ArgumentException("Core courses are shared. Add them through the curriculum.");
-                foreach (int track in tracks)
-                    if (!db.SpecializationExists(track)) throw new ArgumentException("A selected specialization no longer exists.");
-
-                List<int> previous = db.TrackIds(savedId);
-                List<int> scheduled = db.CurriculumTracks(savedId);
-                bool eligibilityChanged=originalCourse==null || originalCourse.Category!=course.Category ||
-                    !new HashSet<int>(previous).SetEquals(tracks);
-                foreach (int track in scheduled)
-                {
-                    bool relevant = course.Category == CourseCategory.Core || tracks.Contains(track) ||
-                        (course.Category == CourseCategory.Elective && tracks.Count == 0);
-                    if (eligibilityChanged && !relevant)
-                        throw new InvalidOperationException("This course belongs to a curriculum that would no longer be eligible. Remove its placement first.");
-                }
                 foreach (int removed in previous.Except(tracks))
                     db.RemoveTrackLink(removed, savedId);
                 foreach (int added in tracks.Except(previous))
@@ -347,10 +354,21 @@ public class AdminstrationService
 
     public int SaveOffering(CourseOffering offering)
     {
+        return SaveOffering(offering, null);
+    }
+
+    internal AdminDeletionImpact PreviewOfferingMove(CourseOffering offering)
+    {
+        if (offering == null || offering.OfferingId <= 0 || offering.CourseId <= 0 || offering.SemesterId <= 0)
+            throw new ArgumentException("Select an existing offering, course and semester.");
+        return repository.Read(db => db.OfferingMoveImpact(offering));
+    }
+
+    // Recheck the move preview in the same transaction as the offering and placement updates.
+    internal int SaveOffering(CourseOffering offering, AdminDeletionImpact confirmedMove)
+    {
         if (offering==null || offering.CourseId<=0 || offering.SemesterId<=0)
             throw new ArgumentException("Select a course and a semester.");
-        // Saving an offering makes it available; eligibility still checks IsAvailable.
-        // Existing unavailable records are not changed until explicitly saved.
         offering.IsAvailable = true;
         int id=repository.Write(db=>
         {
@@ -362,9 +380,22 @@ public class AdminstrationService
 
             AdminOfferingDetails previous=db.GetOffering(offering.OfferingId);
             if (previous==null) throw new InvalidOperationException("The offering no longer exists.");
-            if ((previous.Offering.CourseId!=offering.CourseId || previous.Offering.SemesterId!=offering.SemesterId)
-                && db.OfferingReferenced(offering.OfferingId))
-                throw new InvalidOperationException("An offering linked to an enrollment or plan cannot be moved to another course or semester.");
+            bool moved=previous.Offering.CourseId!=offering.CourseId ||
+                previous.Offering.SemesterId!=offering.SemesterId;
+            if (moved)
+            {
+                AdminDeletionImpact actual = db.OfferingMoveImpact(offering);
+                if (!actual.CanDelete)
+                    throw new InvalidOperationException("Cannot move the offering:\n" +
+                        String.Join("\n", actual.Blockers));
+                if (confirmedMove != null && (actual.RecordId != confirmedMove.RecordId ||
+                    actual.Title != confirmedMove.Title || !actual.Cleanup.SequenceEqual(confirmedMove.Cleanup) ||
+                    !actual.Notes.SequenceEqual(confirmedMove.Notes)))
+                    throw new InvalidOperationException("Related records changed after the preview. Review the offering again.");
+                db.CleanupOfferingPlacements(previous, offering);
+            }
+            else if (confirmedMove != null)
+                throw new InvalidOperationException("The offering changed after the preview. Reopen it before saving.");
             db.UpdateOffering(offering);
             return offering.OfferingId;
         });
@@ -567,7 +598,7 @@ public class AdminstrationService
                 entry.RecommendedYear.Value<1 || entry.RecommendedYear.Value>curriculum.DurationYears ||
                 (entry.RecommendedTerm.Value!=1 && entry.RecommendedTerm.Value!=2))
                 throw new ArgumentException("Choose an existing study year and Semester 1 or Semester 2.");
-            // Existing placements are planning guidance and must not disappear when an offering changes.
+            // Unchanged placements remain valid here; offering removal and reassignment handle explicit cleanup.
             // Every new or moved placement must have a matching, currently available semester offering.
             if (placementChanged && (String.IsNullOrWhiteSpace(entry.OfferingAcademicYear) ||
                 !db.HasAvailableOffering(entry.CourseId, entry.OfferingAcademicYear, entry.RecommendedTerm.Value)))

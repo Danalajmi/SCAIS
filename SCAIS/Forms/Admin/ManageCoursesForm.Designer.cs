@@ -33,8 +33,8 @@ namespace SCAIS
             this.cardCourseSelection = new Panel();
             this.lblSelectedTitle = new Label();
             this.tableSelectedRules = new TableLayoutPanel();
-            this.lblSelectedRules = new RichTextBox();
-            this.lblSelectedCorequisites = new RichTextBox();
+            this.lblSelectedRules = new Label();
+            this.lblSelectedCorequisites = new Label();
             this.lblSelectedOffering = new Label();
             this.btnEditCourse = new Button();
             this.btnDeleteCourse = new Button();
@@ -187,7 +187,7 @@ namespace SCAIS
 
             // gridCatalog
             this.gridCatalog.Name = "gridCatalog";
-            this.gridCatalog.Location = new Point(0, 140);
+            this.gridCatalog.Location = new Point(0, 90);
             this.gridCatalog.Size = new Size(860, 275);
             this.gridCatalog.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             this.gridCatalog.BackgroundColor = Color.White;
@@ -254,8 +254,8 @@ namespace SCAIS
 
             // cardCourseSelection
             this.cardCourseSelection.Name = "cardCourseSelection";
-            this.cardCourseSelection.Location = new Point(0, 430);
-            this.cardCourseSelection.Size = new Size(860, 178);
+            this.cardCourseSelection.Location = new Point(0, 377);
+            this.cardCourseSelection.Size = new Size(860, 98);
             this.cardCourseSelection.BackColor = Color.White;
             this.cardCourseSelection.BorderStyle = BorderStyle.FixedSingle;
             this.cardCourseSelection.Anchor = AnchorStyles.Top | AnchorStyles.Left;
@@ -268,14 +268,15 @@ namespace SCAIS
             this.lblSelectedTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold, GraphicsUnit.Pixel);
             this.lblSelectedTitle.ForeColor = Color.FromArgb(23, 37, 54);
             this.lblSelectedTitle.AutoSize = false;
-            this.lblSelectedTitle.AutoEllipsis = true;
+            this.lblSelectedTitle.AutoEllipsis = false;
+            this.lblSelectedTitle.TextAlign = ContentAlignment.TopLeft;
             this.lblSelectedTitle.UseMnemonic = false;
             this.lblSelectedTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
             // tableSelectedRules
             this.tableSelectedRules.Name = "tableSelectedRules";
-            this.tableSelectedRules.Location = new Point(15, 45);
-            this.tableSelectedRules.Size = new Size(828, 118);
+            this.tableSelectedRules.Location = new Point(15, 48);
+            this.tableSelectedRules.Size = new Size(828, 38);
             this.tableSelectedRules.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             this.tableSelectedRules.ColumnCount = 3;
             this.tableSelectedRules.RowCount = 1;
@@ -293,10 +294,9 @@ namespace SCAIS
             this.lblSelectedRules.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.lblSelectedRules.BackColor = Color.FromArgb(237, 242, 247);
             this.lblSelectedRules.ForeColor = Color.FromArgb(23, 37, 54);
-            this.lblSelectedRules.BorderStyle = BorderStyle.None;
-            this.lblSelectedRules.ReadOnly = true;
-            this.lblSelectedRules.DetectUrls = false;
-            this.lblSelectedRules.ScrollBars = RichTextBoxScrollBars.Vertical;
+            this.lblSelectedRules.TextAlign = ContentAlignment.TopLeft;
+            this.lblSelectedRules.AutoEllipsis = false;
+            this.lblSelectedRules.UseMnemonic = false;
 
             // lblSelectedCorequisites
             this.lblSelectedCorequisites.Name = "lblSelectedCorequisites";
@@ -307,10 +307,9 @@ namespace SCAIS
             this.lblSelectedCorequisites.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.lblSelectedCorequisites.BackColor = Color.FromArgb(237, 242, 247);
             this.lblSelectedCorequisites.ForeColor = Color.FromArgb(23, 37, 54);
-            this.lblSelectedCorequisites.BorderStyle = BorderStyle.None;
-            this.lblSelectedCorequisites.ReadOnly = true;
-            this.lblSelectedCorequisites.DetectUrls = false;
-            this.lblSelectedCorequisites.ScrollBars = RichTextBoxScrollBars.Vertical;
+            this.lblSelectedCorequisites.TextAlign = ContentAlignment.TopLeft;
+            this.lblSelectedCorequisites.AutoEllipsis = false;
+            this.lblSelectedCorequisites.UseMnemonic = false;
 
             // lblSelectedOffering
             this.lblSelectedOffering.Name = "lblSelectedOffering";
@@ -321,13 +320,13 @@ namespace SCAIS
             this.lblSelectedOffering.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.lblSelectedOffering.BackColor = Color.FromArgb(237, 242, 247);
             this.lblSelectedOffering.ForeColor = Color.FromArgb(23, 37, 54);
-            this.lblSelectedOffering.TextAlign = ContentAlignment.MiddleLeft;
-            this.lblSelectedOffering.AutoEllipsis = true;
+            this.lblSelectedOffering.TextAlign = ContentAlignment.TopLeft;
+            this.lblSelectedOffering.AutoEllipsis = false;
             this.lblSelectedOffering.UseMnemonic = false;
 
             // btnEditCourse
             this.btnEditCourse.Name = "btnEditCourse";
-            this.btnEditCourse.Location = new Point(175, 85);
+            this.btnEditCourse.Location = new Point(175, 489);
             this.btnEditCourse.Size = new Size(174, 42);
             this.btnEditCourse.Text = "Edit selected course";
             this.btnEditCourse.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
@@ -341,7 +340,7 @@ namespace SCAIS
 
             // btnDeleteCourse
             this.btnDeleteCourse.Name = "btnDeleteCourse";
-            this.btnDeleteCourse.Location = new Point(359, 85);
+            this.btnDeleteCourse.Location = new Point(359, 489);
             this.btnDeleteCourse.Size = new Size(145, 42);
             this.btnDeleteCourse.Text = "Remove course";
             this.btnDeleteCourse.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
@@ -355,7 +354,7 @@ namespace SCAIS
 
             // btnNewCourse
             this.btnNewCourse.Name = "btnNewCourse";
-            this.btnNewCourse.Location = new Point(0, 85);
+            this.btnNewCourse.Location = new Point(0, 489);
             this.btnNewCourse.Size = new Size(165, 42);
             this.btnNewCourse.Text = "Add a course";
             this.btnNewCourse.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
@@ -370,7 +369,7 @@ namespace SCAIS
 
             // lblCatalogStatus
             this.lblCatalogStatus.Name = "lblCatalogStatus";
-            this.lblCatalogStatus.Location = new Point(0, 620);
+            this.lblCatalogStatus.Location = new Point(0, 541);
             this.lblCatalogStatus.Size = new Size(850, 25);
             this.lblCatalogStatus.Text = "No catalog data loaded.";
             this.lblCatalogStatus.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -1424,8 +1423,8 @@ namespace SCAIS
         private Panel cardCourseSelection;
         private Label lblSelectedTitle;
         private TableLayoutPanel tableSelectedRules;
-        private RichTextBox lblSelectedRules;
-        private RichTextBox lblSelectedCorequisites;
+        private Label lblSelectedRules;
+        private Label lblSelectedCorequisites;
         private Label lblSelectedOffering;
         private Button btnEditCourse;
         private Button btnDeleteCourse;
