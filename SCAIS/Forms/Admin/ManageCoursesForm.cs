@@ -9,6 +9,7 @@ namespace SCAIS
     {
         private int? editingCourseId;
         private int? editingOfferingId;
+        private readonly ToolTip selectionDetails;
 
         // The administration service can subscribe to these presentation events.
         public event EventHandler SectionChanged;
@@ -41,12 +42,21 @@ namespace SCAIS
         public int? OfferingSemesterId { get { return AdminManagementUi.SelectedId(cmbOfferingSemester); } }
         public string AcademicYearText { get { return cmbAcademicYear.Text; } }
         public string OfferingSemesterText { get { return cmbOfferingSemester.Text; } }
-        public string AvailabilityText { get { return cmbAvailability.Text; } }
 
         public ManageCoursesForm()
         {
             InitializeComponent();
-            Shown += delegate { ReportStyle.Table(gridCatalog); ReportStyle.Table(gridOfferings); };
+            DoubleBuffered = true;
+            selectionDetails = new ToolTip(components);
+            AdminManagementUi.StyleAdminTable(gridCatalog);
+            AdminManagementUi.StyleAdminTable(gridOfferings);
+            gridCatalog.CellFormatting += AdminManagementUi.FormatAvailability;
+            gridOfferings.CellFormatting += AdminManagementUi.FormatAvailability;
+            ReportStyle.Card(cardCourseSelection);
+            gridCatalog.Layout += delegate { AlignSelectionCard(); };
+            gridCatalog.ColumnWidthChanged += delegate { AlignSelectionCard(); };
+            gridCatalog.DataBindingComplete += delegate { AlignSelectionCard(); };
+            AlignSelectionCard();
 
             foreach (Button button in new Button[]
             {
@@ -54,15 +64,12 @@ namespace SCAIS
                 btnBackCatalog, btnSavedOfferings, btnNewOffering, btnEditOffering, btnDeleteOffering,
                 btnSaveOffering, btnCancelOffering, btnBackOfferings
             })
+            {
+                AdminManagementUi.CenterActionButton(button);
                 AdminManagementUi.RoundButton(button, button.BackColor != AdminManagementUi.Teal);
+            }
 
             cmbCourseCategory.Items.AddRange(new object[] { "Core", "Specialized", "Elective" });
-            cmbAvailability.Items.AddRange(new object[] { "Published", "Unpublished" });
-            cmbAvailability.SelectedIndex = 0;
-            cmbAvailability.SelectedIndexChanged += delegate
-            {
-                btnSaveOffering.Text = cmbAvailability.SelectedIndex == 1 ? "Save availability" : "Publish offering";
-            };
 
             gridCatalog.SelectionChanged += delegate { RefreshSelectedCourse(); };
             gridCatalog.CellDoubleClick += delegate(object sender, DataGridViewCellEventArgs e)
@@ -113,15 +120,31 @@ namespace SCAIS
                 "SCAIS", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
+        // The native scrollbar sits outside the visible column area. Match that area, not
+        // the total control width, so the bottom card aligns with the table at every window size.
+        private void AlignSelectionCard()
+        {
+            int columnsWidth = gridCatalog.Columns.GetColumnsWidth(DataGridViewElementStates.Visible);
+            if (columnsWidth <= 0) return;
+            int width = Math.Min(gridCatalog.ClientSize.Width, columnsWidth);
+            if (width > 0 && cardCourseSelection.Width != width)
+                cardCourseSelection.Width = width;
+        }
+
         private void RefreshSelectedCourse()
         {
             DataRowView row = AdminManagementUi.SelectedRow(gridCatalog);
-            lblSelectedTitle.Text = row == null ? "No course selected" : AdminManagementUi.CellText(row, "Course");
-            lblSelectedRules.Text = row == null
-                ? "Select a course to review its prerequisites, corequisites and availability."
-                : "Prerequisites: " + AdminManagementUi.CellText(row, "Prerequisites") +
-                  "     Corequisites: " + AdminManagementUi.CellText(row, "Corequisites") +
-                  "     Offering: " + AdminManagementUi.CellText(row, "Offering");
+            lblSelectedTitle.Text = row == null ? "No course selected" : "Edit " + AdminManagementUi.CellText(row, "Course");
+            lblSelectedRules.Text = "Prerequisites · " + (row == null ? "—" : AdminManagementUi.CellText(row, "Prerequisites"));
+            lblSelectedCorequisites.Text = "Corequisites · " + (row == null ? "—" : AdminManagementUi.CellText(row, "Corequisites"));
+            string offering = row == null ? "—" : AdminManagementUi.CellText(row, "Offering");
+            lblSelectedOffering.Text = "Offering · " + offering;
+            lblSelectedOffering.ForeColor = AdminManagementUi.AvailabilityColor(offering);
+            // Keep complete dependency values available when the card is too narrow for long lists.
+            selectionDetails.SetToolTip(lblSelectedTitle, lblSelectedTitle.Text);
+            selectionDetails.SetToolTip(lblSelectedRules, lblSelectedRules.Text);
+            selectionDetails.SetToolTip(lblSelectedCorequisites, lblSelectedCorequisites.Text);
+            selectionDetails.SetToolTip(lblSelectedOffering, lblSelectedOffering.Text);
         }
 
         private void ShowView(Panel page, string section)
@@ -156,7 +179,7 @@ namespace SCAIS
         public void OpenOfferingEditor(int? offeringId)
         {
             editingOfferingId = offeringId;
-            SetOfferingEditor(null, "", null, "Published");
+            SetOfferingEditor(null, "", null, true);
             ShowView(pageOfferingEditor, "Offerings");
             EventHandler handler = OfferingEditorRequested;
             if (handler != null) handler(this, EventArgs.Empty);
@@ -168,6 +191,7 @@ namespace SCAIS
             AdminManagementUi.BindGrid(gridCatalog, courses);
             lblCatalogStatus.Text = courses == null ? "No catalog data loaded." : courses.Rows.Count == 0 ? "No courses found." : courses.Rows.Count + " courses";
             RefreshSelectedCourse();
+            AlignSelectionCard();
         }
 
         public void BindOfferings(DataTable offerings)
@@ -216,12 +240,14 @@ namespace SCAIS
             AdminManagementUi.SetCheckedIds(listCorequisites, corequisites);
         }
 
-        public void SetOfferingEditor(int? courseId, string academicYear, int? semesterId, string availability)
+        public void SetOfferingEditor(int? courseId, string academicYear, int? semesterId, bool currentlyOffered)
         {
             AdminManagementUi.SelectId(cmbOfferingCourse, courseId);
             cmbAcademicYear.SelectedIndex = cmbAcademicYear.Items.IndexOf(academicYear ?? "");
             AdminManagementUi.SelectId(cmbOfferingSemester, semesterId);
-            cmbAvailability.SelectedIndex = cmbAvailability.Items.IndexOf(availability ?? "");
+            pageOfferingEditorSubtitle.Text = currentlyOffered
+                ? "Choose when the course appears in the student planner."
+                : "Currently not offered. Saving makes it available in the selected semester.";
         }
 
         // Called by the service only after it has successfully saved the course.
@@ -231,10 +257,10 @@ namespace SCAIS
             ShowView(pageCourseSaved, "Catalog");
         }
 
-        // Called by the service only after it has successfully saved availability.
-        public void ShowOfferingSaved(string semesterDisplay, bool published)
+        // Show confirmation only after the offering has been persisted.
+        public void ShowOfferingSaved(string semesterDisplay)
         {
-            pageOfferingSavedTitle.Text = published ? "Offering published" : "Offering updated";
+            pageOfferingSavedTitle.Text = "Offering saved";
             pageOfferingSavedSubtitle.Text = semesterDisplay ?? "";
             ShowView(pageOfferingSaved, "Offerings");
         }

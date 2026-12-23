@@ -92,5 +92,8 @@ automatically schedule a course. Removing a placement does not delete the course
 or its track link. Course category and credits are read from the catalog. Changes
 to a semester are staged until Save curriculum. Add year persists its empty
 semesters immediately; cancel discards only the current semester's unsaved edits.
-Published offerings are a calendar-year filter and do not change eligibility
-or recommended study placements.
+The Add course selector displays available offerings for the selected academic year
+and the semester being edited. This calendar filter does not determine the
+recommended study year. Saving an offering makes it available; existing unavailable
+records remain unavailable until an administrator explicitly saves or removes them.
+The existing IsAvailable field remains a student eligibility rule.

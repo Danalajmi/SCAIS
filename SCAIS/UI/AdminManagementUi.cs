@@ -49,6 +49,89 @@ namespace SCAIS
         internal static readonly Color Teal = Color.FromArgb(8, 106, 98);
         internal static readonly Color Border = Color.FromArgb(215, 222, 227);
 
+        private static readonly Font TableBody = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+        private static readonly Font TableLeading = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Font TableHeader = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
+        internal static readonly Color NotOffered = Color.FromArgb(164, 45, 45);
+
+        // Only administrator-owned tables use this style. Keep the native vertical scrollbar.
+        internal static void StyleAdminTable(DataGridView grid)
+        {
+            grid.BackgroundColor = Color.White;
+            grid.BorderStyle = BorderStyle.None;
+            grid.AllowUserToAddRows = false;
+            grid.AllowUserToDeleteRows = false;
+            grid.AllowUserToResizeRows = false;
+            grid.AllowUserToResizeColumns = false;
+            grid.AllowUserToOrderColumns = false;
+            grid.ScrollBars = ScrollBars.Vertical;
+            grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            grid.RowHeadersVisible = false;
+            grid.EnableHeadersVisualStyles = false;
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            grid.ColumnHeadersHeight = 40;
+            grid.RowTemplate.Height = 52;
+            grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            grid.GridColor = Border;
+
+            DataGridViewCellStyle header = grid.ColumnHeadersDefaultCellStyle;
+            header.BackColor = header.SelectionBackColor = Color.FromArgb(230, 237, 243);
+            header.ForeColor = header.SelectionForeColor = Muted;
+            header.Font = TableHeader;
+            DataGridViewCellStyle body = grid.DefaultCellStyle;
+            body.BackColor = grid.RowsDefaultCellStyle.BackColor = Color.White;
+            body.ForeColor = body.SelectionForeColor = Ink;
+            body.SelectionBackColor = Color.FromArgb(237, 241, 243);
+            body.Font = TableBody;
+            body.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            body.WrapMode = DataGridViewTriState.True;
+            grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(244, 247, 249);
+
+            // Skip hidden IDs and checkboxes; only the first visible data column is bold.
+            DataGridViewColumn leading = null;
+            foreach (DataGridViewColumn column in grid.Columns)
+            {
+                column.SortMode = DataGridViewColumnSortMode.NotSortable;
+                DataGridViewCellStyle style = column.DefaultCellStyle;
+                style.Font = TableBody;
+                style.ForeColor = style.SelectionForeColor = Ink;
+                if (column.Visible && column is DataGridViewTextBoxColumn &&
+                    (leading == null || column.DisplayIndex < leading.DisplayIndex))
+                    leading = column;
+            }
+            if (leading != null) leading.DefaultCellStyle.Font = TableLeading;
+            if (grid.AutoSizeRowsMode == DataGridViewAutoSizeRowsMode.None)
+                foreach (DataGridViewRow row in grid.Rows)
+                    if (row.Height < grid.RowTemplate.Height) row.Height = grid.RowTemplate.Height;
+        }
+
+        internal static Color AvailabilityColor(string text)
+        {
+            if (String.Equals(text, "Offered", StringComparison.OrdinalIgnoreCase)) return Teal;
+            if (String.Equals(text, "Not offered", StringComparison.OrdinalIgnoreCase)) return NotOffered;
+            return Ink;
+        }
+
+        // This runs during binding and repaint, including when a row is selected.
+        internal static void FormatAvailability(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            DataGridView grid = (DataGridView)sender;
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            string property = grid.Columns[e.ColumnIndex].DataPropertyName;
+            if (property != "Offering" && property != "Availability") return;
+            Color color = AvailabilityColor(Convert.ToString(e.Value).Trim());
+            e.CellStyle.ForeColor = e.CellStyle.SelectionForeColor = color;
+        }
+
+        internal static void CenterActionButton(Button button)
+        {
+            button.AutoSize = false;
+            button.Padding = Padding.Empty;
+            button.TextAlign = ContentAlignment.MiddleCenter;
+            button.TextImageRelation = TextImageRelation.Overlay;
+        }
+
         // Draw a border inside the rounded region instead of clipping the standard rectangular border.
         internal static void RoundButton(Button button, bool outline)
         {
@@ -186,10 +269,100 @@ namespace SCAIS
 
         internal static void ShowPage(Panel selected, params Panel[] pages)
         {
-            foreach (Panel page in pages)
-                page.Visible = page == selected;
-            selected.AutoScrollPosition = Point.Empty;
-            selected.BringToFront();
+            Control host = selected.Parent;
+            if (host != null) host.SuspendLayout();
+            try
+            {
+                // Show the destination before hiding the previous page.
+                selected.Visible = true;
+                selected.BringToFront();
+                foreach (Panel page in pages)
+                    if (page != selected) page.Visible = false;
+                selected.AutoScrollPosition = Point.Empty;
+            }
+            finally { if (host != null) host.ResumeLayout(true); }
+        }
+
+        // The preview describes only administrator-owned cleanup; protected records are never deleted.
+        internal static bool ConfirmDeletion(IWin32Window owner, AdminDeletionImpact impact)
+        {
+            using (Form dialog = new Form
+            {
+                Text = impact.CanDelete ? "Confirm deletion" : "Deletion unavailable",
+                ClientSize = new Size(590, 450), MinimumSize = new Size(480, 370),
+                StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.Sizable,
+                MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = false,
+                BackColor = Color.FromArgb(241,245,248), Font = new Font("Segoe UI",10F)
+            })
+            {
+                TableLayoutPanel layout = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(18)
+                };
+                layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100F));
+                layout.RowStyles.Add(new RowStyle(SizeType.Absolute,70F));
+                layout.RowStyles.Add(new RowStyle(SizeType.Percent,100F));
+                layout.RowStyles.Add(new RowStyle(SizeType.Absolute,54F));
+                Label heading = new Label
+                {
+                    Text = (impact.CanDelete ? "Delete " : "Cannot delete ") + impact.Title,
+                    Dock = DockStyle.Fill, Font = new Font("Segoe UI",16F,FontStyle.Bold),
+                    ForeColor = Ink, AutoEllipsis = true
+                };
+                layout.Controls.Add(heading,0,0);
+                FlowLayoutPanel details = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false,
+                    AutoScroll = true, BackColor = Color.White, Padding = new Padding(12)
+                };
+                Action<string,bool> addLine = delegate(string text,bool bold)
+                {
+                    Label label = new Label
+                    {
+                        Text = text, AutoSize = true, MaximumSize = new Size(490,0),
+                        Font = new Font("Segoe UI",10F,bold?FontStyle.Bold:FontStyle.Regular),
+                        ForeColor = Ink, Margin = new Padding(3,3,3,5)
+                    };
+                    details.Controls.Add(label);
+                    details.ClientSizeChanged += delegate { label.MaximumSize = new Size(Math.Max(220,details.ClientSize.Width-38),0); };
+                };
+                addLine(impact.CanDelete ? "Records that will be removed" : "Protected records — no changes will be made", true);
+                foreach (string line in impact.CanDelete?impact.Cleanup:impact.Blockers) addLine(line,false);
+                if (impact.CanDelete)
+                {
+                    foreach (string note in impact.Notes) addLine(note,false);
+                    addLine("This action cannot be undone.",true);
+                }
+                else addLine("Stored academic records and course plans will be kept. Resolve the listed dependencies before deleting.",false);
+                layout.Controls.Add(details,0,1);
+                FlowLayoutPanel actions = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, WrapContents = false,
+                    Padding = new Padding(0,8,0,0)
+                };
+                Button cancel = new Button
+                {
+                    Text = impact.CanDelete ? "Cancel" : "Close", DialogResult = DialogResult.Cancel,
+                    Size = new Size(112,36), FlatStyle = FlatStyle.Flat, BackColor = Color.White, ForeColor = Ink
+                };
+                RoundButton(cancel,true);
+                if (impact.CanDelete)
+                {
+                    Button confirm = new Button
+                    {
+                        Text = "Delete", DialogResult = DialogResult.OK, Size = new Size(112,36),
+                        FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(180,35,24), ForeColor = Color.White
+                    };
+                    RoundButton(confirm,false);
+                    actions.Controls.Add(confirm);
+                }
+                actions.Controls.Add(cancel);
+                layout.Controls.Add(actions,0,2);
+                dialog.Controls.Add(layout);
+                dialog.CancelButton = cancel;
+                DialogResult result = dialog.ShowDialog(owner);
+                return impact.CanDelete && result == DialogResult.OK;
+            }
         }
 
         // No confirmation is displayed until a service explicitly reports a successful operation.

@@ -125,37 +125,27 @@ internal sealed class AdminManagementRepository
         {
             const string sql = @"
                 SELECT TOP (1) s.SemesterID, s.Name, s.AcademicYear,
-                    (SELECT COUNT(*) FROM dbo.CourseOffering co WHERE co.SemesterID=s.SemesterID AND co.IsAvailable=1) AS Published,
-                    (SELECT COUNT(*) FROM dbo.CourseOffering co WHERE co.SemesterID=s.SemesterID AND ISNULL(co.IsAvailable,0)=0) AS Unavailable,
-                    (SELECT COUNT(*) FROM dbo.Specialization) AS Specializations,
-                    draft.CourseOfferingID, draft.CourseDisplay, draft.CourseDescription
+                    (SELECT COUNT(*) FROM dbo.CourseOffering co WHERE co.SemesterID=s.SemesterID AND co.IsAvailable=1) AS OfferedCourses,
+                    (SELECT COUNT(*) FROM dbo.Course) AS CatalogCourses,
+                    (SELECT COUNT(*) FROM dbo.Specialization) AS Specializations
                 FROM dbo.Semester s
-                OUTER APPLY
-                (
-                    SELECT TOP (1) co.CourseOfferingID,
-                           c.CourseCode + ' - ' + ISNULL(c.Title,'') AS CourseDisplay,
-                           c.Description AS CourseDescription
-                    FROM dbo.CourseOffering co
-                    INNER JOIN dbo.Course c ON c.CourseID=co.CourseID
-                    WHERE co.SemesterID=s.SemesterID AND ISNULL(co.IsAvailable,0)=0
-                    ORDER BY c.CourseCode, co.CourseOfferingID
-                ) draft
                 WHERE s.EndDate >= @Today
                 ORDER BY s.StartDate, s.SemesterID";
             DataTable table = Table(sql, new SqlParameter("@Today", SqlDbType.Date) { Value = today.Date });
-            if (table.Rows.Count == 0) return new AdminDashboardData { SpecializationCount = SpecializationCount() };
+            if (table.Rows.Count == 0) return new AdminDashboardData
+            {
+                CatalogCourseCount = Number("SELECT COUNT(*) FROM dbo.Course"),
+                SpecializationCount = SpecializationCount()
+            };
             DataRow row = table.Rows[0];
             return new AdminDashboardData
             {
                 SemesterId = I(row, "SemesterID"),
                 SemesterName = S(row, "Name"),
                 AcademicYear = S(row, "AcademicYear"),
-                PublishedOfferings = I(row, "Published"),
-                UnavailableOfferings = I(row, "Unavailable"),
-                SpecializationCount = I(row, "Specializations"),
-                UnavailableOfferingId = N(row, "CourseOfferingID"),
-                UnavailableCourse = S(row, "CourseDisplay"),
-                UnavailableDetails = S(row, "CourseDescription")
+                OfferedCourseCount = I(row, "OfferedCourses"),
+                CatalogCourseCount = I(row, "CatalogCourses"),
+                SpecializationCount = I(row, "Specializations")
             };
         }
 
@@ -178,9 +168,7 @@ internal sealed class AdminManagementRepository
                         FOR XML PATH(''),TYPE).value('.','nvarchar(max)'),1,2,''),''),'None') AS Corequisites,
                     CASE WHEN EXISTS (SELECT 1 FROM dbo.CourseOffering co WHERE co.CourseID=c.CourseID
                                       AND co.SemesterID=@SemesterID AND co.IsAvailable=1) THEN 'Offered'
-                         WHEN EXISTS (SELECT 1 FROM dbo.CourseOffering co WHERE co.CourseID=c.CourseID
-                                      AND co.SemesterID=@SemesterID) THEN 'Unpublished'
-                         ELSE 'Not scheduled' END AS Offering
+                         ELSE 'Not offered' END AS Offering
                 FROM dbo.Course c ORDER BY c.CourseCode";
             return Table(sql, Int("@SemesterID", semesterId));
         }
@@ -267,10 +255,54 @@ internal sealed class AdminManagementRepository
                 throw new InvalidOperationException("The course no longer exists.");
         }
 
+        // Counts are read again in the write transaction before any cleanup is performed.
+        internal AdminDeletionImpact CourseDeletionImpact(int id)
+        {
+            Course course = GetCourse(id);
+            if (course == null) throw new InvalidOperationException("The course no longer exists.");
+            AdminDeletionImpact impact = new AdminDeletionImpact(id, course.CourseCode + " - " + course.Title);
+            impact.Cleanup.Add("Course catalog record: 1");
+            impact.AddCount(impact.Cleanup, "Curriculum placements", Number(
+                "SELECT COUNT(*) FROM dbo.CurriculumCourse WHERE CourseID=@ID", Int("@ID",id)));
+            impact.AddCount(impact.Cleanup, "Specialization links", Number(
+                "SELECT COUNT(*) FROM dbo.SpecializationCourse WHERE CourseID=@ID", Int("@ID",id)));
+            int rules = Number("SELECT COUNT(*) FROM dbo.CourseRequirement WHERE CourseID=@ID OR RelatedCourseID=@ID", Int("@ID",id));
+            impact.AddCount(impact.Cleanup, "Prerequisite / corequisite relationships", rules);
+            if (rules > 0)
+                impact.Notes.Add("Removing requirements can change eligibility for courses that depend on this course.");
+            impact.AddCount(impact.Cleanup, "Semester offerings", Number(
+                "SELECT COUNT(*) FROM dbo.CourseOffering WHERE CourseID=@ID", Int("@ID",id)));
+            impact.AddCount(impact.Blockers, "Enrollments and academic history", Number(
+                @"SELECT COUNT(*) FROM dbo.Enrollment e JOIN dbo.CourseOffering o
+                  ON o.CourseOfferingID=e.CourseOfferingID WHERE o.CourseID=@ID", Int("@ID",id)));
+            AddPlanBlockers(impact, true, id);
+            impact.AddCount(impact.Blockers, "Progress report references", Number(
+                "SELECT COUNT(*) FROM dbo.ProgressReportCourse WHERE CourseID=@ID", Int("@ID",id)));
+            impact.AddCount(impact.Blockers, "Advising report references", Number(
+                "SELECT COUNT(*) FROM dbo.AdvisingReportCourse WHERE CourseID=@ID", Int("@ID",id)));
+            return impact;
+        }
+
+        private void AddPlanBlockers(AdminDeletionImpact impact, bool byCourse, int id)
+        {
+            // Preserve every stored plan, including drafts. No administrator operation rewrites student selections.
+            string from = @"SELECT COUNT(DISTINCT p.CoursePlanID)
+                FROM dbo.CoursePlanCourseOffering link JOIN dbo.CoursePlan p ON p.CoursePlanID=link.CoursePlanID
+                JOIN dbo.CourseOffering o ON o.CourseOfferingID=link.CourseOfferingID WHERE "
+                + (byCourse ? "o.CourseID=@ID" : "o.CourseOfferingID=@ID");
+            impact.AddCount(impact.Blockers, "Draft or revision plans",
+                Number(from + " AND ISNULL(p.Status,'Draft') IN ('Draft','NeedsRevision')", Int("@ID",id)));
+            impact.AddCount(impact.Blockers, "Other stored course plans",
+                Number(from + " AND ISNULL(p.Status,'Draft') NOT IN ('Draft','NeedsRevision')", Int("@ID",id)));
+        }
+
         internal bool DeleteCourse(int id)
         {
-            // No cascading deletes: enrollment, report, curriculum and requirement references are protected.
-            return Execute("DELETE dbo.Course WHERE CourseID=@ID", Int("@ID", id)) == 1;
+            Execute("DELETE dbo.CourseRequirement WHERE CourseID=@ID OR RelatedCourseID=@ID", Int("@ID",id));
+            Execute("DELETE dbo.CurriculumCourse WHERE CourseID=@ID", Int("@ID",id));
+            Execute("DELETE dbo.SpecializationCourse WHERE CourseID=@ID", Int("@ID",id));
+            Execute("DELETE dbo.CourseOffering WHERE CourseID=@ID", Int("@ID",id));
+            return Execute("DELETE dbo.Course WHERE CourseID=@ID", Int("@ID",id)) == 1;
         }
 
         internal void InsertRequirement(CourseRequirement rule)
@@ -307,7 +339,7 @@ internal sealed class AdminManagementRepository
         {
             return Table(@"SELECT co.CourseOfferingID,c.CourseCode+' - '+ISNULL(c.Title,'') AS Course,
                        s.AcademicYear,s.Name AS Semester,
-                       CASE WHEN co.IsAvailable=1 THEN 'Published' ELSE 'Unpublished' END AS Availability
+                       CASE WHEN co.IsAvailable=1 THEN 'Offered' ELSE 'Not offered' END AS Availability
                        FROM dbo.CourseOffering co JOIN dbo.Course c ON c.CourseID=co.CourseID
                        JOIN dbo.Semester s ON s.SemesterID=co.SemesterID
                        ORDER BY s.StartDate DESC,c.CourseCode,co.CourseOfferingID");
@@ -359,6 +391,20 @@ internal sealed class AdminManagementRepository
             if (Execute("UPDATE dbo.CourseOffering SET CourseID=@Course,SemesterID=@Semester,IsAvailable=@Available WHERE CourseOfferingID=@ID",
                 Int("@ID",offering.OfferingId),Int("@Course",offering.CourseId),Int("@Semester",offering.SemesterId),Bit("@Available",offering.IsAvailable)) != 1)
                 throw new InvalidOperationException("The offering no longer exists.");
+        }
+
+        internal AdminDeletionImpact OfferingDeletionImpact(int id)
+        {
+            AdminOfferingDetails details = GetOffering(id);
+            if (details == null) throw new InvalidOperationException("The offering no longer exists.");
+            AdminDeletionImpact impact = new AdminDeletionImpact(id,
+                details.CourseDisplay + " · " + details.SemesterName + " · " + details.AcademicYear);
+            impact.Cleanup.Add("Semester offering: 1");
+            impact.Notes.Add("The catalog course, its curriculum placements and other offerings will remain.");
+            impact.AddCount(impact.Blockers, "Enrollments and academic history", Number(
+                "SELECT COUNT(*) FROM dbo.Enrollment WHERE CourseOfferingID=@ID", Int("@ID",id)));
+            AddPlanBlockers(impact, false, id);
+            return impact;
         }
 
         internal bool DeleteOffering(int id)
@@ -424,14 +470,33 @@ internal sealed class AdminManagementRepository
                 throw new InvalidOperationException("The specialization no longer exists.");
         }
 
+        internal AdminDeletionImpact SpecializationDeletionImpact(int id)
+        {
+            Specialization track = GetSpecialization(id);
+            if (track == null) throw new InvalidOperationException("The specialization no longer exists.");
+            AdminDeletionImpact impact = new AdminDeletionImpact(id, track.Name);
+            impact.Cleanup.Add("Specialization: 1");
+            impact.AddCount(impact.Cleanup, "Curriculum records", Number(
+                "SELECT COUNT(*) FROM dbo.Curriculum WHERE SpecializationID=@ID", Int("@ID",id)));
+            impact.AddCount(impact.Cleanup, "Curriculum placements", Number(
+                @"SELECT COUNT(*) FROM dbo.CurriculumCourse cc JOIN dbo.Curriculum c
+                  ON c.CurriculumID=cc.CurriculumID WHERE c.SpecializationID=@ID", Int("@ID",id)));
+            impact.AddCount(impact.Cleanup, "Catalog track links", Number(
+                "SELECT COUNT(*) FROM dbo.SpecializationCourse WHERE SpecializationID=@ID", Int("@ID",id)));
+            impact.AddCount(impact.Blockers, "Students assigned to this specialization", Number(
+                "SELECT COUNT(*) FROM dbo.Student WHERE SpecializationID=@ID", Int("@ID",id)));
+            impact.Notes.Add("Catalog courses, course requirements and semester offerings will remain.");
+            impact.Notes.Add("Electives without any remaining track link become general electives under the existing catalog rules.");
+            return impact;
+        }
+
         internal bool DeleteSpecialization(int id)
         {
-            if (Number(@"SELECT (SELECT COUNT(*) FROM dbo.Student WHERE SpecializationID=@ID)
-                    +(SELECT COUNT(*) FROM dbo.SpecializationCourse WHERE SpecializationID=@ID)
-                    +(SELECT COUNT(*) FROM dbo.CurriculumCourse cc JOIN dbo.Curriculum cu ON cu.CurriculumID=cc.CurriculumID WHERE cu.SpecializationID=@ID)",Int("@ID",id)) != 0)
-                throw new InvalidOperationException("This track still has students or courses. Remove its curriculum and track assignments before deleting it.");
-            Execute("DELETE dbo.Curriculum WHERE SpecializationID=@ID",Int("@ID",id));
-            return Execute("DELETE dbo.Specialization WHERE SpecializationID=@ID",Int("@ID",id)) == 1;
+            Execute(@"DELETE cc FROM dbo.CurriculumCourse cc JOIN dbo.Curriculum c
+                ON c.CurriculumID=cc.CurriculumID WHERE c.SpecializationID=@ID", Int("@ID",id));
+            Execute("DELETE dbo.Curriculum WHERE SpecializationID=@ID", Int("@ID",id));
+            Execute("DELETE dbo.SpecializationCourse WHERE SpecializationID=@ID", Int("@ID",id));
+            return Execute("DELETE dbo.Specialization WHERE SpecializationID=@ID", Int("@ID",id)) == 1;
         }
 
         internal int EnsureCurriculum(int specId, int durationYears = 1)
@@ -513,6 +578,24 @@ internal sealed class AdminManagementRepository
             }).ToList();
         }
 
+        internal bool HasAvailableOffering(int courseId, string academicYear, int semester)
+        {
+            return Number(@"SELECT COUNT(*) FROM dbo.CourseOffering o JOIN dbo.Semester s ON s.SemesterID=o.SemesterID
+                WHERE o.CourseID=@Course AND o.IsAvailable=1 AND s.AcademicYear=@Year
+                AND LTRIM(RTRIM(s.Name))=@Semester",
+                Int("@Course",courseId), Text("@Year",academicYear,20), Text("@Semester","Semester "+semester,50)) > 0;
+        }
+
+        internal int CurriculumMembershipPlanCount(int specializationId, int courseId)
+        {
+            return Number(@"SELECT COUNT(DISTINCT p.CoursePlanID) FROM dbo.CoursePlan p
+                JOIN dbo.Student s ON s.StudentID=p.StudentID
+                JOIN dbo.CoursePlanCourseOffering link ON link.CoursePlanID=p.CoursePlanID
+                JOIN dbo.CourseOffering o ON o.CourseOfferingID=link.CourseOfferingID
+                WHERE s.SpecializationID=@Spec AND o.CourseID=@Course",
+                Int("@Spec",specializationId), Int("@Course",courseId));
+        }
+
         internal List<AdminCurriculumOffering> CurriculumOfferings()
         {
             DataTable table=Table(@"SELECT co.CourseID, s.AcademicYear, s.Name, co.IsAvailable
@@ -520,7 +603,7 @@ internal sealed class AdminManagementRepository
             return table.Rows.Cast<DataRow>().Select(r=>new AdminCurriculumOffering
             {
                 CourseId=I(r,"CourseID"), AcademicYear=S(r,"AcademicYear"),
-                SemesterName=S(r,"Name"), Published=B(r,"IsAvailable")
+                SemesterName=S(r,"Name"), IsAvailable=B(r,"IsAvailable")
             }).ToList();
         }
 
@@ -531,16 +614,15 @@ internal sealed class AdminManagementRepository
                 Int("@Course",courseId)).Rows.Cast<DataRow>().Select(r=>I(r,"SpecializationID")).ToList();
         }
 
-        internal void SaveCurriculumEntry(AdminCurriculumEntry entry)
+        internal void SaveCurriculumEntry(int curriculumId, AdminCurriculumEntry entry, bool exists)
         {
-            int curriculumId=EnsureCurriculum(entry.SpecializationId);
-            Execute(@"IF EXISTS(SELECT 1 FROM dbo.CurriculumCourse WHERE CurriculumID=@Curriculum AND CourseID=@Course)
-                UPDATE dbo.CurriculumCourse SET RecommendedYear=@Year,RecommendedTerm=@Term
-                    WHERE CurriculumID=@Curriculum AND CourseID=@Course
-                ELSE INSERT dbo.CurriculumCourse(CurriculumID,CourseID,RecommendedYear,RecommendedTerm)
-                    VALUES(@Curriculum,@Course,@Year,@Term)",
-                Int("@Curriculum",curriculumId),Int("@Course",entry.CourseId),
-                Int("@Year",entry.RecommendedYear),Int("@Term",entry.RecommendedTerm));
+            string sql = exists
+                ? @"UPDATE dbo.CurriculumCourse SET RecommendedYear=@Year,RecommendedTerm=@Term
+                    WHERE CurriculumID=@Curriculum AND CourseID=@Course"
+                : @"INSERT dbo.CurriculumCourse(CurriculumID,CourseID,RecommendedYear,RecommendedTerm)
+                    VALUES(@Curriculum,@Course,@Year,@Term)";
+            Execute(sql, Int("@Curriculum",curriculumId), Int("@Course",entry.CourseId),
+                Int("@Year",entry.RecommendedYear), Int("@Term",entry.RecommendedTerm));
         }
 
         internal bool RemoveCurriculumEntry(int specId, int courseId)

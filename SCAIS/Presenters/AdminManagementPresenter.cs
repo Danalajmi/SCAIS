@@ -78,7 +78,9 @@ namespace SCAIS
                     ?"That record conflicts with an existing unique value. Refresh the list and try again."
                     :ex.Number==-2
                     ?"SQL Server did not complete the operation in time. Check for another open query or database transaction."
-                    :"The database operation failed. Check the LocalDB connection and try again.";
+                    :ex.Number==50001
+                    ?ex.Message
+                    :"The database operation failed. Check the SQL error number and Debug output for the cause.";
                 MessageBox.Show(Owner(form),message+Environment.NewLine+"SQL error "+ex.Number+
                     ". See Visual Studio Output (Debug) for details.","Database operation",MessageBoxButtons.OK,MessageBoxIcon.Warning);
             }
@@ -176,8 +178,9 @@ namespace SCAIS
                 Run(form,()=>
                 {
                     int id=RequireId(form.SelectedCourseId,"a course");
-                    if (!Confirm(form,"Remove the selected course? Courses referenced by other records cannot be removed.")) return;
-                    if (!service.DeleteCourse(id)) throw new InvalidOperationException("The course no longer exists.");
+                    AdminDeletionImpact impact=service.PreviewCourseDeletion(id);
+                    if (!AdminManagementUi.ConfirmDeletion(Owner(form),impact)) return;
+                    if (!service.DeleteCourse(id,impact)) throw new InvalidOperationException("The course no longer exists.");
                     Changed();
                     RefreshCatalog(form);
                 });
@@ -200,13 +203,13 @@ namespace SCAIS
                         AdminOfferingDetails details=service.GetOffering(form.EditingOfferingId.Value);
                         if (details==null) throw new InvalidOperationException("The selected offering no longer exists.");
                         form.SetOfferingEditor(details.Offering.CourseId,details.AcademicYear,details.Offering.SemesterId,
-                            details.Offering.IsAvailable?"Published":"Unpublished");
+                            details.Offering.IsAvailable);
                     }
                     else
                     {
                         AdminDashboardData planning=ReadCached("planning-semester",service.GetPlanningSemester);
                         form.SetOfferingEditor(null,planning==null?"":planning.AcademicYear,
-                            planning==null?(int?)null:planning.SemesterId,"Published");
+                            planning==null?(int?)null:planning.SemesterId,true);
                     }
                 });
             };
@@ -215,16 +218,22 @@ namespace SCAIS
             {
                 Run(form,()=>
                 {
-                    if (String.IsNullOrWhiteSpace(form.AvailabilityText))
-                        throw new ArgumentException("Select the offering availability.");
                     CourseOffering offering=new CourseOffering {OfferingId=form.EditingOfferingId??0,
-                        CourseId=RequireId(form.OfferingCourseId,"a course"),SemesterId=RequireId(form.OfferingSemesterId,"a semester"),
-                        IsAvailable=form.AvailabilityText=="Published"};
+                        CourseId=RequireId(form.OfferingCourseId,"a course"),SemesterId=RequireId(form.OfferingSemesterId,"a semester")};
                     string semester=form.OfferingSemesterText+" · "+form.AcademicYearText;
-                    if (offering.OfferingId > 0) service.UpdateOffering(offering);
+                    if (offering.OfferingId > 0)
+                    {
+                        AdminOfferingDetails previous=service.GetOffering(offering.OfferingId);
+                        if (previous==null) throw new InvalidOperationException("The selected offering no longer exists.");
+                        if (!previous.Offering.IsAvailable && MessageBox.Show(Owner(form),
+                            "This offering is currently unavailable. Saving it will make the course available in the selected semester. Continue?",
+                            "Confirm semester offering",MessageBoxButtons.YesNo,MessageBoxIcon.Question,
+                            MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return;
+                        service.UpdateOffering(offering);
+                    }
                     else service.CreateOffering(new Course { CourseId = offering.CourseId, m_CourseOffering = offering },
                         new Semester { SemesterId = offering.SemesterId });
-                    form.ShowOfferingSaved(semester,offering.IsAvailable);
+                    form.ShowOfferingSaved(semester);
                     Changed();
                 });
             };
@@ -234,8 +243,9 @@ namespace SCAIS
                 Run(form,()=>
                 {
                     int id=RequireId(form.SelectedOfferingId,"an offering");
-                    if (!Confirm(form,"Remove this semester offering? Offerings referenced by a plan or enrollment cannot be removed.")) return;
-                    if (!service.DeleteOffering(id)) throw new InvalidOperationException("The offering no longer exists.");
+                    AdminDeletionImpact impact=service.PreviewOfferingDeletion(id);
+                    if (!AdminManagementUi.ConfirmDeletion(Owner(form),impact)) return;
+                    if (!service.DeleteOffering(id,impact)) throw new InvalidOperationException("The offering no longer exists.");
                     Changed();
                     form.BindOfferings(ReadCached("offerings",service.GetOfferings));
                 });
@@ -261,8 +271,9 @@ namespace SCAIS
                 Run(form,()=>
                 {
                     int id=RequireId(form.SelectedSpecializationId,"a specialization");
-                    if (!Confirm(form,"Remove this specialization? A track with students or curriculum entries cannot be removed.")) return;
-                    if (!service.DeleteSpecialization(id)) throw new InvalidOperationException("The specialization no longer exists.");
+                    AdminDeletionImpact impact=service.PreviewSpecializationDeletion(id);
+                    if (!AdminManagementUi.ConfirmDeletion(Owner(form),impact)) return;
+                    if (!service.DeleteSpecialization(id,impact)) throw new InvalidOperationException("The specialization no longer exists.");
                     Changed();
                     form.ShowSpecializations();
                 });
@@ -279,15 +290,25 @@ namespace SCAIS
                     LoadCurriculum(form);
                 });
             };
+            form.RemoveYearRequested+=delegate
+            {
+                Run(form,() =>
+                {
+                    int id=RequireId(form.ActiveSpecializationId,"a specialization");
+                    AdminCurriculumPlan saved=service.DeleteCurriculumYear(id,form.YearToRemove);
+                    Changed();
+                    form.SetPlan(saved);
+                });
+            };
             form.CurriculumSaveRequested+=delegate
             {
                 Run(form,() =>
                 {
                     int id=RequireId(form.ActiveSpecializationId,"a specialization");
-                    service.SaveCurriculumPlan(id,form.OriginalEntries,form.StagedEntries);
+                    AdminCurriculumPlan saved=service.SaveCurriculumPlan(id,form.OriginalEntries,
+                        form.StagedEntries,form.CurriculumDurationYears);
                     Changed();
-                    form.MarkPlanSaved();
-                    LoadCurriculum(form);
+                    form.SetPlan(saved);
                     MessageBox.Show(Owner(form),"Curriculum saved.","SCAIS",MessageBoxButtons.OK,MessageBoxIcon.Information);
                 });
             };

@@ -12,8 +12,6 @@ namespace SCAIS
         private ManageSpecializationsForm specializationsForm;
         private readonly AdminstrationService service = new AdminstrationService();
         private AdminManagementPresenter presenter;
-        private int? unpublishedOfferingId;
-        private int unpublishedOfferingCount;
         private DateTime dashboardRefreshedAt = DateTime.MinValue;
         private bool dashboardNeedsRefresh = true;
 
@@ -21,9 +19,7 @@ namespace SCAIS
         public AdminDashboardForm()
         {
             InitializeComponent();
-            ReportStyle.Metric(lblPublishedTitle, lblPublishedCount);
-            ReportStyle.Metric(lblDraftTitle, lblDraftCount);
-            ReportStyle.Metric(lblSpecializationTitle, lblSpecializationCount);
+            // Dashboard metrics use the green value and bold caption defined in the designer.
             // The planning semester is shown as plain text in the dashboard content.
             lblSemester.Visible = false;
 
@@ -35,12 +31,16 @@ namespace SCAIS
                 btnSignOut, btnManageUsers, btnAssignAdviser,
                 btnViewOfferings, btnCourseCatalog, btnManageSpecializations
             })
+            {
+                AdminManagementUi.CenterActionButton(button);
                 AdminManagementUi.RoundButton(button, true);
-            AdminManagementUi.RoundButton(btnReviewDraft, false);
+            }
+            AdminManagementUi.CenterActionButton(btnSetOffering);
+            AdminManagementUi.RoundButton(btnSetOffering, false);
 
             foreach (Panel panel in new Panel[]
             {
-                pnlPublishedCard, pnlDraftCard, pnlSpecializationCard, pnlSemesterSetup, pnlAccounts
+                pnlOfferedCoursesCard, pnlCatalogCoursesCard, pnlSpecializationCard, pnlSemesterSetup, pnlAccounts
             })
                 RoundCard(panel);
 
@@ -50,12 +50,11 @@ namespace SCAIS
             btnSpecializations.Click += delegate { NavigateToSection("Specializations"); };
             btnCourseCatalog.Click += delegate { NavigateToSection("Catalog"); };
             btnManageSpecializations.Click += delegate { NavigateToSection("Specializations"); };
-            btnReviewDraft.Click += delegate
+            btnSetOffering.Click += delegate
             {
                 NavigateToSection("Offerings");
-                // With several unpublished offerings, let the administrator choose from the list.
-                if (coursesForm != null && unpublishedOfferingCount <= 1)
-                    coursesForm.OpenOfferingEditor(unpublishedOfferingId);
+                if (coursesForm != null)
+                    coursesForm.OpenOfferingEditor(null);
             };
             btnViewOfferings.Click += delegate { NavigateToSection("Offerings"); };
             btnSignOut.Click += delegate { Close(); };
@@ -65,13 +64,8 @@ namespace SCAIS
 
             // Account management requires the authenticated administrator ID.
             btnUsers.Enabled = btnManageUsers.Enabled = btnAssignAdviser.Enabled = false;
-            lblDraftTitle.Text = "Unpublished offerings";
-            lblDraftHint.Text = "Not available to students";
-            lblDraftCourse.AutoEllipsis = true;
-            lblDraftCourseDetails.AutoEllipsis = true;
-            lblDraftStatus.Left -= 22;
-            lblDraftStatus.Width += 22;
-            lblSemesterSetupDescription.Text = "Review unpublished offerings and prepare the semester for the student planner.";
+            lblPlanningSemester.AutoEllipsis = true;
+            lblPlanningSemesterDetails.AutoEllipsis = true;
             UpdateNavigation("Dashboard");
         }
 
@@ -265,40 +259,29 @@ namespace SCAIS
                 AdminDashboardData data = service.LoadDashboard();
                 if (presenter != null) presenter.RememberPlanningSemester(data);
                 lblSpecializationCount.Text = data.SpecializationCount.ToString();
+                lblCatalogCoursesCount.Text = data.CatalogCourseCount.ToString();
                 bool hasSemester = data.SemesterId > 0;
-                lblSemesterSetupDescription.Text = hasSemester
-                    ? data.SemesterName + " · " + data.AcademicYear + " — Review unavailable offerings."
+                lblOfferedCoursesCount.Text = hasSemester ? data.OfferedCourseCount.ToString() : "—";
+                lblSemesterSetupDescription.Text = "Set up and manage courses for the planning semester.";
+                lblPlanningSemester.Text = hasSemester
+                    ? data.SemesterName + " · " + data.AcademicYear
+                    : "No planning semester";
+                lblPlanningSemesterDetails.Text = hasSemester
+                    ? "Manage which courses are offered in this semester."
                     : "Define a semester before scheduling courses.";
-                lblPublishedCount.Text = hasSemester ? data.PublishedOfferings.ToString() : "—";
-                lblDraftCount.Text = hasSemester ? data.UnavailableOfferings.ToString() : "—";
-                unpublishedOfferingId = data.UnavailableOfferingId;
-                unpublishedOfferingCount = data.UnavailableOfferings;
-                bool multiple = unpublishedOfferingCount > 1;
-                lblDraftCourse.Text = multiple ? unpublishedOfferingCount + " unpublished offerings" :
-                    unpublishedOfferingId.HasValue ? data.UnavailableCourse : "No unpublished offering";
-                lblDraftCourseDetails.Text = hasSemester
-                    ? (multiple ? "Select an offering from the list to review." :
-                        unpublishedOfferingId.HasValue ? "Not available in the student planner" : "Create or review semester offerings.")
-                    : "Define a semester before scheduling courses.";
-                lblDraftStatus.Visible = unpublishedOfferingCount > 0;
-                lblDraftStatus.Text = multiple ? unpublishedOfferingCount + " total" : "Unpublished";
-                btnReviewDraft.Text = multiple ? "Review offerings" :
-                    unpublishedOfferingId.HasValue ? "Review offering" : "Set offering";
+                btnSetOffering.Enabled = hasSemester;
                 dashboardRefreshedAt = DateTime.UtcNow;
                 dashboardNeedsRefresh = false;
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
-                unpublishedOfferingId = null;
-                unpublishedOfferingCount = 0;
                 dashboardNeedsRefresh = true;
                 lblSemesterSetupDescription.Text = "Semester data unavailable.";
-                lblPublishedCount.Text = lblDraftCount.Text = lblSpecializationCount.Text = "—";
-                lblDraftCourse.Text = "Dashboard data unavailable";
-                lblDraftCourseDetails.Text = "Refresh the dashboard after checking the database.";
-                lblDraftStatus.Visible = false;
-                btnReviewDraft.Text = "Set offering";
+                lblOfferedCoursesCount.Text = lblCatalogCoursesCount.Text = lblSpecializationCount.Text = "—";
+                lblPlanningSemester.Text = "Dashboard data unavailable";
+                lblPlanningSemesterDetails.Text = "Refresh the dashboard after checking the database.";
+                btnSetOffering.Enabled = false;
                 MessageBox.Show(this, "Unable to load dashboard data: " + ex.Message,
                     "SCAIS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }

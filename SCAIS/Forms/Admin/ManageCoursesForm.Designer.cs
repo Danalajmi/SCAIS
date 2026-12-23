@@ -32,7 +32,10 @@ namespace SCAIS
             this.gridCatalogOffering = new DataGridViewTextBoxColumn();
             this.cardCourseSelection = new Panel();
             this.lblSelectedTitle = new Label();
+            this.tableSelectedRules = new TableLayoutPanel();
             this.lblSelectedRules = new Label();
+            this.lblSelectedCorequisites = new Label();
+            this.lblSelectedOffering = new Label();
             this.btnEditCourse = new Button();
             this.btnDeleteCourse = new Button();
             this.btnNewCourse = new Button();
@@ -106,9 +109,6 @@ namespace SCAIS
             this.cmbOfferingSemesterField = new Panel();
             this.cmbOfferingSemesterLabel = new Label();
             this.cmbOfferingSemester = new ComboBox();
-            this.cmbAvailabilityField = new Panel();
-            this.cmbAvailabilityLabel = new Label();
-            this.cmbAvailability = new ComboBox();
             this.btnSaveOffering = new Button();
             this.btnCancelOffering = new Button();
             this.pageOfferingSaved = new Panel();
@@ -141,7 +141,6 @@ namespace SCAIS
             this.cmbOfferingCourseField.SuspendLayout();
             this.cmbAcademicYearField.SuspendLayout();
             this.cmbOfferingSemesterField.SuspendLayout();
-            this.cmbAvailabilityField.SuspendLayout();
             this.pageOfferingSaved.SuspendLayout();
             this.pageOfferingSavedBanner.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridCatalog)).BeginInit();
@@ -180,7 +179,7 @@ namespace SCAIS
             this.pageCatalogSubtitle.Name = "pageCatalogSubtitle";
             this.pageCatalogSubtitle.Location = new Point(0, 48);
             this.pageCatalogSubtitle.Size = new Size(850, 30);
-            this.pageCatalogSubtitle.Text = "Maintain prerequisite and corequisite rules and publish semester offerings.";
+            this.pageCatalogSubtitle.Text = "Maintain prerequisite and corequisite rules and manage semester offerings.";
             this.pageCatalogSubtitle.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.pageCatalogSubtitle.ForeColor = Color.FromArgb(88, 103, 122);
             this.pageCatalogSubtitle.AutoSize = false;
@@ -200,6 +199,7 @@ namespace SCAIS
             this.gridCatalog.AllowUserToResizeRows = false;
             this.gridCatalog.AutoGenerateColumns = false;
             this.gridCatalog.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            this.gridCatalog.ScrollBars = ScrollBars.Vertical;
             this.gridCatalog.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             this.gridCatalog.MultiSelect = false;
             this.gridCatalog.RowHeadersVisible = false;
@@ -256,10 +256,10 @@ namespace SCAIS
             // cardCourseSelection
             this.cardCourseSelection.Name = "cardCourseSelection";
             this.cardCourseSelection.Location = new Point(0, 312);
-            this.cardCourseSelection.Size = new Size(860, 152);
+            this.cardCourseSelection.Size = new Size(860, 164);
             this.cardCourseSelection.BackColor = Color.White;
             this.cardCourseSelection.BorderStyle = BorderStyle.FixedSingle;
-            this.cardCourseSelection.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            this.cardCourseSelection.Anchor = AnchorStyles.Top | AnchorStyles.Left;
 
             // lblSelectedTitle
             this.lblSelectedTitle.Name = "lblSelectedTitle";
@@ -269,23 +269,64 @@ namespace SCAIS
             this.lblSelectedTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold, GraphicsUnit.Pixel);
             this.lblSelectedTitle.ForeColor = Color.FromArgb(23, 37, 54);
             this.lblSelectedTitle.AutoSize = false;
+            this.lblSelectedTitle.AutoEllipsis = true;
             this.lblSelectedTitle.UseMnemonic = false;
             this.lblSelectedTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
+            // tableSelectedRules
+            this.tableSelectedRules.Name = "tableSelectedRules";
+            this.tableSelectedRules.Location = new Point(15, 45);
+            this.tableSelectedRules.Size = new Size(828, 55);
+            this.tableSelectedRules.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            this.tableSelectedRules.ColumnCount = 3;
+            this.tableSelectedRules.RowCount = 1;
+            this.tableSelectedRules.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3333F));
+            this.tableSelectedRules.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3333F));
+            this.tableSelectedRules.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3334F));
+            this.tableSelectedRules.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
             // lblSelectedRules
             this.lblSelectedRules.Name = "lblSelectedRules";
-            this.lblSelectedRules.Location = new Point(15, 45);
-            this.lblSelectedRules.Size = new Size(828, 42);
-            this.lblSelectedRules.Text = "Select a course to review its prerequisites, corequisites and availability.";
+            this.lblSelectedRules.Dock = DockStyle.Fill;
+            this.lblSelectedRules.Margin = new Padding(0, 0, 8, 0);
+            this.lblSelectedRules.Padding = new Padding(10, 4, 10, 4);
+            this.lblSelectedRules.Text = "Prerequisites · —";
             this.lblSelectedRules.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
-            this.lblSelectedRules.ForeColor = Color.FromArgb(88, 103, 122);
-            this.lblSelectedRules.AutoSize = false;
+            this.lblSelectedRules.BackColor = Color.FromArgb(237, 242, 247);
+            this.lblSelectedRules.ForeColor = Color.FromArgb(23, 37, 54);
+            this.lblSelectedRules.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblSelectedRules.AutoEllipsis = true;
             this.lblSelectedRules.UseMnemonic = false;
-            this.lblSelectedRules.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+
+            // lblSelectedCorequisites
+            this.lblSelectedCorequisites.Name = "lblSelectedCorequisites";
+            this.lblSelectedCorequisites.Dock = DockStyle.Fill;
+            this.lblSelectedCorequisites.Margin = new Padding(0, 0, 8, 0);
+            this.lblSelectedCorequisites.Padding = new Padding(10, 4, 10, 4);
+            this.lblSelectedCorequisites.Text = "Corequisites · —";
+            this.lblSelectedCorequisites.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.lblSelectedCorequisites.BackColor = Color.FromArgb(237, 242, 247);
+            this.lblSelectedCorequisites.ForeColor = Color.FromArgb(23, 37, 54);
+            this.lblSelectedCorequisites.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblSelectedCorequisites.AutoEllipsis = true;
+            this.lblSelectedCorequisites.UseMnemonic = false;
+
+            // lblSelectedOffering
+            this.lblSelectedOffering.Name = "lblSelectedOffering";
+            this.lblSelectedOffering.Dock = DockStyle.Fill;
+            this.lblSelectedOffering.Margin = new Padding(0);
+            this.lblSelectedOffering.Padding = new Padding(10, 4, 10, 4);
+            this.lblSelectedOffering.Text = "Offering · —";
+            this.lblSelectedOffering.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+            this.lblSelectedOffering.BackColor = Color.FromArgb(237, 242, 247);
+            this.lblSelectedOffering.ForeColor = Color.FromArgb(23, 37, 54);
+            this.lblSelectedOffering.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblSelectedOffering.AutoEllipsis = true;
+            this.lblSelectedOffering.UseMnemonic = false;
 
             // btnEditCourse
             this.btnEditCourse.Name = "btnEditCourse";
-            this.btnEditCourse.Location = new Point(15, 98);
+            this.btnEditCourse.Location = new Point(15, 110);
             this.btnEditCourse.Size = new Size(174, 42);
             this.btnEditCourse.Text = "Edit selected course";
             this.btnEditCourse.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
@@ -299,7 +340,7 @@ namespace SCAIS
 
             // btnDeleteCourse
             this.btnDeleteCourse.Name = "btnDeleteCourse";
-            this.btnDeleteCourse.Location = new Point(199, 98);
+            this.btnDeleteCourse.Location = new Point(199, 110);
             this.btnDeleteCourse.Size = new Size(145, 42);
             this.btnDeleteCourse.Text = "Remove course";
             this.btnDeleteCourse.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
@@ -313,7 +354,7 @@ namespace SCAIS
 
             // btnNewCourse
             this.btnNewCourse.Name = "btnNewCourse";
-            this.btnNewCourse.Location = new Point(0, 480);
+            this.btnNewCourse.Location = new Point(0, 492);
             this.btnNewCourse.Size = new Size(165, 42);
             this.btnNewCourse.Text = "Add a course";
             this.btnNewCourse.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
@@ -327,7 +368,7 @@ namespace SCAIS
 
             // btnCatalogOfferings
             this.btnCatalogOfferings.Name = "btnCatalogOfferings";
-            this.btnCatalogOfferings.Location = new Point(175, 480);
+            this.btnCatalogOfferings.Location = new Point(175, 492);
             this.btnCatalogOfferings.Size = new Size(165, 42);
             this.btnCatalogOfferings.Text = "Manage offerings";
             this.btnCatalogOfferings.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
@@ -341,7 +382,7 @@ namespace SCAIS
 
             // lblCatalogStatus
             this.lblCatalogStatus.Name = "lblCatalogStatus";
-            this.lblCatalogStatus.Location = new Point(0, 534);
+            this.lblCatalogStatus.Location = new Point(0, 546);
             this.lblCatalogStatus.Size = new Size(850, 25);
             this.lblCatalogStatus.Text = "No catalog data loaded.";
             this.lblCatalogStatus.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -823,6 +864,7 @@ namespace SCAIS
             this.gridOfferings.AllowUserToResizeRows = false;
             this.gridOfferings.AutoGenerateColumns = false;
             this.gridOfferings.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            this.gridOfferings.ScrollBars = ScrollBars.Vertical;
             this.gridOfferings.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             this.gridOfferings.MultiSelect = false;
             this.gridOfferings.RowHeadersVisible = false;
@@ -986,14 +1028,14 @@ namespace SCAIS
             // cmbOfferingCourseField
             this.cmbOfferingCourseField.Name = "cmbOfferingCourseField";
             this.cmbOfferingCourseField.Location = new Point(0, 0);
-            this.cmbOfferingCourseField.Size = new Size(405, 64);
+            this.cmbOfferingCourseField.Size = new Size(826, 64);
             this.cmbOfferingCourseField.Dock = DockStyle.Fill;
-            this.cmbOfferingCourseField.Margin = new Padding(0, 0, 9, 8);
+            this.cmbOfferingCourseField.Margin = new Padding(0, 0, 0, 8);
 
             // cmbOfferingCourseLabel
             this.cmbOfferingCourseLabel.Name = "cmbOfferingCourseLabel";
             this.cmbOfferingCourseLabel.Location = new Point(0, 0);
-            this.cmbOfferingCourseLabel.Size = new Size(398, 20);
+            this.cmbOfferingCourseLabel.Size = new Size(819, 20);
             this.cmbOfferingCourseLabel.Text = "Course";
             this.cmbOfferingCourseLabel.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
             this.cmbOfferingCourseLabel.ForeColor = Color.FromArgb(23, 37, 54);
@@ -1004,7 +1046,7 @@ namespace SCAIS
             // cmbOfferingCourse
             this.cmbOfferingCourse.Name = "cmbOfferingCourse";
             this.cmbOfferingCourse.Location = new Point(0, 23);
-            this.cmbOfferingCourse.Size = new Size(398, 35);
+            this.cmbOfferingCourse.Size = new Size(819, 35);
             this.cmbOfferingCourse.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.cmbOfferingCourse.ForeColor = Color.FromArgb(23, 37, 54);
             this.cmbOfferingCourse.BackColor = Color.FromArgb(238, 242, 246);
@@ -1020,7 +1062,7 @@ namespace SCAIS
             this.cmbAcademicYearField.Location = new Point(0, 0);
             this.cmbAcademicYearField.Size = new Size(405, 64);
             this.cmbAcademicYearField.Dock = DockStyle.Fill;
-            this.cmbAcademicYearField.Margin = new Padding(0, 0, 0, 8);
+            this.cmbAcademicYearField.Margin = new Padding(0, 0, 9, 8);
 
             // cmbAcademicYearLabel
             this.cmbAcademicYearLabel.Name = "cmbAcademicYearLabel";
@@ -1052,7 +1094,7 @@ namespace SCAIS
             this.cmbOfferingSemesterField.Location = new Point(0, 0);
             this.cmbOfferingSemesterField.Size = new Size(405, 64);
             this.cmbOfferingSemesterField.Dock = DockStyle.Fill;
-            this.cmbOfferingSemesterField.Margin = new Padding(0, 0, 9, 8);
+            this.cmbOfferingSemesterField.Margin = new Padding(0, 0, 0, 8);
 
             // cmbOfferingSemesterLabel
             this.cmbOfferingSemesterLabel.Name = "cmbOfferingSemesterLabel";
@@ -1079,43 +1121,11 @@ namespace SCAIS
             this.cmbOfferingSemester.IntegralHeight = false;
             this.cmbOfferingSemester.DropDownHeight = 240;
 
-            // cmbAvailabilityField
-            this.cmbAvailabilityField.Name = "cmbAvailabilityField";
-            this.cmbAvailabilityField.Location = new Point(0, 0);
-            this.cmbAvailabilityField.Size = new Size(405, 64);
-            this.cmbAvailabilityField.Dock = DockStyle.Fill;
-            this.cmbAvailabilityField.Margin = new Padding(0, 0, 0, 8);
-
-            // cmbAvailabilityLabel
-            this.cmbAvailabilityLabel.Name = "cmbAvailabilityLabel";
-            this.cmbAvailabilityLabel.Location = new Point(0, 0);
-            this.cmbAvailabilityLabel.Size = new Size(398, 20);
-            this.cmbAvailabilityLabel.Text = "Availability";
-            this.cmbAvailabilityLabel.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Pixel);
-            this.cmbAvailabilityLabel.ForeColor = Color.FromArgb(23, 37, 54);
-            this.cmbAvailabilityLabel.AutoSize = false;
-            this.cmbAvailabilityLabel.UseMnemonic = false;
-            this.cmbAvailabilityLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-
-            // cmbAvailability
-            this.cmbAvailability.Name = "cmbAvailability";
-            this.cmbAvailability.Location = new Point(0, 23);
-            this.cmbAvailability.Size = new Size(398, 35);
-            this.cmbAvailability.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
-            this.cmbAvailability.ForeColor = Color.FromArgb(23, 37, 54);
-            this.cmbAvailability.BackColor = Color.FromArgb(238, 242, 246);
-            this.cmbAvailability.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            this.cmbAvailability.TabIndex = 0;
-            this.cmbAvailability.DropDownStyle = ComboBoxStyle.DropDownList;
-            this.cmbAvailability.FlatStyle = FlatStyle.Flat;
-            this.cmbAvailability.IntegralHeight = false;
-            this.cmbAvailability.DropDownHeight = 240;
-
             // btnSaveOffering
             this.btnSaveOffering.Name = "btnSaveOffering";
             this.btnSaveOffering.Location = new Point(0, 318);
             this.btnSaveOffering.Size = new Size(155, 42);
-            this.btnSaveOffering.Text = "Publish offering";
+            this.btnSaveOffering.Text = "Save offering";
             this.btnSaveOffering.Font = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
             this.btnSaveOffering.ForeColor = Color.White;
             this.btnSaveOffering.BackColor = Color.FromArgb(8, 106, 98);
@@ -1152,7 +1162,7 @@ namespace SCAIS
             this.pageOfferingSavedTitle.Name = "pageOfferingSavedTitle";
             this.pageOfferingSavedTitle.Location = new Point(0, 0);
             this.pageOfferingSavedTitle.Size = new Size(850, 44);
-            this.pageOfferingSavedTitle.Text = "Offering updated";
+            this.pageOfferingSavedTitle.Text = "Offering saved";
             this.pageOfferingSavedTitle.Font = new Font("Segoe UI", 32F, FontStyle.Bold, GraphicsUnit.Pixel);
             this.pageOfferingSavedTitle.ForeColor = Color.FromArgb(23, 37, 54);
             this.pageOfferingSavedTitle.AutoSize = false;
@@ -1182,7 +1192,7 @@ namespace SCAIS
             this.pageOfferingSavedBannerTitle.Name = "pageOfferingSavedBannerTitle";
             this.pageOfferingSavedBannerTitle.Location = new Point(14, 13);
             this.pageOfferingSavedBannerTitle.Size = new Size(830, 24);
-            this.pageOfferingSavedBannerTitle.Text = "Semester availability updated";
+            this.pageOfferingSavedBannerTitle.Text = "Semester offering updated";
             this.pageOfferingSavedBannerTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold, GraphicsUnit.Pixel);
             this.pageOfferingSavedBannerTitle.ForeColor = Color.FromArgb(23, 37, 54);
             this.pageOfferingSavedBannerTitle.AutoSize = false;
@@ -1193,7 +1203,7 @@ namespace SCAIS
             this.pageOfferingSavedDetail.Name = "pageOfferingSavedDetail";
             this.pageOfferingSavedDetail.Location = new Point(14, 41);
             this.pageOfferingSavedDetail.Size = new Size(830, 42);
-            this.pageOfferingSavedDetail.Text = "The selected semester and course availability have been saved.";
+            this.pageOfferingSavedDetail.Text = "The course is offered in the selected semester. Eligibility still depends on academic rules.";
             this.pageOfferingSavedDetail.Font = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
             this.pageOfferingSavedDetail.ForeColor = Color.FromArgb(23, 37, 54);
             this.pageOfferingSavedDetail.AutoSize = false;
@@ -1301,7 +1311,10 @@ namespace SCAIS
             this.pageCatalog.Controls.Add(this.gridCatalog);
             this.pageCatalog.Controls.Add(this.cardCourseSelection);
             this.cardCourseSelection.Controls.Add(this.lblSelectedTitle);
-            this.cardCourseSelection.Controls.Add(this.lblSelectedRules);
+            this.cardCourseSelection.Controls.Add(this.tableSelectedRules);
+            this.tableSelectedRules.Controls.Add(this.lblSelectedRules, 0, 0);
+            this.tableSelectedRules.Controls.Add(this.lblSelectedCorequisites, 1, 0);
+            this.tableSelectedRules.Controls.Add(this.lblSelectedOffering, 2, 0);
             this.cardCourseSelection.Controls.Add(this.btnEditCourse);
             this.cardCourseSelection.Controls.Add(this.btnDeleteCourse);
             this.pageCatalog.Controls.Add(this.btnNewCourse);
@@ -1362,17 +1375,15 @@ namespace SCAIS
             this.cardOfferingEditor.Controls.Add(this.lblOfferingDetails);
             this.cardOfferingEditor.Controls.Add(this.tableOfferingFields);
             this.tableOfferingFields.Controls.Add(this.cmbOfferingCourseField, 0, 0);
+            this.tableOfferingFields.SetColumnSpan(this.cmbOfferingCourseField, 2);
             this.cmbOfferingCourseField.Controls.Add(this.cmbOfferingCourseLabel);
             this.cmbOfferingCourseField.Controls.Add(this.cmbOfferingCourse);
-            this.tableOfferingFields.Controls.Add(this.cmbAcademicYearField, 1, 0);
+            this.tableOfferingFields.Controls.Add(this.cmbAcademicYearField, 0, 1);
             this.cmbAcademicYearField.Controls.Add(this.cmbAcademicYearLabel);
             this.cmbAcademicYearField.Controls.Add(this.cmbAcademicYear);
-            this.tableOfferingFields.Controls.Add(this.cmbOfferingSemesterField, 0, 1);
+            this.tableOfferingFields.Controls.Add(this.cmbOfferingSemesterField, 1, 1);
             this.cmbOfferingSemesterField.Controls.Add(this.cmbOfferingSemesterLabel);
             this.cmbOfferingSemesterField.Controls.Add(this.cmbOfferingSemester);
-            this.tableOfferingFields.Controls.Add(this.cmbAvailabilityField, 1, 1);
-            this.cmbAvailabilityField.Controls.Add(this.cmbAvailabilityLabel);
-            this.cmbAvailabilityField.Controls.Add(this.cmbAvailability);
             this.pageOfferingEditor.Controls.Add(this.btnSaveOffering);
             this.pageOfferingEditor.Controls.Add(this.btnCancelOffering);
             this.Controls.Add(this.pageOfferingSaved);
@@ -1387,7 +1398,6 @@ namespace SCAIS
             ((System.ComponentModel.ISupportInitialize)(this.numCredits)).EndInit();
             this.pageOfferingSavedBanner.ResumeLayout(false);
             this.pageOfferingSaved.ResumeLayout(false);
-            this.cmbAvailabilityField.ResumeLayout(false);
             this.cmbOfferingSemesterField.ResumeLayout(false);
             this.cmbAcademicYearField.ResumeLayout(false);
             this.cmbOfferingCourseField.ResumeLayout(false);
@@ -1427,7 +1437,10 @@ namespace SCAIS
         private DataGridViewTextBoxColumn gridCatalogOffering;
         private Panel cardCourseSelection;
         private Label lblSelectedTitle;
+        private TableLayoutPanel tableSelectedRules;
         private Label lblSelectedRules;
+        private Label lblSelectedCorequisites;
+        private Label lblSelectedOffering;
         private Button btnEditCourse;
         private Button btnDeleteCourse;
         private Button btnNewCourse;
@@ -1501,9 +1514,6 @@ namespace SCAIS
         private Panel cmbOfferingSemesterField;
         private Label cmbOfferingSemesterLabel;
         private ComboBox cmbOfferingSemester;
-        private Panel cmbAvailabilityField;
-        private Label cmbAvailabilityLabel;
-        private ComboBox cmbAvailability;
         private Button btnSaveOffering;
         private Button btnCancelOffering;
         private Panel pageOfferingSaved;
