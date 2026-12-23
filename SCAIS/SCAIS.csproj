@@ -63,203 +63,254 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AcademicRecordForm.cs">
+    <Compile Include="Forms\Admin\AdminDashboardForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="AcademicRecordForm.Designer.cs">
+    <Compile Include="Forms\Admin\AdminDashboardForm.Designer.cs">
+      <DependentUpon>AdminDashboardForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Student\AcademicRecordForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Student\AcademicRecordForm.Designer.cs">
       <DependentUpon>AcademicRecordForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="AdviseeProfileForm.cs">
+    <Compile Include="Forms\Adviser\AdviseeProfileForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="AdviseeProfileForm.Designer.cs">
+    <Compile Include="Forms\Adviser\AdviseeProfileForm.Designer.cs">
       <DependentUpon>AdviseeProfileForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="AdviserDashboardForm.cs">
+    <Compile Include="Forms\Adviser\AdviserDashboardForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="AdviserDashboardForm.Designer.cs">
+    <Compile Include="Forms\Adviser\AdviserDashboardForm.Designer.cs">
       <DependentUpon>AdviserDashboardForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="AdvisingReportForm.cs">
+    <Compile Include="Forms\Reports\AdvisingReportForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="AdvisingReportForm.Designer.cs">
+    <Compile Include="Forms\Reports\AdvisingReportForm.Designer.cs">
       <DependentUpon>AdvisingReportForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="AssignedAdviseesForm.cs">
+    <Compile Include="Forms\Adviser\AssignedAdviseesForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="AssignedAdviseesForm.Designer.cs">
+    <Compile Include="Forms\Adviser\AssignedAdviseesForm.Designer.cs">
       <DependentUpon>AssignedAdviseesForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="Classes\AuthenticationService.cs" />
-    <Compile Include="Classes\LoginResult.cs" />
-    <Compile Include="Classes\PasswordHasher.cs" />
-    <Compile Include="Classes\StudentDashboardData.cs" />
-    <Compile Include="Classes\StudentDashboardService.cs" />
-    <Compile Include="Classes\UserRepository.cs" />
-    <Compile Include="Classes\UserRole.cs" />
-    <Compile Include="CoursePlanApprovedForm.cs">
+    <Compile Include="Classes\Models\AdminDashboardData.cs" />
+    <Compile Include="Classes\Services\AuthenticationService.cs" />
+    <Compile Include="Classes\Security\AuthenticatedUserContext.cs" />
+    <Compile Include="Classes\Security\LoginResult.cs" />
+    <Compile Include="Classes\Security\PasswordHasher.cs" />
+    <Compile Include="Classes\Models\StudentDashboardData.cs" />
+    <Compile Include="Classes\Services\StudentDashboardService.cs" />
+    <Compile Include="Data\Repositories\UserRepository.cs" />
+    <Compile Include="Classes\Enums\UserRole.cs" />
+    <Compile Include="Forms\Adviser\CoursePlanApprovedForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="CoursePlanApprovedForm.Designer.cs">
+    <Compile Include="Forms\Adviser\CoursePlanApprovedForm.Designer.cs">
       <DependentUpon>CoursePlanApprovedForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="Classes\AcademicRecordData.cs" />
-    <Compile Include="Classes\AcademicRecordRow.cs" />
-    <Compile Include="Classes\AcademicRecordService.cs" />
-    <Compile Include="Classes\Administrator.cs" />
-    <Compile Include="Classes\AdminstrationService.cs" />
-    <Compile Include="Classes\AdminstratorFactory.cs" />
-    <Compile Include="Classes\Adviser.cs" />
-    <Compile Include="Classes\AdviserDashboard.cs" />
-    <Compile Include="Classes\AdviserFactory.cs" />
-    <Compile Include="Classes\AdvisingService.cs" />
-    <Compile Include="Classes\Course.cs" />
-    <Compile Include="Classes\CourseAdvisingReport.cs" />
-    <Compile Include="Classes\CourseAdvisingReportBuilder.cs" />
-    <Compile Include="Classes\CourseCategory.cs" />
-    <Compile Include="Classes\CourseOffering.cs" />
-    <Compile Include="Classes\CoursePlan.cs" />
-    <Compile Include="Classes\CoursePlanService.cs" />
-    <Compile Include="Classes\CoursePlanSubject.cs" />
-    <Compile Include="Classes\CourseRequirement.cs" />
-    <Compile Include="Classes\Curriculum.cs" />
-    <Compile Include="Classes\EligibilityService.cs" />
-    <Compile Include="Classes\Enrollment.cs" />
-    <Compile Include="Classes\EnrollmentStatus.cs" />
-    <Compile Include="Classes\ICoursePlanObserver.cs" />
-    <Compile Include="Classes\IReportBuilder.cs" />
-    <Compile Include="Classes\PlanStatus.cs" />
-    <Compile Include="Classes\ProgressionReport.cs" />
-    <Compile Include="Classes\ProgressReport.cs" />
-    <Compile Include="Classes\ProgressReportBuilder.cs" />
-    <Compile Include="Classes\Report.cs" />
-    <Compile Include="Classes\ReportDirector.cs" />
-    <Compile Include="Classes\RequirementType.cs" />
-    <Compile Include="Classes\Semester.cs" />
-    <Compile Include="Classes\Specialization.cs" />
-    <Compile Include="Classes\Student.cs" />
-    <Compile Include="Classes\StudentDashboard.cs" />
-    <Compile Include="Classes\StudentRepository.cs" />
-    <Compile Include="Classes\StudentNavigator.cs" />
-    <Compile Include="Classes\StudentFactory.cs" />
-    <Compile Include="Classes\User.cs" />
-    <Compile Include="Classes\UserFactory.cs" />
-    <Compile Include="LoginForm.cs">
+    <Compile Include="Classes\Models\AcademicRecordData.cs" />
+    <Compile Include="Classes\Models\AcademicRecordRow.cs" />
+    <Compile Include="Classes\Services\AcademicRecordService.cs" />
+    <Compile Include="Classes\Domain\Administrator.cs" />
+    <Compile Include="Classes\Services\AdminstrationService.cs" />
+    <Compile Include="Classes\Factories\AdministratorFactory.cs" />
+    <Compile Include="Classes\Domain\Adviser.cs" />
+    <Compile Include="Classes\Dashboards\AdviserDashboard.cs" />
+    <Compile Include="Classes\Factories\AdviserFactory.cs" />
+    <Compile Include="Classes\Services\AdvisingService.cs" />
+    <Compile Include="Data\Repositories\AdminManagementRepository.cs" />
+    <Compile Include="Classes\Models\AdminManagementModels.cs" />
+    <Compile Include="Classes\Domain\Course.cs" />
+    <Compile Include="Classes\Reports\CourseAdvisingReport.cs" />
+    <Compile Include="Classes\Reports\CourseAdvisingReportBuilder.cs" />
+    <Compile Include="Classes\Enums\CourseCategory.cs" />
+    <Compile Include="Classes\Domain\CourseOffering.cs" />
+    <Compile Include="Classes\Domain\CoursePlan.cs" />
+    <Compile Include="Classes\Services\CoursePlanService.cs" />
+    <Compile Include="Classes\Observers\CoursePlanSubject.cs" />
+    <Compile Include="Classes\Domain\CourseRequirement.cs" />
+    <Compile Include="Classes\Domain\Curriculum.cs" />
+    <Compile Include="Classes\Domain\CurriculumCourse.cs" />
+    <Compile Include="Classes\Services\EligibilityService.cs" />
+    <Compile Include="Classes\Domain\Enrollment.cs" />
+    <Compile Include="Classes\Enums\EnrollmentStatus.cs" />
+    <Compile Include="Classes\Observers\ICoursePlanObserver.cs" />
+    <Compile Include="Classes\Reports\IReportBuilder.cs" />
+    <Compile Include="Classes\Enums\PlanStatus.cs" />
+    <Compile Include="Classes\Reports\ProgressReport.cs" />
+    <Compile Include="Classes\Reports\ProgressReportBuilder.cs" />
+    <Compile Include="Classes\Reports\Report.cs" />
+    <Compile Include="Classes\Reports\ReportDirector.cs" />
+    <Compile Include="Classes\Enums\RequirementType.cs" />
+    <Compile Include="Classes\Domain\Semester.cs" />
+    <Compile Include="Classes\Domain\Specialization.cs" />
+    <Compile Include="Classes\Domain\Student.cs" />
+    <Compile Include="Classes\Dashboards\StudentDashboard.cs" />
+    <Compile Include="Data\Repositories\StudentRepository.cs" />
+    <Compile Include="Navigation\StudentNavigator.cs" />
+    <Compile Include="Classes\Factories\StudentFactory.cs" />
+    <Compile Include="Classes\Domain\User.cs" />
+    <Compile Include="Classes\Factories\UserFactory.cs" />
+    <Compile Include="Forms\Authentication\LoginForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="LoginForm.Designer.cs">
+    <Compile Include="Forms\Authentication\LoginForm.Designer.cs">
       <DependentUpon>LoginForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="Classes\Program.cs" />
-    <Compile Include="ManageUsersForm.cs">
+    <Compile Include="Program.cs" />
+    <Compile Include="UI\AdminManagementUi.cs" />
+    <Compile Include="Presenters\AdminManagementPresenter.cs" />
+    <Compile Include="Forms\Admin\AdminSpecializationDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="ManageUsersForm.Designer.cs">
+    <Compile Include="Forms\Admin\ManageCoursesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\ManageCoursesForm.Designer.cs">
+      <DependentUpon>ManageCoursesForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Admin\ManageSpecializationsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\ManageSpecializationsForm.Designer.cs">
+      <DependentUpon>ManageSpecializationsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Admin\ManageUsersForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\ManageUsersForm.Designer.cs">
       <DependentUpon>ManageUsersForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="ProgressForm.cs">
+    <Compile Include="Forms\Student\ProgressForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="ProgressForm.Designer.cs">
+    <Compile Include="Forms\Student\ProgressForm.Designer.cs">
       <DependentUpon>ProgressForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="ProgressReportForm.cs">
+    <Compile Include="Forms\Reports\ProgressReportForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="ProgressReportForm.Designer.cs">
+    <Compile Include="Forms\Reports\ProgressReportForm.Designer.cs">
       <DependentUpon>ProgressReportForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="ReportHistory.cs" />
-    <Compile Include="ReportsForm.cs">
+    <Compile Include="Data\Repositories\ReportHistory.cs" />
+    <Compile Include="Navigation\AdviserNavigator.cs" />
+    <Compile Include="UI\CourseDetailsCard.cs" />
+    <Compile Include="UI\ReportStyle.cs" />
+    <Compile Include="Forms\Reports\ReportsForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="ReportsForm.Designer.cs">
+    <Compile Include="Forms\Reports\ReportsForm.Designer.cs">
       <DependentUpon>ReportsForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="ReportSnapshot.cs" />
-    <Compile Include="SCAISDataSet1.cs">
+    <Compile Include="Classes\Reports\ReportSnapshot.cs" />
+    <Compile Include="Data\DataSets\SCAISDataSet1.cs">
       <DependentUpon>SCAISDataSet1.xsd</DependentUpon>
     </Compile>
-    <Compile Include="ModifySubmittedPlanForm.cs">
+    <Compile Include="Forms\Adviser\ModifySubmittedPlanForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="ModifySubmittedPlanForm.Designer.cs">
+    <Compile Include="Forms\Adviser\ModifySubmittedPlanForm.Designer.cs">
       <DependentUpon>ModifySubmittedPlanForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="RecommendCoursesForm.cs">
+    <Compile Include="Forms\Adviser\RecommendCoursesForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="RecommendCoursesForm.Designer.cs">
+    <Compile Include="Forms\Adviser\RecommendCoursesForm.Designer.cs">
       <DependentUpon>RecommendCoursesForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="EligibleCoursesForm.cs">
+    <Compile Include="Forms\Student\EligibleCoursesForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="EligibleCoursesForm.Designer.cs">
+    <Compile Include="Forms\Student\EligibleCoursesForm.Designer.cs">
       <DependentUpon>EligibleCoursesForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="CourseSelectionForm.cs">
+    <Compile Include="Forms\Student\CourseSelectionForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="CourseSelectionForm.Designer.cs">
+    <Compile Include="Forms\Student\CourseSelectionForm.Designer.cs">
       <DependentUpon>CourseSelectionForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="MyCoursePlanForm.cs">
+    <Compile Include="Forms\Student\MyCoursePlanForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="MyCoursePlanForm.Designer.cs">
+    <Compile Include="Forms\Student\MyCoursePlanForm.Designer.cs">
       <DependentUpon>MyCoursePlanForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="ReviewCoursePlanForm.cs">
+    <Compile Include="Forms\Adviser\ReviewCoursePlanForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="ReviewCoursePlanForm.Designer.cs">
+    <Compile Include="Forms\Adviser\ReviewCoursePlanForm.Designer.cs">
       <DependentUpon>ReviewCoursePlanForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="SCAISDataSet1.Designer.cs">
+    <Compile Include="Data\DataSets\SCAISDataSet1.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>SCAISDataSet1.xsd</DependentUpon>
     </Compile>
-    <Compile Include="StudentDashboard.cs">
+    <Compile Include="Forms\Student\StudentDashboardForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="StudentDashboard.Designer.cs">
-      <DependentUpon>StudentDashboard.cs</DependentUpon>
+    <Compile Include="Forms\Student\StudentDashboardForm.Designer.cs">
+      <DependentUpon>StudentDashboardForm.cs</DependentUpon>
     </Compile>
-    <EmbeddedResource Include="AdviseeProfileForm.resx">
+    <EmbeddedResource Include="Forms\Admin\AdminDashboardForm.resx">
+      <LogicalName>SCAIS.AdminDashboardForm.resources</LogicalName>
+      <DependentUpon>AdminDashboardForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Adviser\AdviseeProfileForm.resx">
+      <LogicalName>SCAIS.AdviseeProfileForm.resources</LogicalName>
       <DependentUpon>AdviseeProfileForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="AdviserDashboardForm.resx">
+    <EmbeddedResource Include="Forms\Adviser\AdviserDashboardForm.resx">
+      <LogicalName>SCAIS.AdviserDashboardForm.resources</LogicalName>
       <DependentUpon>AdviserDashboardForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="AdvisingReportForm.resx">
+    <EmbeddedResource Include="Forms\Reports\AdvisingReportForm.resx">
+      <LogicalName>SCAIS.AdvisingReportForm.resources</LogicalName>
       <DependentUpon>AdvisingReportForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="AssignedAdviseesForm.resx">
+    <EmbeddedResource Include="Forms\Adviser\AssignedAdviseesForm.resx">
+      <LogicalName>SCAIS.AssignedAdviseesForm.resources</LogicalName>
       <DependentUpon>AssignedAdviseesForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="CoursePlanApprovedForm.resx">
+    <EmbeddedResource Include="Forms\Adviser\CoursePlanApprovedForm.resx">
+      <LogicalName>SCAIS.CoursePlanApprovedForm.resources</LogicalName>
       <DependentUpon>CoursePlanApprovedForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="LoginForm.resx">
+    <EmbeddedResource Include="Forms\Authentication\LoginForm.resx">
+      <LogicalName>SCAIS.LoginForm.resources</LogicalName>
       <DependentUpon>LoginForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="ManageUsersForm.resx">
+    <EmbeddedResource Include="Forms\Admin\ManageCoursesForm.resx">
+      <LogicalName>SCAIS.ManageCoursesForm.resources</LogicalName>
+      <DependentUpon>ManageCoursesForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Admin\ManageSpecializationsForm.resx">
+      <LogicalName>SCAIS.ManageSpecializationsForm.resources</LogicalName>
+      <DependentUpon>ManageSpecializationsForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Admin\ManageUsersForm.resx">
+      <LogicalName>SCAIS.ManageUsersForm.resources</LogicalName>
       <DependentUpon>ManageUsersForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="ProgressForm.resx">
+    <EmbeddedResource Include="Forms\Student\ProgressForm.resx">
+      <LogicalName>SCAIS.ProgressForm.resources</LogicalName>
       <DependentUpon>ProgressForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="ProgressReportForm.resx">
+    <EmbeddedResource Include="Forms\Reports\ProgressReportForm.resx">
+      <LogicalName>SCAIS.ProgressReportForm.resources</LogicalName>
       <DependentUpon>ProgressReportForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="ModifySubmittedPlanForm.resx">
+    <EmbeddedResource Include="Forms\Adviser\ModifySubmittedPlanForm.resx">
+      <LogicalName>SCAIS.ModifySubmittedPlanForm.resources</LogicalName>
       <DependentUpon>ModifySubmittedPlanForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
@@ -271,26 +322,33 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
-    <EmbeddedResource Include="ReportsForm.resx">
+    <EmbeddedResource Include="Forms\Reports\ReportsForm.resx">
+      <LogicalName>SCAIS.ReportsForm.resources</LogicalName>
       <DependentUpon>ReportsForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="RecommendCoursesForm.resx">
+    <EmbeddedResource Include="Forms\Adviser\RecommendCoursesForm.resx">
+      <LogicalName>SCAIS.RecommendCoursesForm.resources</LogicalName>
       <DependentUpon>RecommendCoursesForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="EligibleCoursesForm.resx">
+    <EmbeddedResource Include="Forms\Student\EligibleCoursesForm.resx">
+      <LogicalName>SCAIS.EligibleCoursesForm.resources</LogicalName>
       <DependentUpon>EligibleCoursesForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="CourseSelectionForm.resx">
+    <EmbeddedResource Include="Forms\Student\CourseSelectionForm.resx">
+      <LogicalName>SCAIS.CourseSelectionForm.resources</LogicalName>
       <DependentUpon>CourseSelectionForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="MyCoursePlanForm.resx">
+    <EmbeddedResource Include="Forms\Student\MyCoursePlanForm.resx">
+      <LogicalName>SCAIS.MyCoursePlanForm.resources</LogicalName>
       <DependentUpon>MyCoursePlanForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="ReviewCoursePlanForm.resx">
+    <EmbeddedResource Include="Forms\Adviser\ReviewCoursePlanForm.resx">
+      <LogicalName>SCAIS.ReviewCoursePlanForm.resources</LogicalName>
       <DependentUpon>ReviewCoursePlanForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="StudentDashboard.resx">
-      <DependentUpon>StudentDashboard.cs</DependentUpon>
+    <EmbeddedResource Include="Forms\Student\StudentDashboardForm.resx">
+      <LogicalName>SCAIS.StudentDashboardForm.resources</LogicalName>
+      <DependentUpon>StudentDashboardForm.cs</DependentUpon>
     </EmbeddedResource>
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
@@ -301,15 +359,16 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
-    <None Include="SCAISDataSet1.xsc">
+    <None Include="Data\DataSets\SCAISDataSet1.xsc">
       <DependentUpon>SCAISDataSet1.xsd</DependentUpon>
     </None>
-    <None Include="SCAISDataSet1.xsd">
+    <None Include="Data\DataSets\SCAISDataSet1.xsd">
       <Generator>MSDataSetGenerator</Generator>
+      <CustomToolNamespace>SCAIS</CustomToolNamespace>
       <LastGenOutput>SCAISDataSet1.Designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
     </None>
-    <None Include="SCAISDataSet1.xss">
+    <None Include="Data\DataSets\SCAISDataSet1.xss">
       <DependentUpon>SCAISDataSet1.xsd</DependentUpon>
     </None>
   </ItemGroup>
@@ -329,10 +388,10 @@
     </BootstrapperPackage>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="SCAIS.mdf">
+    <Content Include="SCAIS.mdf" Condition="Exists('SCAIS.mdf')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="SCAIS_log.ldf">
+    <Content Include="SCAIS_log.ldf" Condition="Exists('SCAIS_log.ldf')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <DependentUpon>SCAIS.mdf</DependentUpon>
     </Content>

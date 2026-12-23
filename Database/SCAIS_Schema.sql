@@ -86,14 +86,20 @@ GO
 CREATE TABLE [Curriculum]
 (
 	[CurriculumID] int NOT NULL,
-	[SpecializationID] int NOT NULL
+	[SpecializationID] int NOT NULL,
+	[DurationYears] int NOT NULL,
+	CONSTRAINT [CK_Curriculum_DurationYears] CHECK ([DurationYears] > 0)
 )
 GO
 
 CREATE TABLE [CurriculumCourse]
 (
 	[CurriculumID] int NOT NULL,
-	[CourseID] int NOT NULL
+	[CourseID] int NOT NULL,
+	[RecommendedYear] int NOT NULL,
+	[RecommendedTerm] int NOT NULL,
+	CONSTRAINT [CK_CurriculumCourse_RecommendedYear] CHECK ([RecommendedYear] > 0),
+	CONSTRAINT [CK_CurriculumCourse_RecommendedTerm] CHECK ([RecommendedTerm] IN (1, 2))
 )
 GO
 
@@ -374,6 +380,40 @@ ALTER TABLE [CurriculumCourse] ADD CONSTRAINT [FK_CurriculumCourse_Course]
 	FOREIGN KEY ([CourseID]) REFERENCES [Course] ([CourseID]) ON DELETE No Action ON UPDATE No Action
 GO
 
+CREATE TRIGGER [dbo].[TR_CurriculumCourse_RecommendedYear]
+ON [dbo].[CurriculumCourse]
+AFTER INSERT, UPDATE
+AS
+BEGIN
+	SET NOCOUNT ON;
+	IF EXISTS (
+		SELECT 1
+		FROM inserted i
+		JOIN dbo.Curriculum c WITH (UPDLOCK, HOLDLOCK)
+			ON c.CurriculumID = i.CurriculumID
+		WHERE i.RecommendedYear > c.DurationYears
+	)
+		THROW 50001, 'Recommended year exceeds curriculum duration.', 1;
+END
+GO
+
+CREATE TRIGGER [dbo].[TR_Curriculum_DurationYears]
+ON [dbo].[Curriculum]
+AFTER UPDATE
+AS
+BEGIN
+	SET NOCOUNT ON;
+	IF EXISTS (
+		SELECT 1
+		FROM inserted i
+		JOIN dbo.CurriculumCourse cc WITH (UPDLOCK, HOLDLOCK)
+			ON cc.CurriculumID = i.CurriculumID
+		WHERE cc.RecommendedYear > i.DurationYears
+	)
+		THROW 50001, 'Curriculum duration is shorter than a recommended year.', 1;
+END
+GO
+
 ALTER TABLE [Enrollment] ADD CONSTRAINT [FK_Enrollment_Student]
 	FOREIGN KEY ([StudentID]) REFERENCES [Student] ([StudentID]) ON DELETE No Action ON UPDATE No Action
 GO
@@ -473,4 +513,17 @@ OUTER APPLY
         s.StartDate DESC,
         en.EnrollmentID DESC
 ) e
+GO
+-- Run once on existing SCAIS databases. Existing undated drafts stay undated.
+IF OBJECT_ID(N'dbo.PlanActivity', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.PlanActivity (
+        ActivityID bigint IDENTITY PRIMARY KEY,
+        CoursePlanID int NOT NULL REFERENCES dbo.CoursePlan(CoursePlanID) ON DELETE CASCADE,
+        EventKind varchar(30) NOT NULL,
+        OccurredAt datetime NOT NULL DEFAULT GETDATE(),
+        Remarks nvarchar(1500) NULL
+    );
+    CREATE INDEX IX_PlanActivity_Plan ON dbo.PlanActivity(CoursePlanID, OccurredAt DESC);
+END
 GO
