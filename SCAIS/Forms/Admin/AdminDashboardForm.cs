@@ -20,6 +20,7 @@ namespace SCAIS
         public AdminDashboardForm()
         {
             InitializeComponent();
+            btnDashboard.Font = btnCatalog.Font;
             // Dashboard metrics use the green value and bold caption defined in the designer.
             // The planning semester is shown as plain text in the dashboard content.
             lblSemester.Visible = false;
