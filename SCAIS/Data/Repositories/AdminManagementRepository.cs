@@ -338,10 +338,10 @@ internal sealed class AdminManagementRepository
         {
             return Table(@"SELECT co.CourseOfferingID,c.CourseCode+' - '+ISNULL(c.Title,'') AS Course,
                        s.AcademicYear,s.Name AS Semester,
-                       CASE WHEN co.IsAvailable=1 THEN 'Offered' ELSE 'Not offered' END AS Availability
+                       'Offered' AS Availability
                        FROM dbo.CourseOffering co JOIN dbo.Course c ON c.CourseID=co.CourseID
                        JOIN dbo.Semester s ON s.SemesterID=co.SemesterID
-                       WHERE co.IsArchived=0
+                       WHERE co.IsAvailable=1
                        ORDER BY s.StartDate DESC,c.CourseCode,co.CourseOfferingID");
         }
 
@@ -350,7 +350,7 @@ internal sealed class AdminManagementRepository
             DataTable t = Table(@"SELECT co.CourseOfferingID,co.CourseID,co.SemesterID,co.IsAvailable,
                                   s.AcademicYear,s.Name,c.CourseCode+' - '+ISNULL(c.Title,'') AS Course
                                   FROM dbo.CourseOffering co JOIN dbo.Course c ON c.CourseID=co.CourseID
-                                  JOIN dbo.Semester s ON s.SemesterID=co.SemesterID WHERE co.CourseOfferingID=@ID AND co.IsArchived=0", Int("@ID", id));
+                                  JOIN dbo.Semester s ON s.SemesterID=co.SemesterID WHERE co.CourseOfferingID=@ID AND co.IsAvailable=1", Int("@ID", id));
             if (t.Rows.Count == 0) return null;
             DataRow r = t.Rows[0];
             return new AdminOfferingDetails
@@ -367,8 +367,10 @@ internal sealed class AdminManagementRepository
 
         internal bool OfferingExists(int courseId, int semesterId, int offeringId)
         {
+            // New offerings can reuse an unavailable row. Moving an existing one must never duplicate it.
             return Number(@"SELECT COUNT(*) FROM dbo.CourseOffering
-                            WHERE CourseID=@Course AND SemesterID=@Semester AND IsArchived=0 AND CourseOfferingID<>@ID",
+                            WHERE CourseID=@Course AND SemesterID=@Semester AND CourseOfferingID<>@ID
+                              AND (@ID>0 OR IsAvailable=1)",
                 Int("@Course",courseId), Int("@Semester",semesterId), Int("@ID",offeringId)) > 0;
         }
 
@@ -381,14 +383,14 @@ internal sealed class AdminManagementRepository
         internal int InsertOffering(CourseOffering offering)
         {
             // Reuse the original course/semester key so past results keep their links.
-            int archived = Number(@"SELECT ISNULL(MAX(CourseOfferingID),0) FROM dbo.CourseOffering
-                WHERE CourseID=@Course AND SemesterID=@Semester AND IsArchived=1",
+            int unavailableId = Number(@"SELECT ISNULL(MAX(CourseOfferingID),0) FROM dbo.CourseOffering
+                WHERE CourseID=@Course AND SemesterID=@Semester AND ISNULL(IsAvailable,0)=0",
                 Int("@Course",offering.CourseId),Int("@Semester",offering.SemesterId));
-            if (archived > 0)
+            if (unavailableId > 0)
             {
-                Execute("UPDATE dbo.CourseOffering SET IsArchived=0, IsAvailable=1 WHERE CourseOfferingID=@ID",
-                    Int("@ID",archived));
-                return archived;
+                Execute("UPDATE dbo.CourseOffering SET IsAvailable=1 WHERE CourseOfferingID=@ID",
+                    Int("@ID",unavailableId));
+                return unavailableId;
             }
             int id = Number("SELECT ISNULL(MAX(CourseOfferingID),0)+1 FROM dbo.CourseOffering WITH (UPDLOCK,HOLDLOCK)");
             Execute("INSERT dbo.CourseOffering(CourseOfferingID,CourseID,SemesterID,IsAvailable) VALUES(@ID,@Course,@Semester,@Available)",
@@ -423,7 +425,7 @@ internal sealed class AdminManagementRepository
         {
             // Enrollment and plan foreign keys must still resolve after removal.
             string sql = OfferingReferenced(id)
-                ? "UPDATE dbo.CourseOffering SET IsArchived=1, IsAvailable=0 WHERE CourseOfferingID=@ID"
+                ? "UPDATE dbo.CourseOffering SET IsAvailable=0 WHERE CourseOfferingID=@ID"
                 : "DELETE dbo.CourseOffering WHERE CourseOfferingID=@ID";
             return Execute(sql, Int("@ID", id)) == 1;
         }
@@ -615,7 +617,7 @@ internal sealed class AdminManagementRepository
         internal List<AdminCurriculumOffering> CurriculumOfferings()
         {
             DataTable table=Table(@"SELECT co.CourseID, s.AcademicYear, s.Name, co.IsAvailable
-                FROM dbo.CourseOffering co JOIN dbo.Semester s ON s.SemesterID=co.SemesterID WHERE co.IsArchived=0");
+                FROM dbo.CourseOffering co JOIN dbo.Semester s ON s.SemesterID=co.SemesterID WHERE co.IsAvailable=1");
             return table.Rows.Cast<DataRow>().Select(r=>new AdminCurriculumOffering
             {
                 CourseId=I(r,"CourseID"), AcademicYear=S(r,"AcademicYear"),
