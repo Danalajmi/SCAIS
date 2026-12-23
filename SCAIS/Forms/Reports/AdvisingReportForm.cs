@@ -26,7 +26,7 @@ namespace SCAIS
             Round(btnNavProgress, 6);
             Round(btnNavReport, 6);
             Round(lblSemester, 6);
-            Round(btnSignOut, 7);
+            ReportStyle.SignOut(btnSignOut);
             Round(pnlPrepared, 10);
             Round(pnlOverview, 10);
             Round(pnlCourses, 10);

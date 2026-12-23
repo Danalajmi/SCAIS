@@ -20,7 +20,8 @@ namespace SCAIS
             Round(btnNavProgress, 6);
             Round(btnNavReport, 6);
             Round(lblSemester, 6);
-            Round(btnSignOut, 7);
+            ReportStyle.SignOut(btnSignOut);
+            ReportStyle.TableHeader(pnlHeader);
             Round(pnlProgress, 9);
             StartPosition = FormStartPosition.CenterScreen;
             lblSemester.Text = "All semesters";

@@ -104,6 +104,7 @@ namespace SCAIS
             if (grid.AutoSizeRowsMode == DataGridViewAutoSizeRowsMode.None)
                 foreach (DataGridViewRow row in grid.Rows)
                     if (row.Height < grid.RowTemplate.Height) row.Height = grid.RowTemplate.Height;
+            ReportStyle.Table(grid);
         }
 
         internal static Color AvailabilityColor(string text)

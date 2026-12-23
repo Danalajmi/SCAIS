@@ -30,6 +30,7 @@ namespace SCAIS
             var code = Line(body, Caption, accent, 0);
             var title = Line(body, Heading, ReportStyle.Ink, 3);
             var credits = Line(body, Caption, Muted, 4);
+            var category = Line(body, Caption, Muted, 4);
             var description = Field(body, "Description");
             var prerequisites = Field(body, "Prerequisites");
             var corequisites = Field(body, "Corequisites");
@@ -54,6 +55,14 @@ namespace SCAIS
                 {
                     string hours = Convert.ToString(row["Credits"]);
                     credits.Text = hours + (hours == "1" ? " credit hour" : " credit hours");
+                    category.Visible = row.Row.Table.Columns.Contains("Category");
+                    if (category.Visible)
+                    {
+                        category.Text = Convert.ToString(row["Category"]).Trim();
+                        Color color;
+                        category.ForeColor = ReportStyle.TryCategoryColor(category.Text, out color) ? color : Muted;
+                        category.Visible = category.Text.Length > 0;
+                    }
                     description.Text = Read(row, "CourseDescription", "No description available.");
                     prerequisites.Text = Read(row, "Prerequisites", "None");
                     corequisites.Text = Read(row, "Corequisites", "None");

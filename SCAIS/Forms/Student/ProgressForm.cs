@@ -17,6 +17,7 @@ namespace SCAIS
             AuthenticatedUserContext.RequireRole(UserRole.Administrator);
             InitializeComponent();
             ReportStyle.Sidebar(pnlSidebar);
+            ReportStyle.SignOut(btnSignOut);
             btnSignOut.Click += btnSignOut_Click;
         }
 

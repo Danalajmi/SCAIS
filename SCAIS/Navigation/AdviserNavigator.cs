@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace SCAIS
@@ -36,7 +37,7 @@ namespace SCAIS
         }
 
         /// <summary>The observer survives page disposal. The next dashboard reloads the committed data.</summary>
-        internal void Run()
+        internal async Task Run(ApplicationWindow window)
         {
             var observer = new AdviserDashboard { m_Adviser = new Adviser { AdviserId = adviserId }, m_CoursePlanService = planner,
                 RefreshDashboardAction = delegate { approvalRecorded = planner.GetState() == PlanStatus.Approved; } };
@@ -51,19 +52,19 @@ namespace SCAIS
                     {
                         dashboard.ApprovalRecorded = approvalRecorded;
                         approvalRecorded = false;
-                        dashboard.ShowDialog();
+                        await window.ShowPage(dashboard);
                         if (!dashboard.OpenReview) return;
                         plan = dashboard.RequestedPlan;
                         action = dashboard.RequestedAction;
                     }
-                    if (ReviewAdvisees(plan, action) == AdviserNavigationTarget.SignOut) return;
+                    if (await ReviewAdvisees(window, plan, action) == AdviserNavigationTarget.SignOut) return;
                 }
             }
             finally { planner.Detach(observer); }
         }
 
         /// <summary>Restores remarks only when returning to the same plan from its academic record.</summary>
-        private AdviserNavigationTarget ReviewAdvisees(int plan, AdviserAdviseeAction action)
+        private async Task<AdviserNavigationTarget> ReviewAdvisees(ApplicationWindow window, int plan, AdviserAdviseeAction action)
         {
             int student = 0, draftPlan = 0;
             string remarks = null;
@@ -79,7 +80,7 @@ namespace SCAIS
                     {
                         if (draftPlan == plan && remarks != null)
                             page.Shown += delegate { page.RestoreRemarks(remarks); };
-                        page.ShowDialog();
+                        await window.ShowPage(page);
                         target = page.NavigationTarget;
                         draftPlan = plan;
                         remarks = page.DraftRemarks;
@@ -90,10 +91,10 @@ namespace SCAIS
                     if (edit != null)
                     {
                         remarks = edit.Remarks;
-                        target = EditPlan(edit);
+                        target = await EditPlan(window, edit);
                         if (target == AdviserNavigationTarget.None) continue;
                     }
-                    if (approvedStudent > 0) target = Approval(approvedStudent);
+                    if (approvedStudent > 0) target = await Approval(window, approvedStudent);
                     plan = 0;
                     if (recordId > 0)
                     {
@@ -109,7 +110,7 @@ namespace SCAIS
                     using (var page = new AdviseeProfileForm(student, adviserId, semesterId, planner, record))
                     {
                         record = false;
-                        page.ShowDialog();
+                        await window.ShowPage(page);
                         target = page.NavigationTarget;
                         plan = page.RequestedPlanId;
                         report = page.OpenAdvising;
@@ -117,7 +118,7 @@ namespace SCAIS
                     if (plan > 0) continue;
                     if (report)
                     {
-                        target = ShowReport(student, true);
+                        target = await ShowReport(window, student, true);
                         if (target == AdviserNavigationTarget.None) continue;
                     }
                     if (target == AdviserNavigationTarget.None) target = AdviserNavigationTarget.AssignedAdvisees;
@@ -126,7 +127,7 @@ namespace SCAIS
                 {
                     using (var page = new AssignedAdviseesForm(planner, advising, action, name))
                     {
-                        page.ShowDialog();
+                        await window.ShowPage(page);
                         target = page.NavigationTarget;
                         student = page.RequestedStudentId;
                     }
@@ -140,7 +141,7 @@ namespace SCAIS
         }
 
         /// <summary>Reopens recommendations with their selections if the adviser cancels a revision.</summary>
-        private AdviserNavigationTarget EditPlan(PlanReviewDraft draft)
+        private async Task<AdviserNavigationTarget> EditPlan(ApplicationWindow window, PlanReviewDraft draft)
         {
             do
             {
@@ -151,7 +152,7 @@ namespace SCAIS
                         draft.Courses, draft.Remarks, planner, draft.StudentId))
                     {
                         page.RestoreSelection(draft);
-                        page.ShowDialog();
+                        await window.ShowPage(page);
                         if (page.Revision == null) return page.NavigationTarget;
                         page.StoreSelection(draft);
                         courses = page.Revision;
@@ -160,33 +161,33 @@ namespace SCAIS
                 using (var editor = new ModifySubmittedPlanForm(draft.PlanId, draft.Details,
                     draft.Remarks, courses, planner, draft.StudentId))
                 {
-                    editor.ShowDialog();
+                    await window.ShowPage(editor);
                     if (editor.NavigationTarget != AdviserNavigationTarget.None) return editor.NavigationTarget;
                     if (!editor.ApprovalCompleted) continue;
                 }
-                return Approval(draft.StudentId);
+                return await Approval(window, draft.StudentId);
             } while (draft.Recommend);
             return AdviserNavigationTarget.None;
         }
 
         /// <summary>Returns to the approval confirmation when its report is dismissed.</summary>
-        private AdviserNavigationTarget Approval(int student)
+        private async Task<AdviserNavigationTarget> Approval(ApplicationWindow window, int student)
         {
             while (true)
             {
                 using (var page = new CoursePlanApprovedForm(student, adviserId, semesterId))
                 {
-                    page.ShowDialog();
+                    await window.ShowPage(page);
                     if (!page.OpenAdvising) return page.NavigationTarget == AdviserNavigationTarget.None
                         ? AdviserNavigationTarget.AssignedAdvisees : page.NavigationTarget;
                 }
-                var target = ShowReport(student, false);
+                var target = await ShowReport(window, student, false);
                 if (target != AdviserNavigationTarget.None) return target;
             }
         }
 
         /// <summary>Opens a contextual adviser report without adding Reports to the adviser sidebar.</summary>
-        private AdviserNavigationTarget ShowReport(int student, bool fromProfile)
+        private async Task<AdviserNavigationTarget> ShowReport(ApplicationWindow window, int student, bool fromProfile)
         {
             using (var report = new AdvisingReportForm(student, adviserId, semesterId))
             {
@@ -199,7 +200,7 @@ namespace SCAIS
                         MessageBox.Show(report, "The report could not be saved to adviser history.");
                     }
                 };
-                report.ShowDialog();
+                await window.ShowPage(report);
                 return report.NavigationTarget;
             }
         }

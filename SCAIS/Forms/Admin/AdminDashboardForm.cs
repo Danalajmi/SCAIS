@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace SCAIS
@@ -28,13 +29,14 @@ namespace SCAIS
 
             foreach (Button button in new Button[]
             {
-                btnSignOut, btnManageUsers, btnAssignAdviser,
+                btnManageUsers, btnAssignAdviser,
                 btnViewOfferings, btnCourseCatalog, btnManageSpecializations
             })
             {
                 AdminManagementUi.CenterActionButton(button);
                 AdminManagementUi.RoundButton(button, true);
             }
+            ReportStyle.SignOut(btnSignOut);
             AdminManagementUi.CenterActionButton(btnSetOffering);
             AdminManagementUi.RoundButton(btnSetOffering, false);
 
@@ -198,7 +200,7 @@ namespace SCAIS
         }
 
         /// <summary>Returns to the selected administrative section with fresh data.</summary>
-        internal static void Run(int administratorId)
+        internal static async Task Run(ApplicationWindow window, int administratorId)
         {
             string section = "Dashboard";
             while (true)
@@ -207,12 +209,12 @@ namespace SCAIS
                 {
                     if (section != "Dashboard")
                         dashboard.Load += delegate { dashboard.NavigateToSection(section); };
-                    dashboard.ShowDialog();
+                    await window.ShowPage(dashboard);
                     if (!dashboard.openUsers) return;
                 }
                 using (var users = new ManageUsersForm(administratorId))
                 {
-                    users.ShowDialog();
+                    await window.ShowPage(users);
                     if (users.Destination == "SignOut") return;
                     section = users.Destination ?? "Dashboard";
                 }

@@ -70,6 +70,7 @@ namespace SCAIS
             }
 
             cmbCourseCategory.Items.AddRange(new object[] { "Core", "Specialized", "Elective" });
+            ReportStyle.CategorySelector(cmbCourseCategory);
 
             gridCatalog.SelectionChanged += delegate { RefreshSelectedCourse(); };
             gridCatalog.CellDoubleClick += delegate(object sender, DataGridViewCellEventArgs e)

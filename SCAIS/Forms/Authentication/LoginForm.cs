@@ -63,6 +63,7 @@ namespace SCAIS
             {
                 btnSignIn.Enabled = true;
             }
+            if (Result != null) Close();
         }
 
         // The form checks the shape of the input; the service checks the truth.
