@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -11,6 +12,7 @@ namespace SCAIS
         private int? editingCourseId;
         private int? editingOfferingId;
         private readonly ToolTip selectionDetails;
+        private bool layingOutCatalog;
 
         // The administration service can subscribe to these presentation events.
         public event EventHandler SectionChanged;
@@ -57,6 +59,7 @@ namespace SCAIS
             gridCatalog.Layout += delegate { AlignSelectionCard(); };
             gridCatalog.ColumnWidthChanged += delegate { AlignSelectionCard(); };
             gridCatalog.DataBindingComplete += delegate { AlignSelectionCard(); };
+            pageCatalog.SizeChanged += delegate { AlignSelectionCard(); };
             AlignSelectionCard();
 
             foreach (Button button in new Button[]
@@ -87,7 +90,20 @@ namespace SCAIS
             btnDeleteCourse.Click += delegate { AdminManagementUi.RequestSave(this, CourseDeleteRequested, this); };
             btnEditCourse.Click += delegate { OpenSelectedCourse(); };
             btnCancelCourse.Click += delegate { ShowCatalog(); };
-            btnSaveCourse.Click += delegate { AdminManagementUi.RequestSave(this, CourseSaveRequested, this); };
+            btnSaveCourse.Click += delegate
+            {
+                if (String.Equals(CourseCategoryText, "Specialized", StringComparison.OrdinalIgnoreCase) &&
+                    CourseSpecializationIds.Count == 0)
+                {
+                    MessageBox.Show(TopLevelControl ?? (Control)this,
+                        "Select at least one specialization before saving a specialized course.",
+                        "Specialization required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    pageCourseEditor.ScrollControlIntoView(listCourseSpecializations);
+                    listCourseSpecializations.Focus();
+                    return;
+                }
+                AdminManagementUi.RequestSave(this, CourseSaveRequested, this);
+            };
             btnBackCatalog.Click += delegate { ShowCatalog(); };
             btnSavedOfferings.Click += delegate { ShowOfferings(); };
             btnNewOffering.Click += delegate { OpenOfferingEditor(null); };
@@ -121,15 +137,53 @@ namespace SCAIS
                 "SCAIS", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        // The native scrollbar sits outside the visible column area. Match that area, not
-        // the total control width, so the bottom card aligns with the table at every window size.
+        // The native scrollbar sits outside the visible column area. Keep the details card
+        // aligned with the actual table, and move its actions down as requirements wrap.
         private void AlignSelectionCard()
         {
+            if (layingOutCatalog || cardCourseSelection == null || tableSelectedRules == null) return;
             int columnsWidth = gridCatalog.Columns.GetColumnsWidth(DataGridViewElementStates.Visible);
             if (columnsWidth <= 0) return;
             int width = Math.Min(gridCatalog.ClientSize.Width, columnsWidth);
-            if (width > 0 && cardCourseSelection.Width != width)
+            if (width <= 40) return;
+
+            layingOutCatalog = true;
+            pageCatalog.SuspendLayout();
+            try
+            {
                 cardCourseSelection.Width = width;
+                cardCourseSelection.Top = gridCatalog.Bottom + 12;
+                lblSelectedTitle.Width = Math.Max(1, cardCourseSelection.ClientSize.Width - 30);
+                lblSelectedTitle.Height = Math.Max(26, MeasureLabelHeight(lblSelectedTitle));
+                tableSelectedRules.Top = lblSelectedTitle.Bottom + 10;
+                tableSelectedRules.Width = Math.Max(1, cardCourseSelection.ClientSize.Width - 30);
+                // Allocate the column widths before measuring full text at the current window size.
+                tableSelectedRules.PerformLayout();
+                int[] columnWidths = tableSelectedRules.GetColumnWidths();
+                Label[] details = { lblSelectedRules, lblSelectedCorequisites, lblSelectedOffering };
+                if (columnWidths.Length != details.Length) return;
+                int height = 38;
+                for (int i = 0; i < details.Length; i++)
+                    height = Math.Max(height, MeasureLabelHeight(details[i], columnWidths[i] - details[i].Margin.Horizontal));
+                tableSelectedRules.Height = height;
+                cardCourseSelection.Height = tableSelectedRules.Bottom + 15;
+
+                btnNewCourse.Top = btnEditCourse.Top = btnDeleteCourse.Top = cardCourseSelection.Bottom + 14;
+                lblCatalogStatus.Top = btnNewCourse.Bottom + 10;
+            }
+            finally
+            {
+                pageCatalog.ResumeLayout(true);
+                layingOutCatalog = false;
+            }
+        }
+
+        private static int MeasureLabelHeight(Label label, int? availableWidth = null)
+        {
+            int width = Math.Max(1, (availableWidth ?? label.Width) - label.Padding.Horizontal);
+            Size textSize = TextRenderer.MeasureText(label.Text, label.Font, new Size(width, int.MaxValue),
+                TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPrefix);
+            return textSize.Height + label.Padding.Vertical + 2;
         }
 
         private void RefreshSelectedCourse()
@@ -141,11 +195,12 @@ namespace SCAIS
             string offering = row == null ? "—" : AdminManagementUi.CellText(row, "Offering");
             lblSelectedOffering.Text = "Offering · " + offering;
             lblSelectedOffering.ForeColor = AdminManagementUi.AvailabilityColor(offering);
-            // Keep complete dependency values available when the card is too narrow for long lists.
+            // Preserve the tooltips while displaying the full, wrapped details in the card.
             selectionDetails.SetToolTip(lblSelectedTitle, lblSelectedTitle.Text);
             selectionDetails.SetToolTip(lblSelectedRules, lblSelectedRules.Text);
             selectionDetails.SetToolTip(lblSelectedCorequisites, lblSelectedCorequisites.Text);
             selectionDetails.SetToolTip(lblSelectedOffering, lblSelectedOffering.Text);
+            AlignSelectionCard();
         }
 
         private void ShowView(Panel page, string section)

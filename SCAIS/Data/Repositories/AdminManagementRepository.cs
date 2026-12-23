@@ -405,24 +405,164 @@ internal sealed class AdminManagementRepository
                 throw new InvalidOperationException("The offering no longer exists.");
         }
 
+        private sealed class OfferingPlacementCleanup
+        {
+            internal int Semester;
+            internal bool HasOtherOffering;
+            internal string Blocker;
+            internal readonly List<int> CurriculumIds = new List<int>();
+            internal readonly List<string> Removed = new List<string>();
+            internal readonly List<string> Preserved = new List<string>();
+        }
+
+        // Recommended placements use study years and semester numbers, not calendar-year
+        // offering IDs. Remove a placement only when its semester is no longer offered.
+        private OfferingPlacementCleanup PlanOfferingCurriculumCleanup(AdminOfferingDetails details, CourseOffering replacement = null)
+        {
+            var cleanup = new OfferingPlacementCleanup();
+            int courseId = details.Offering.CourseId;
+            if (Number("SELECT COUNT(*) FROM dbo.CurriculumCourse WHERE CourseID=@Course",
+                Int("@Course", courseId)) == 0)
+                return cleanup;
+
+            string semester = (details.SemesterName ?? String.Empty).Trim();
+            if (String.Equals(semester, "Semester 1", StringComparison.OrdinalIgnoreCase))
+                cleanup.Semester = 1;
+            else if (String.Equals(semester, "Semester 2", StringComparison.OrdinalIgnoreCase))
+                cleanup.Semester = 2;
+
+            if (cleanup.Semester == 0 || !HasCurriculumFields())
+            {
+                cleanup.Blocker = "The course has curriculum placements, but their semester cannot be safely determined. Check the curriculum schema and semester name.";
+                return cleanup;
+            }
+
+            bool hasOtherOffering = Number(@"SELECT COUNT(*) FROM dbo.CourseOffering o
+                JOIN dbo.Semester s ON s.SemesterID=o.SemesterID
+                WHERE o.CourseID=@Course AND o.CourseOfferingID<>@ID
+                  AND o.IsAvailable=1
+                  AND UPPER(LTRIM(RTRIM(s.Name)))=@Semester",
+                Int("@Course", courseId), Int("@ID", details.Offering.OfferingId),
+                Text("@Semester", "SEMESTER " + cleanup.Semester, 50)) > 0;
+
+            // Moving to another academic year with the same course and semester still supports the placement.
+            if (replacement != null && replacement.CourseId == courseId)
+                hasOtherOffering = hasOtherOffering || Number(@"SELECT COUNT(*) FROM dbo.Semester
+                    WHERE SemesterID=@ID AND UPPER(LTRIM(RTRIM(Name)))=@Semester",
+                    Int("@ID", replacement.SemesterId), Text("@Semester", "SEMESTER " + cleanup.Semester, 50)) > 0;
+
+            DataTable placements = Table(@"SELECT cc.CurriculumID, cu.SpecializationID,
+                    sp.Name AS SpecializationName, cc.RecommendedYear
+                FROM dbo.CurriculumCourse cc
+                JOIN dbo.Curriculum cu ON cu.CurriculumID=cc.CurriculumID
+                JOIN dbo.Specialization sp ON sp.SpecializationID=cu.SpecializationID
+                WHERE cc.CourseID=@Course AND cc.RecommendedTerm=@Term
+                ORDER BY cu.SpecializationID, cc.CurriculumID",
+                Int("@Course", courseId), Int("@Term", cleanup.Semester));
+            if (placements.Rows.Count == 0) return cleanup;
+            cleanup.HasOtherOffering = hasOtherOffering;
+            if (hasOtherOffering) return cleanup;
+
+            foreach (DataRow row in placements.Rows)
+            {
+                int specializationId = I(row, "SpecializationID");
+                string placement = S(row, "SpecializationName") + " - Year " +
+                    I(row, "RecommendedYear") + ", Semester " + cleanup.Semester;
+                int plans = CurriculumMembershipPlanCount(specializationId, courseId);
+                int enrollments = Number(@"SELECT COUNT(*) FROM dbo.Enrollment e
+                    JOIN dbo.Student st ON st.StudentID=e.StudentID
+                    JOIN dbo.CourseOffering o ON o.CourseOfferingID=e.CourseOfferingID
+                    WHERE st.SpecializationID=@Spec AND o.CourseID=@Course",
+                    Int("@Spec", specializationId), Int("@Course", courseId));
+
+                // Retain memberships needed by student plans or academic history.
+                if (plans > 0 || enrollments > 0)
+                    cleanup.Preserved.Add("Keep " + placement + " (" + plans +
+                        " stored plan(s), " + enrollments + " enrollment(s)).");
+                else
+                {
+                    cleanup.CurriculumIds.Add(I(row, "CurriculumID"));
+                    cleanup.Removed.Add("Remove " + placement);
+                }
+            }
+            return cleanup;
+        }
+
         internal AdminDeletionImpact OfferingDeletionImpact(int id)
         {
             AdminOfferingDetails details = GetOffering(id);
             if (details == null) throw new InvalidOperationException("The offering no longer exists.");
             AdminDeletionImpact impact = new AdminDeletionImpact(id,
                 details.CourseDisplay + " · " + details.SemesterName + " · " + details.AcademicYear);
-            impact.Cleanup.Add("Semester offering: 1");
-            impact.Notes.Add("The catalog course, its curriculum placements and other offerings will remain.");
+            bool referenced = OfferingReferenced(id);
+            impact.Cleanup.Add(referenced ? "Semester offering to make unavailable: 1" : "Semester offering to delete: 1");
+            impact.Notes.Add("The catalog course, its specialization links and other offerings will remain.");
             impact.AddCount(impact.Blockers, "Current enrollments", Number(
                 @"SELECT COUNT(*) FROM dbo.Enrollment WHERE CourseOfferingID=@ID
                   AND Status IN ('InProgress','In progress','Enrolled')", Int("@ID",id)));
-            if (OfferingReferenced(id))
+            if (referenced)
                 impact.Notes.Add("Existing academic records and plan links will be preserved.");
+
+            AddPlacementImpact(impact, PlanOfferingCurriculumCleanup(details));
             return impact;
+        }
+
+        internal AdminDeletionImpact OfferingMoveImpact(CourseOffering replacement)
+        {
+            AdminOfferingDetails details = GetOffering(replacement.OfferingId);
+            if (details == null) throw new InvalidOperationException("The offering no longer exists.");
+            var impact = new AdminDeletionImpact(replacement.OfferingId,
+                details.CourseDisplay + " · " + details.SemesterName + " · " + details.AcademicYear);
+            if (details.Offering.CourseId == replacement.CourseId && details.Offering.SemesterId == replacement.SemesterId)
+                return impact;
+            Course destination = GetCourse(replacement.CourseId);
+            DataTable semesters = Table("SELECT Name, AcademicYear FROM dbo.Semester WHERE SemesterID=@ID",
+                Int("@ID", replacement.SemesterId));
+            if (destination == null || semesters.Rows.Count != 1)
+                throw new ArgumentException("The course or semester no longer exists.");
+            if (OfferingExists(replacement.CourseId, replacement.SemesterId, replacement.OfferingId))
+                impact.Blockers.Add("The destination already has an offering for this course.");
+            if (OfferingReferenced(replacement.OfferingId))
+                impact.Blockers.Add("An offering linked to an enrollment or stored plan cannot be moved.");
+            impact.Cleanup.Add("Semester offering to update: 1");
+            impact.Notes.Add("Destination: " + destination.CourseCode + " - " + destination.Title + " · " +
+                S(semesters.Rows[0],"Name") + " · " + S(semesters.Rows[0],"AcademicYear"));
+            impact.Notes.Add("The catalog course, its specialization links and other offerings will remain.");
+            AddPlacementImpact(impact, PlanOfferingCurriculumCleanup(details, replacement));
+            return impact;
+        }
+
+        private static void AddPlacementImpact(AdminDeletionImpact impact, OfferingPlacementCleanup cleanup)
+        {
+            if (cleanup.Blocker != null) impact.Blockers.Add(cleanup.Blocker);
+            if (cleanup.HasOtherOffering)
+                impact.Notes.Add("Curriculum placements remain because the course has another available offering in the same semester number.");
+            impact.AddCount(impact.Cleanup, "Curriculum placements", cleanup.CurriculumIds.Count);
+            impact.Cleanup.AddRange(cleanup.Removed);
+            impact.Notes.AddRange(cleanup.Preserved);
+        }
+
+        internal void CleanupOfferingPlacements(AdminOfferingDetails details, CourseOffering replacement = null)
+        {
+            // The service confirms this cleanup inside its serializable write transaction.
+            OfferingPlacementCleanup cleanup = PlanOfferingCurriculumCleanup(details, replacement);
+            if (cleanup.Blocker != null) throw new InvalidOperationException(cleanup.Blocker);
+            foreach (int curriculumId in cleanup.CurriculumIds)
+            {
+                if (Execute(@"DELETE dbo.CurriculumCourse WHERE CurriculumID=@Curriculum
+                    AND CourseID=@Course AND RecommendedTerm=@Term",
+                    Int("@Curriculum", curriculumId), Int("@Course", details.Offering.CourseId),
+                    Int("@Term", cleanup.Semester)) != 1)
+                    throw new InvalidOperationException("A curriculum placement changed. Review the offering change again.");
+            }
         }
 
         internal bool DeleteOffering(int id)
         {
+            AdminOfferingDetails details = GetOffering(id);
+            if (details == null) return false;
+            CleanupOfferingPlacements(details);
+
             // Enrollment and plan foreign keys must still resolve after removal.
             string sql = OfferingReferenced(id)
                 ? "UPDATE dbo.CourseOffering SET IsAvailable=0 WHERE CourseOfferingID=@ID"
@@ -503,6 +643,15 @@ internal sealed class AdminManagementRepository
                 "SELECT COUNT(*) FROM dbo.SpecializationCourse WHERE SpecializationID=@ID", Int("@ID",id)));
             impact.AddCount(impact.Blockers, "Students assigned to this specialization", Number(
                 "SELECT COUNT(*) FROM dbo.Student WHERE SpecializationID=@ID", Int("@ID",id)));
+            DataTable orphaned = Table(@"SELECT c.CourseCode, c.Title FROM dbo.SpecializationCourse sc
+                JOIN dbo.Course c ON c.CourseID=sc.CourseID
+                WHERE sc.SpecializationID=@ID AND c.CourseCategory='Specialized'
+                  AND NOT EXISTS (SELECT 1 FROM dbo.SpecializationCourse other
+                      WHERE other.CourseID=sc.CourseID AND other.SpecializationID<>@ID)
+                ORDER BY c.CourseCode", Int("@ID",id));
+            foreach (DataRow row in orphaned.Rows)
+                impact.Blockers.Add("Reassign or recategorize " + S(row,"CourseCode") + " - " + S(row,"Title") +
+                    " before removing its final specialization.");
             impact.Notes.Add("Catalog courses, course requirements and semester offerings will remain.");
             impact.Notes.Add("Electives without any remaining track link become general electives under the existing catalog rules.");
             return impact;

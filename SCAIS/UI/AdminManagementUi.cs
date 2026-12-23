@@ -49,6 +49,9 @@ namespace SCAIS
         internal static readonly Color Teal = Color.FromArgb(8, 106, 98);
         internal static readonly Color Border = Color.FromArgb(215, 222, 227);
 
+        private static readonly Font TableBody = new Font("Segoe UI", 13F, FontStyle.Regular, GraphicsUnit.Pixel);
+        private static readonly Font TableLeading = new Font("Segoe UI", 13F, FontStyle.Bold, GraphicsUnit.Pixel);
+        private static readonly Color TableSelection = Color.FromArgb(237, 241, 243);
         internal static readonly Color NotOffered = Color.FromArgb(164, 45, 45);
 
         // Only administrator-owned tables use this style. Keep the native vertical scrollbar.
@@ -68,14 +71,29 @@ namespace SCAIS
             grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             grid.ColumnHeadersHeight = 40;
             grid.RowTemplate.Height = 55;
+            // Keep shared category formatting, then restore the administrator's table typography.
             ReportStyle.Table(grid);
+            grid.DefaultCellStyle.Font = TableBody;
             grid.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            grid.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            grid.DefaultCellStyle.SelectionBackColor = TableSelection;
+            grid.RowsDefaultCellStyle.SelectionBackColor = TableSelection;
+            grid.AlternatingRowsDefaultCellStyle.SelectionBackColor = TableSelection;
+            grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(244, 247, 249);
+            DataGridViewColumn leading = null;
             foreach (DataGridViewColumn column in grid.Columns)
+            {
                 column.SortMode = DataGridViewColumnSortMode.NotSortable;
+                column.DefaultCellStyle.Font = TableBody;
+                column.DefaultCellStyle.SelectionBackColor = TableSelection;
+                if (column.Visible && column is DataGridViewTextBoxColumn &&
+                    (leading == null || column.DisplayIndex < leading.DisplayIndex))
+                    leading = column;
+            }
+            if (leading != null) leading.DefaultCellStyle.Font = TableLeading;
             if (grid.AutoSizeRowsMode == DataGridViewAutoSizeRowsMode.None)
                 foreach (DataGridViewRow row in grid.Rows)
                     if (row.Height < grid.RowTemplate.Height) row.Height = grid.RowTemplate.Height;
-            ReportStyle.Table(grid);
         }
 
         internal static Color AvailabilityColor(string text)
@@ -258,9 +276,20 @@ namespace SCAIS
         // The preview describes only administrator-owned cleanup; protected records are never deleted.
         internal static bool ConfirmDeletion(IWin32Window owner, AdminDeletionImpact impact)
         {
+            return ConfirmChange(owner, impact, false);
+        }
+
+        internal static bool ConfirmOfferingMove(IWin32Window owner, AdminDeletionImpact impact)
+        {
+            return ConfirmChange(owner, impact, true);
+        }
+
+        private static bool ConfirmChange(IWin32Window owner, AdminDeletionImpact impact, bool moving)
+        {
             using (Form dialog = new Form
             {
-                Text = impact.CanDelete ? "Confirm deletion" : "Deletion unavailable",
+                Text = moving ? (impact.CanDelete ? "Confirm offering change" : "Offering change unavailable") :
+                    (impact.CanDelete ? "Confirm deletion" : "Deletion unavailable"),
                 ClientSize = new Size(590, 450), MinimumSize = new Size(480, 370),
                 StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.Sizable,
                 MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = false,
@@ -277,7 +306,8 @@ namespace SCAIS
                 layout.RowStyles.Add(new RowStyle(SizeType.Absolute,54F));
                 Label heading = new Label
                 {
-                    Text = (impact.CanDelete ? "Delete " : "Cannot delete ") + impact.Title,
+                    Text = (moving ? (impact.CanDelete ? "Move " : "Cannot move ") :
+                        (impact.CanDelete ? "Delete " : "Cannot delete ")) + impact.Title,
                     Dock = DockStyle.Fill, Font = new Font("Segoe UI",16F,FontStyle.Bold),
                     ForeColor = Ink, AutoEllipsis = true
                 };
@@ -298,14 +328,14 @@ namespace SCAIS
                     details.Controls.Add(label);
                     details.ClientSizeChanged += delegate { label.MaximumSize = new Size(Math.Max(220,details.ClientSize.Width-38),0); };
                 };
-                addLine(impact.CanDelete ? "Records that will be removed" : "Protected records — no changes will be made", true);
+                addLine(impact.CanDelete ? "Records affected by this change" : "Protected records — no changes will be made", true);
                 foreach (string line in impact.CanDelete?impact.Cleanup:impact.Blockers) addLine(line,false);
                 if (impact.CanDelete)
                 {
                     foreach (string note in impact.Notes) addLine(note,false);
                     addLine("This action cannot be undone.",true);
                 }
-                else addLine("Stored academic records and course plans will be kept. Resolve the listed dependencies before deleting.",false);
+                else addLine("Stored academic records and course plans will be kept. Resolve the listed dependencies before continuing.",false);
                 layout.Controls.Add(details,0,1);
                 FlowLayoutPanel actions = new FlowLayoutPanel
                 {
@@ -322,8 +352,8 @@ namespace SCAIS
                 {
                     Button confirm = new Button
                     {
-                        Text = "Delete", DialogResult = DialogResult.OK, Size = new Size(112,36),
-                        FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(180,35,24), ForeColor = Color.White
+                        Text = moving ? "Move" : "Delete", DialogResult = DialogResult.OK, Size = new Size(112,36),
+                        FlatStyle = FlatStyle.Flat, BackColor = moving ? Teal : Color.FromArgb(180,35,24), ForeColor = Color.White
                     };
                     RoundButton(confirm,false);
                     actions.Controls.Add(confirm);

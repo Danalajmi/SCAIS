@@ -225,11 +225,15 @@ namespace SCAIS
                     {
                         AdminOfferingDetails previous=service.GetOffering(offering.OfferingId);
                         if (previous==null) throw new InvalidOperationException("The selected offering no longer exists.");
-                        if (!previous.Offering.IsAvailable && MessageBox.Show(Owner(form),
-                            "This offering is currently unavailable. Saving it will make the course available in the selected semester. Continue?",
-                            "Confirm semester offering",MessageBoxButtons.YesNo,MessageBoxIcon.Question,
-                            MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return;
-                        service.UpdateOffering(offering);
+                        bool moved = previous.Offering.CourseId != offering.CourseId ||
+                            previous.Offering.SemesterId != offering.SemesterId;
+                        if (moved)
+                        {
+                            AdminDeletionImpact impact = service.PreviewOfferingMove(offering);
+                            if (!AdminManagementUi.ConfirmOfferingMove(Owner(form), impact)) return;
+                            service.SaveOffering(offering, impact);
+                        }
+                        else service.UpdateOffering(offering);
                     }
                     else service.CreateOffering(new Course { CourseId = offering.CourseId, m_CourseOffering = offering },
                         new Semester { SemesterId = offering.SemesterId });
